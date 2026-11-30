@@ -113,7 +113,7 @@ Obsidian will coordinate each path's announcement with the Foundation and publis
 
 ## Motivation
 
-Path A learners get a module and a video of an engineer building it. Path B and Path D learners get text only, though these paths carry developers to production and across the Daml 2 to Daml 3 boundary. The videos are available to every Canton developer on the Foundation's LMS. Obsidian expects developers at 10 or more organizations to complete each milestone's videos within 12 weeks of the Foundation confirming the path is live.
+Path A learners get a module and a video of an engineer building it. Path B learners get text only. Path D's last two modules have text only. These paths carry developers to production and across the Daml 2 to Daml 3 boundary. The videos are available to every Canton developer on the Foundation's LMS. Obsidian expects developers at 10 or more organizations to complete each milestone's videos within 12 weeks of the Foundation confirming the path is live.
 
 ---
 
