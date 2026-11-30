@@ -2,31 +2,34 @@
 **Author:** ChainSafe Systems / daml_reason Team
 **Status:** Draft
 **Created:** 2026-03-24
-**Revised:** 2026-11-06
+**Revised:** 2026-11-30
 **Proposal Type:** RFP-aligned
-**RFP / Roadmap Area:** [RFP 22, Daml Security Standards and Secure Development](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L238) ([Security, Assurance & Incident Readiness](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#security-assurance--incident-readiness)). Secondary signal only: [RFP 3, Automated Application Management](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L81).
+**RFP / Roadmap Area:** [RFP 22, Daml Security Standards and Secure Development](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L238) ([Security, Assurance & Incident Readiness](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#security-assurance--incident-readiness)). Secondary signals: [RFP 19, DPM Components](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L208); [RFP 3, Automated Application Management](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L81).
 **Label:** daml-tooling
 **Champion:** [Jatin Pandya](https://github.com/Jatinp26) (Canton Foundation)
+
+**Existing surfaces (context only; not grant deliverables):** [daml_reason website](https://www.daml-reason.chainsafe.io/) · [developer guide](https://chainsafe.github.io/daml-reason-docs/) · [corpus snapshot on the site](https://www.daml-reason.chainsafe.io/#corpus) · [daml-finance](https://github.com/digital-asset/daml-finance) · [OpenZeppelin canton-contracts](https://github.com/OpenZeppelin/canton-contracts)
  
 ---
  
 ## Summary
  
-This proposal responds to **RFP 22** (Daml Security Standards and Secure Development). It funds `canton-corpus-bundle`: a versioned, openly licensed corpus of production-verified Daml patterns, anti-patterns, and tests. Any correctness gate built on that corpus answers one question: does this code match the stated business intent, checked against the published patterns, and how confident is that answer. When the corpus does not cover the case in front of it, an honest consumer says so and hands off to a human, rather than guessing.
+This proposal responds to **RFP 22** (Daml Security Standards and Secure Development). It funds `canton-corpus-bundle`: a versioned, openly licensed corpus of production-verified Daml patterns, anti-patterns, and tests. "Production-verified" here means sourced from maintained reference or production codebases with provenance metadata (for example daml-finance, SDK tutorials, Splice, and similar). It does not mean each entry was security-audited by this project, or that agents can copy it blindly as safe. Any consumer built on that corpus answers one question: which published patterns match the stated business intent, and how confident is that retrieval. When the corpus does not cover the case in front of it, an honest consumer says so and hands off to a human, rather than guessing.
  
-The system has four layers, and this proposal only funds one of them:
+The system has four layers, and this proposal only funds the corpus (plus open benchmark/DPM delivery). There are two retrieval paths to the same artifact:
  
 ```mermaid
 flowchart LR
     A[llm-agent] -->|using| B[daml_reason]
     B -->|served by| C[canton-mcp-go-server]
     C -->|ingesting| D[canton-corpus-bundle]
+    E[developer / CI] -->|dpm component| D
 ```
  
 1. **llm-agent**: whatever wrote the code, Claude Code, Cursor, Daml Studio, an autonomous agent, anything. Not part of this project.
 2. **daml_reason**: the tool interface, an MCP tool that takes a business intent and a piece of Daml code and returns a verdict, a confidence score, and the corpus entries that verdict is grounded in. This is a specification any team can implement against the open corpus; ChainSafe's own implementation is described under `canton-mcp-go-server` below.
-3. **canton-mcp-go-server**: ChainSafe's server implementing that interface, the delivery mechanism that gets a corpus-grounded verdict to an agent in practice. This is ChainSafe's product. It is not funded or open-sourced by this proposal.
-4. **canton-corpus-bundle**: the corpus itself, verified Daml patterns, anti-patterns, and tests. This proposal funds building it out and publishing it openly, CC-BY-SA 4.0, on a regular release cadence.
+3. **canton-mcp-go-server**: ChainSafe's server implementing that interface, the delivery mechanism that gets a corpus-grounded verdict to an agent in practice. This is ChainSafe's product. It is not funded or open-sourced by this proposal. Reviewers evaluate this grant on the open corpus and DPM path, not by cloning the closed server.
+4. **canton-corpus-bundle**: the corpus itself, verified Daml patterns, anti-patterns, and tests. This proposal funds building it out and publishing it openly, CC-BY-SA 4.0, on a regular release cadence. Local install-and-query without the server is the funded DPM component (MiniLM search over the published bundle).
 ChainSafe operates a hosted, authenticated deployment of `canton-mcp-go-server` under the `daml_reason` name. That commercial deployment is not funded by this grant. What the grant guarantees is that `canton-corpus-bundle` itself, the verified patterns, anti-patterns, and tests, can never be taken hostage by ChainSafe's continued involvement: the data is open regardless of what happens to any single company operating on top of it. It does not guarantee that ChainSafe's specific server is replicable, and that boundary is intentional, not an oversight.
  
 This proposal was first submitted to this fund in March 2026 as "Daml Autopilot." The problem it addresses, no systematic, automated correctness check for AI-generated Daml, remains unaddressed by any other public tooling six months later, and the volume of AI-generated Daml reaching production has grown in that interval, not shrunk.
@@ -35,15 +38,17 @@ This proposal was first submitted to this fund in March 2026 as "Daml Autopilot.
 
 ## RFP Mapping and Ecosystem Need
 
-**Primary: [RFP 22, Daml Security Standards and Secure Development](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L238).** The RFP asks for "automated analysis, security-focused linting or static analysis, common vulnerability patterns, review checklists, reference implementations" that help application developers "consistently identify and prevent security weaknesses before Daml packages are deployed or vetted." That is the job of this corpus: a maintained reference of verified patterns and anti-patterns, published as benchmark-gated releases, usable as a pre-deployment checkpoint by any tool. This proposal does not claim to be a full security standard or a substitute for audit. It is the shared reference material and common vulnerability patterns that those later standards and tools can check against.
+**Primary: [RFP 22, Daml Security Standards and Secure Development](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L238).** The RFP asks for "automated analysis, security-focused linting or static analysis, common vulnerability patterns, review checklists, reference implementations" that help application developers "consistently identify and prevent security weaknesses before Daml packages are deployed or vetted." This grant covers the **common vulnerability patterns** and **reference implementations** items on that list: a maintained, versioned corpus of patterns and anti-patterns any tool can retrieve before deploy or vet. It does not fund a full linter, Phase B as an auditor, or a catch-rate acceptance metric. It is not RFP 15 "learning material" only.
 
-**Secondary, and weaker: [RFP 3, Automated Application Management](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L81).** That RFP funds Validator-node tooling for application discovery, review, and security analysis tied to parties vetting or unvetting Daml packages. This proposal does not build that node-level tooling. Corpus verdicts are a signal that such vetting tooling could later consume: a reusable, versioned pre-vetting check, not a one-off IDE convenience.
+**Also: [RFP 19, DPM Components](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L208).** The funded DPM component is how the open bundle is installed and queried through the official Canton CLI.
+
+**Secondary, and weaker: [RFP 3, Automated Application Management](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L81).** That RFP funds Validator-node tooling for application discovery, review, and security analysis tied to parties vetting or unvetting Daml packages. This proposal does not build that node-level tooling. Corpus retrieval is a signal such tooling could later consume: reusable, versioned precedent, not a one-off IDE convenience.
 
 **Who benefits, and how this drives adoption:**
-- **Application developers**, especially teams new to Daml's authorization model or using AI-assisted generation, get a shared, queryable body of verified precedent they can check against before a package is deployed or vetted, including by adding the DPM component and querying the local bundle through `dpm`.
-- **Code generators and IDE tools** (Daml Studio and any later equivalent) can consume one open corpus instead of each maintaining closed verification logic.
-- **Reviewers** get a triage layer that narrows what reaches human attention, without replacing audit.
-- **The network** gets fewer packages reaching vetting with uncaught authorization and party-rights mistakes, because the check sits before deploy and vet, which is the moment RFP 22 names.
+- **Application developers**, especially teams new to Daml's authorization model or using AI-assisted generation, get a shared, queryable body of verified precedent, including by adding the DPM component and querying the local bundle through `dpm`.
+- **Code generators and IDE tools** [5North Seaport](https://seaport.to/), and any later equivalent can consume one open corpus instead of each maintaining closed verification logic.
+- **Reviewers** get better-grounded agent drafts and clearer pointers into known patterns, without replacing audit.
+- **The network** gets a shared pre-deploy reference layer. If agents and tools actually retrieve it, fewer authorization and party-rights mistakes should reach vetting. That is the intended ecosystem effect, not an acceptance test that the open artifact itself rejects bad packages.
 
 Adoption is gated in the milestones themselves: 3 community developers using the corpus by Milestone 2, 5 distinct teams or projects consuming the artifact by Milestone 4 (at least 2 of them Featured Apps on Canton), regardless of which server or client they use. The metric is consumption of the open corpus artifact; it is not a requirement to use, or to avoid, ChainSafe's hosted product.
 
@@ -73,15 +78,14 @@ These are properties of the published corpus, not of any one server built on top
 2. **Bounded confidence.** Every published taxonomy node carries enough retrieval evidence that a consumer can tell a grounded hit from an uncovered case. A node that cannot meet the benchmark threshold is labelled as insufficient coverage in the release, not shipped as if it were production-ready.
 3. **Deterministic empty recall.** The corpus does not invent a matching pattern where none exists. Weak or empty recall is a first-class benchmark result: those queries must return no strong hit, every time, with no post-hoc score inflation to avoid an empty result. Any gate built on the corpus can then delegate; the funded obligation is that the data makes that choice unavoidable, not optional.
 4. **Version-tagged entries.** Every published document carries Daml SDK / Canton-era metadata in the store. Legacy sources (including daml-finance-era patterns on older SDK lines) stay when they still describe packages in the wild; they are tagged, not dropped because a newer SDK exists. This grant grows current-target coverage alongside that tagged legacy set. Consumers filter by target stack; untagged mixing of eras is the failure mode this invariant forbids.
-Ground truth for correct Daml is itself about to start moving, most concretely as OpenZeppelin's forthcoming Canton reference implementations are published and revised. Any tool, generator or checker, that works from a frozen snapshot of that standard drifts out of sync with it silently. These invariants are what let `canton-corpus-bundle` stay synchronized to a moving, multi-version standard honestly: republished on a fixed cadence, never presenting thin coverage as a verified match, and saying so plainly whenever it can't.
+Ground truth for correct Daml is itself about to start moving, most concretely as [OpenZeppelin's public canton-contracts](https://github.com/OpenZeppelin/canton-contracts) library is extended and revised. Any tool, generator or checker, that works from a frozen snapshot of that standard drifts out of sync with it silently. These invariants are what let `canton-corpus-bundle` stay synchronized to a moving, multi-version standard honestly: republished on a fixed cadence, never presenting thin coverage as a verified match, and saying so plainly whenever it can't.
  
 ---
  
 ## Relationship to Existing Tools
  
-`daml_reason` occupies a different layer of the development workflow than existing AI-assisted Daml tools such as Tenzro's Daml Studio or 5North'S Seaport. Generation and verification are different specializations: one produces code from intent, the other checks code against a maintained body of verified precedent. `daml_reason` does not generate code; it verifies code from any source, including AI-generated Daml from tools like Daml Studio, against `canton-corpus-bundle`, and is explicit about where its own confidence is low. That is the RFP 22 split: generators write packages, this corpus is the shared check that runs before those packages are deployed or vetted.
+`daml_reason` occupies a different layer of the development workflow than existing AI-assisted Daml tools such as [5North's Seaport](https://seaport.to/). Generation and verification are different specializations: one produces code from intent, the other retrieves maintained precedent so the agent has the right files in context. `daml_reason` does not generate code; it retrieves from `canton-corpus-bundle`, including for AI-generated Daml from tools like Daml Studio, and is explicit about where its own confidence is low. That is the RFP 22 split: generators write packages, this corpus is the shared reference those generators and reviewers can retrieve against.
  
-This complementary relationship is not hypothetical. Tenzro has expressed interest in consuming the correctness gate as a downstream check on Daml Studio's output rather than building an equivalent verification layer themselves. That's the intended shape of ecosystem adoption this proposal is built around: one openly maintained corpus, checkable by any Daml generator, rather than each tool maintaining its own closed verification logic.
  
 ---
  
@@ -99,7 +103,7 @@ This complementary relationship is not hypothetical. Tenzro has expressed intere
 - Ship on a fixed cadence so downstream tools stay synchronized to current ground truth
 ### 2. System Components
  
-**`canton-corpus-bundle`** (primary deliverable): the corpus of verified Daml patterns, anti-patterns, and tests, organized by taxonomy node, published as versioned releases under CC-BY-SA 4.0. Currently operational but small: reliable on basic asset transfer and simple authorization patterns, low-confidence on novel multi-party workflows, governance, and upgrade scenarios. Today's public mix includes a large daml-finance-era / older-SDK share; under Invariant 4 that material is retained and tagged, while funded editorial work expands current Daml SDK / Canton targets and authors additional anti-pattern context entries over the release cadence. This proposal funds systematic build-out across the full Daml taxonomy:
+**`canton-corpus-bundle`** (primary deliverable): the corpus of verified Daml patterns, anti-patterns, and tests, organized by taxonomy node, published as versioned releases under CC-BY-SA 4.0. A pattern record is a sourced Daml snippet or template fragment plus metadata (taxonomy node, polarity, SDK / Canton-era tags, provenance URL). Current public counts and source mix are on the [daml_reason corpus page](https://www.daml-reason.chainsafe.io/#corpus); that page is product surface today, not the funded open release. Currently operational but small: reliable on basic asset transfer and simple authorization patterns, low-confidence on novel multi-party workflows, governance, and upgrade scenarios. Today's public mix includes a large [daml-finance](https://github.com/digital-asset/daml-finance)-era / older-SDK share; under Invariant 4 that material is retained and tagged, while funded editorial work expands current Daml SDK / Canton targets (named in M1 release notes) and authors additional anti-pattern context entries over the release cadence. This proposal funds systematic build-out across the full Daml taxonomy. **These seven topics are the M1 taxonomy nodes** unless a later release notes a finer split:
 - Authorization and party rights patterns
 - Asset lifecycle patterns (creation, archival, transfer, atomic DvP)
 - Multi-party workflow patterns (propose-accept, approval chains, conditional execution)
@@ -107,7 +111,7 @@ This complementary relationship is not hypothetical. Tenzro has expressed intere
 - Contract governance and upgrade patterns
 - Integration patterns
 - Known failure modes as verified negative examples
-Corpus management follows a structured editorial discipline: taxonomy-driven gap identification, benchmark query sets per taxonomy node, embedding space coverage visualisation, and coverage monitoring as an automatic feedback loop. The full methodology is visible in the open `canton-corpus` repository.
+Corpus management follows a structured editorial discipline: taxonomy-driven gap identification, benchmark query sets per taxonomy node, embedding space coverage visualisation, and coverage monitoring as an automatic feedback loop. The open `canton-corpus` methodology repository and published bundle releases are Milestone 1 deliverables of this grant; they are not a finished public repo reviewers can clone before funding.
  
 **`canton-mcp-go-server`**: ChainSafe's implementation of the `daml_reason` MCP interface, written in Go. The tool operates in two phases: Phase A receives a business intent and retrieves matching patterns from the corpus; Phase B receives the drafted Daml code alongside the intent, optionally with the client's compile result, and returns a verdict. Semantic retrieval over `canton-corpus-bundle` uses vector embeddings with polarity filtering, ensuring anti-patterns and test oracles are excluded from what gets recommended. Compile-result interpretation (reading the client's `succeeded`/`exitCode` hard signal) is live. The semantic alignment gate, scoring how well submitted code actually matches the stated business intent, is in active development, entirely as ChainSafe's own engineering investment and independent of this grant.
 
@@ -130,7 +134,9 @@ Corpus management follows a structured editorial discipline: taxonomy-driven gap
 This proposal ships such a component for the corpus. It is not an install stub. It packages:
 - a published `canton-corpus-bundle` (Chroma HNSW store, manifest, oracles), either pinned inside the OCI artifact or fetched to the local DPM component cache on first use / update
 - a native retrieval CLI, built on the existing Go corpus store (chroma-go + ONNX MiniLM), exposed through `component.yaml` as one or more `dpm` commands (search / recall against the local bundle)
-- the embedding weights the query path needs, so a cold install can run offline after the first fetch
+- the MiniLM embedding weights the query path needs, so a cold install can run offline after the first fetch
+
+The funded DPM path is MiniLM local search over the open bundle. ChainSafe's hosted stack may also use a reranker (for example bge-reranker-v2-m3) for "no good match" decisions; that hosted stack is product surface, not a grant deliverable. If a reranker is later included in the DPM component, M2 release notes will say so. Today the funded component does not require one.
 
 Publishing is platform-aware (`darwin/arm64`, `linux/amd64`, and the other hosts DPM expects), following [DPM component conventions](https://docs.canton.network/sdks-tools/cli-tools/dpm#publishing-components). A developer who already uses `dpm build` / `dpm test` can add the component to a project, then query the corpus locally without ChainSafe's hosted server and without wiring Chroma by hand. The component is the official-CLI delivery and local query path for the open artifact, not a second funded product and not a substitute for downloading the GitHub release directly. It also answers the [RFP 19](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#L208) ask for reusable DPM components that make it easier to build and test Canton applications.
 
@@ -168,12 +174,13 @@ This split bounds the obligation this grant creates to the corpus and its open p
  
 ## Milestones and Deliverables
 
-Each milestone is a corpus release. The gate that keeps each release honest is the benchmark suite; the funded obligation is to pass it before publishing, not to pass it once. Benchmarks measure retrieval honesty (grounded hit vs empty or weak recall), not audit-style catch-rate. ChainSafe's server is not a deliverable in any milestone. The DPM component is how a published release is installed and queried through the official Canton CLI.
+Each milestone is a corpus release. The gate that keeps each release honest is the benchmark suite; the funded obligation is to pass it before publishing, not to pass it once. Benchmarks measure retrieval honesty (grounded hit vs empty or weak recall), not audit-style catch-rate. **This proposal's milestone thresholds are the acceptance criteria for the grant.** Website or product release copy may differ; where they conflict, the proposal wins. ChainSafe's server is not a deliverable in any milestone. The DPM component is how a published release is installed and queried through the official Canton CLI.
 
 ### Milestone 1: First Corpus Release
 - **Estimated Delivery:** Week 6
 - **Deliverables / Value Metrics:**
-  - `canton-corpus-bundle` v1 published under CC-BY-SA 4.0, covering all taxonomy nodes with a minimum of 5 verified documents per node
+  - `canton-corpus-bundle` v1 published under CC-BY-SA 4.0, covering all seven taxonomy nodes listed under System Components, with a minimum of 5 verified documents per node
+  - Public `canton-corpus` methodology repository and first CC-BY-SA bundle release
   - Daml SDK / Canton-era metadata on published documents; legacy entries retained and tagged; current-target growth lines named in v1 release notes
   - Benchmark query suite (≥3 positive and ≥1 negative query per taxonomy node) published under Apache 2.0
   - Embedding space visualisation and coverage audit tooling published under Apache 2.0
@@ -207,13 +214,15 @@ Each milestone is a corpus release. The gate that keeps each release honest is t
  
 The Tech & Ops Committee will evaluate completion based on:
 - Four versioned `canton-corpus-bundle` releases published on schedule, each under CC-BY-SA 4.0, independently forkable and usable without ChainSafe's server
+- Public `canton-corpus` methodology repository from Milestone 1; embedding visualisation and coverage audit tooling from Milestone 1
 - Version metadata on published documents; legacy sources retained and tagged; current SDK / Canton growth targets named from v1
-- DPM component published and documented: installs or fetches a published bundle and exposes local retrieval through the official Canton CLI
-- Each release accompanied by benchmark results on record, showing retrieval quality at or above the specified threshold (90% of queries at ≥0.75 confidence). Benchmarks measure retrieval honesty, not audit-style catch-rate
+- DPM component published and documented (Milestone 2): installs or fetches a published bundle and exposes MiniLM local retrieval through the official Canton CLI; quick-start guide for server-independent consumption
+- Each release accompanied by benchmark results on record, showing retrieval quality at or above the specified threshold (90% of queries at ≥0.75 confidence). Benchmarks measure retrieval honesty, not audit-style catch-rate. Proposal thresholds govern; product website copy does not
 - Monotonic promotion demonstrated: no release regresses benchmark quality from the prior one
-- Corpus coverage expanded across the full Daml taxonomy, documented in the coverage reports that accompany releases after v1
+- Corpus coverage expanded across the seven taxonomy nodes, including anti-pattern context entries by Milestone 3, documented in the coverage reports that accompany releases after v1
 - Contribution process documented and publicly available by Milestone 3
-- Demonstrated ecosystem adoption: at least 5 teams or projects using the corpus artifact by Milestone 4, of which at least 2 are Featured Apps on Canton
+- Adoption: ≥3 community developers with documented feedback by Milestone 2; ≥5 teams or projects using the corpus artifact by Milestone 4, of which at least 2 are Featured Apps on Canton
+- Milestone 4 public technical write-up on corpus methodology
 ---
  
 ## Funding
@@ -255,7 +264,7 @@ Co-marketing runs across the full project, not just at the end: each corpus rele
  
 The Canton ecosystem faces two compounding pressures. Institutions are deploying increasingly sophisticated Daml contracts, multi-party workflows, novel financial instruments, complex integration layers. Simultaneously, AI-assisted code generation is accelerating the volume of Daml reaching production review. Neither trend is slowing. The tooling gap they expose is not theoretical: authorization flaws and business logic inconsistencies do not surface at compile time, the volume of code entering the pipeline is already outgrowing what manual review can absorb at scale, and there is currently no openly available, systematically maintained corpus that any tool can check generated Daml against.
  
-There is a third pressure specific to this moment: ground truth for what correct Daml looks like is itself about to start moving. As standard libraries form, OpenZeppelin's forthcoming reference implementations foremost among them, patterns will be added, corrected, and deprecated over time. Any tool, generator or checker, that works from a frozen snapshot of that standard drifts out of sync with it silently. `canton-corpus-bundle` is versioned specifically against that evolving ground truth and republished on the cadence described above, so downstream consumers are checked against what is current, not against what was current when they last updated their own tooling. That synchronization role, kept honest by the Design Invariants, is the core of what this proposal funds.
+There is a third pressure specific to this moment: ground truth for what correct Daml looks like is itself about to start moving. As standard libraries form and evolve, [OpenZeppelin canton-contracts](https://github.com/OpenZeppelin/canton-contracts) foremost among them, patterns will be added, corrected, and deprecated over time. Any tool, generator or checker, that works from a frozen snapshot of that standard drifts out of sync with it silently. `canton-corpus-bundle` is versioned specifically against that evolving ground truth and republished on the cadence described above, so downstream consumers are checked against what is current, not against what was current when they last updated their own tooling. That synchronization role, kept honest by the Design Invariants, is the core of what this proposal funds.
  
 An open corpus, embedded into the standard Daml workflow, changes the economics of this problem for the whole ecosystem, not only for ChainSafe's own tooling. This does not replace expert review. It makes expert review more targeted, and it lets any team, including ones building their own gate or IDE integration on top of the same open data, ground their tooling in the same verified patterns rather than duplicating the curation work independently.
  
