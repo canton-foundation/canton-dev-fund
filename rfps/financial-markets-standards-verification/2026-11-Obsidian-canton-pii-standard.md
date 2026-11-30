@@ -156,7 +156,7 @@ Months count from grant approval. Each submission links its repositories, test r
 
 M5 (40 percent) pays per adopter, as in the approved BitSafe Decentralization Manager ([PR #298](https://github.com/canton-foundation/canton-dev-fund/pull/298)). Up to 300,000 CC of M1 pays external counsel. Up to 600,000 CC of M4 pays the audit firm. The Tech & Ops Committee accepts each milestone before payment.
 
-**Volatility Stipulation:** The grant is denominated in fixed Canton Coin and will require a re-evaluation at the 6-month mark.
+**Volatility Stipulation:** The grant is denominated in fixed Canton Coin and will require a re-evaluation at the 9-month mark.
 
 ## Maintenance
 
