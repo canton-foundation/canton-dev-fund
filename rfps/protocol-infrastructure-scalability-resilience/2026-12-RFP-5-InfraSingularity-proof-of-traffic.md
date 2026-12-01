@@ -96,8 +96,9 @@ The report lists the data sources, Splice and Canton versions, timestamps and to
 
 ### 3. Architectural Alignment
 
-- **RFP #5:** operational tooling needed as more dSyncs come online. Works with the existing dSync and Global Synchronizer setup and needs no changes to either. Like CIP-0132 itself, it adds no runtime dependency of the dSync on the Global Synchronizer.
-- **RFP #27 and #20:** monitoring and evidence for traffic and payments, built on node-local data and authorized APIs instead of public party metadata.
+- RFP 5: Multi-synchronizer support for protocol, application development and operations
+- RFP 27: Security monitoring, auditability and evidence
+- RFP 20: Indexers and observability
 - **CIP-0129 / CIP-0132:** the tool checks the Phase 1 universal burn and paymaster model as specified. It does not propose a new CIP. We'd like reviewer input on whether RFP #8 (Tokenomics) alignment would require one.
 - **Existing work:** uses Splice topology, Scan and participant admin APIs, and the operator traffic report being built under Universal Burn Phase 1 (#1107). It sits alongside that work rather than replacing any of it. Contract and API names above are from Splice `main` as of December 2026; Milestone 1 pins them against the release #1107 ships.
 
