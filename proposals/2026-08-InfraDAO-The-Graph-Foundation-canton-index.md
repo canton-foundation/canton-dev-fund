@@ -1,15 +1,17 @@
-# Canton Index
+## Development Fund Proposal
 
-**Development Fund Proposal**
-
-| Field | Value |
-| :---- | :---- |
-| Author | jaetapants |
-| Org | InfraDAO (The Graph Foundation)   |
-| Status | Approved |
-| Created | 2026-04-23 |
-| Approved | 2026-08-19 |
-| PR | [#43](https://github.com/canton-foundation/canton-dev-fund/pull/43) | 
+| Field | Details |
+|---|---|
+| **Author** | Web3Slimchance |
+| **Organization** | InfraDAO (The Graph Foundation) |
+| **RFP** | N/A |
+| **Champion** | Bernhard Elsner, Digital Asset |
+| **Total Funding Request** | 1,942,500 CC ($175,000 at the approval rate) |
+| **Project Duration** | 15 weeks + 6-month maintenance |
+| **Status** | Approved |
+| **PR** | [#319](https://github.com/canton-foundation/canton-dev-fund/pull/319) |
+| **Created** | 2026-04-23 |
+| **Approved** | [2026-08-19](https://github.com/canton-foundation/canton-dev-fund/pull/319#event-29686361809) |
 
 ---
 
