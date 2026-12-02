@@ -13,9 +13,9 @@
 
 ## **Abstract**
 
-This proposal outlines a grant for Digital Asset to continue its role as the primary maintainer of the Daml and Daml SDK Open Source repositories. It requests a recurring monthly grant of 1,000,000 Canton Coin (CC) to support the ongoing engineering efforts required to ensure the security and stability of the Daml SDK as developed in related open source projects, and allow for its efficient evolution. The specific components include, but are not exclusive to the Daml Smart Contract language, its compiler and IDE, the dpm CLI assistant, client libraries and related code generation, the Participant Query Store (PQS), Daml Shell, Daml Script, and all related documentation. This proposal establishes a single, recurring "maintenance" milestone commencing in March 2026\.
+This proposal outlines a grant for Digital Asset to continue its role as the primary maintainer of the Daml and Daml SDK Open Source repositories. It requests a recurring monthly grant of 2,900,000 Canton Coin (CC) to support the ongoing engineering efforts required to ensure the security and stability of the Daml SDK as developed in related open source projects, and allow for its efficient evolution. The specific components include, but are not exclusive to the Daml Smart Contract language, its compiler and IDE, the dpm CLI assistant, client libraries and related code generation, the Participant Query Store (PQS), Daml Shell, Daml Script, and all related documentation. This proposal establishes a single, recurring "maintenance" milestone commencing in March 2026\.
 
-Major language and SDK upgrades and new feature development are out of scope for this maintenance grant and will be proposed in separate CIPs.
+Major language and SDK upgrades and new feature development are out of scope for this maintenance grant and will be proposed separately.
 
 ## **Motivation**
 
@@ -51,8 +51,8 @@ In accordance with CIP-0100, this proposal utilizes a recurring "maintenance" mi
   * [https://github.com/digital-asset/daml](https://github.com/digital-asset/daml) containing Daml language, compiler, IDE, Script, Java & Typescript Bindings and codegen.  
   * [https://github.com/digital-asset/dazl-client](https://github.com/digital-asset/dazl-client) containing a Python language binding.  
   * [https://github.com/digital-asset/dpm](https://github.com/digital-asset/dpm) containing the dpm command line assistant.  
-  * [https://github.com/digital-asset/docs](https://github.com/digital-asset/docs) containing the developer documentation.  
-  * PQS and Daml Shell repositories as of when they are open sourced.  
+  * [https://github.com/canton-network/cf-docs/tree/main/docs-main](https://github.com/canton-network/cf-docs/tree/main/docs-main) parts containing the developer documentation for components mentioned in this grant.
+  * [https://github.com/digital-asset/participant-query-store](https://github.com/digital-asset/participant-query-store) PQS and Daml Shell repositories.
 * **Detailed Services Rendered:**  
   * **Security:** Monitoring for vulnerabilities, applying security patches, and managing disclosure processes.  
   * **Bugfixes:** Triage and resolution of issues reported by the community or identified through internal testing.  
@@ -78,7 +78,7 @@ The Tech & Ops Committee (or the Core Contributor Group) can evaluate the comple
 
 ### **3\. Funding**
 
-* **Funding Request:** 1,000,000 Canton Coin (CC) per month. This covers:  
+* **Funding Request:** 2,900,000 Canton Coin (CC) per month. This covers:  
   * Approximately three senior full time engineers working on the code base.  
   * All related Test, Repo, CI/CD, and Release infrastructure costs and infrastructure engineering.  
 * **Payment Schedule:** By default, funding is released on a monthly basis, at the end of each month, starting March 2026\. Should committee members challenge Digital Asset’s performance with respect to the Acceptance Criteria, the voting members may proactively vote to delay payment until a decision is reached.  
