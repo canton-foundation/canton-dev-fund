@@ -1,11 +1,17 @@
-## Development Fund Proposal: DamlFuzz
+## Development Fund Proposal
 
-**Author:** Martin Derka, Head of New Initiatives at Quantstamp, on behalf of Quantstamp
-**Status:** Submitted
-**Created:** 2026-03-05
-**Label:** daml-tooling
-**[Champion](https://github.com/canton-foundation/canton-dev-fund/blob/main/sig-directory.md):** @monsieurleberre (Matthieu Le Berre)
-**RFP:** [22: Daml Security Standards and Secure Development](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#security-assurance--incident-readiness)
+| Field | Details |
+|---|---|
+| **Author** | Martin Derka |
+| **Organization** | Quantstamp |
+| **RFP** | RFP-22 |
+| **Champion** | Matthieu Le Berre, Peaceful Studio |
+| **Total Funding Request** | 2,450,000 CC |
+| **Project Duration** | ~34 weeks + 12-month maintenance |
+| **Status** | Approved |
+| **PR** | [#52](https://github.com/canton-foundation/canton-dev-fund/pull/52) |
+| **Created** | 2026-03-05 |
+| **Approved** | [2026-12-02](https://github.com/canton-foundation/canton-dev-fund/pull/52) |
 
 ---
 
