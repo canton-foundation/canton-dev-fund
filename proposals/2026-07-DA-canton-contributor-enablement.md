@@ -1,15 +1,17 @@
-## **Development Fund Proposal: Canton Open Source Contributor Enablement & Transition Readiness**
+## Development Fund Proposal
 
-# Decentralization Manager Development Fund Proposal
-
-| Field | Value |
-| :---- | :---- |
-| Author | bame-da |
-| Org | Digital Asset |
-| Status | Approved |
-| Created | 2026-03-10 |
-| Approved | 2026-07-29 |
-| PR | [#72](https://github.com/canton-foundation/canton-dev-fund/pull/72) | 
+| Field | Details |
+|---|---|
+| **Author** | bame-da |
+| **Organization** | Digital Asset |
+| **RFP** | N/A |
+| **Champion** | Shaul Kfir |
+| **Total Funding Request** | 2,000,000 CC |
+| **Project Duration** | Through November 2026 |
+| **Status** | Approved |
+| **PR** | [#72](https://github.com/canton-foundation/canton-dev-fund/pull/72) |
+| **Created** | 2026-03-10 |
+| **Approved** | [2026-07-29](https://github.com/canton-foundation/canton-dev-fund/pull/72#event-28675921608) |
 
 ---
 
@@ -60,7 +62,7 @@ The migration of testing logic, release code, and issue tracking introduces no b
 
 **Milestone 3: Complete Team Workflow Transition**
 
-* **Estimated Delivery:** November 2026
+* **Estimated Delivery:** February 2027
 * **Focus:** Open Development.  
 * **Deliverables / Value Metrics:**  
   * Digital Asset core development teams transition planning and roadmap tickets to Open Source GitHub.  
