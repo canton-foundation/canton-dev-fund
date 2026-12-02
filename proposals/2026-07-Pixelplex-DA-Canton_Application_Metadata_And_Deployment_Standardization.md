@@ -1,15 +1,17 @@
-## Development Fund Proposal: Canton Application Metadata and Deployment Standardization
+## Development Fund Proposal
 
-**Organization:** PixelPlex & Digital Asset  
-**Author / Primary Contact:** Semyon Protas, Yury Korzun (PixelPlex), David Richards (Digital Asset)  
-**Status:** Under Review  
-**Created:** 2026-07-29  
-**Proposal Type:** RFP-aligned  
-**RFP / Roadmap Area:** RFP #3 Automated Application Management (Protocol, Infrastructure, Scalability & Resilience)  
-**Champion:** David Richards (@davidrichards-da)  
-**Total Funding Request:** 2,500,000 CC  
-**Project Duration:** 9 months  
-**Label:** dar-app-management
+| Field | Details |
+|---|---|
+| **Author** | Semyon Protas, Yury Korzun, David Richards |
+| **Organization** | PixelPlex & Digital Asset |
+| **RFP** | RFP-3 |
+| **Champion** | David Richards, Digital Asset |
+| **Total Funding Request** | 2,500,000 CC |
+| **Project Duration** | 9 months |
+| **Status** | Approved |
+| **PR** | [#606](https://github.com/canton-foundation/canton-dev-fund/pull/606) |
+| **Created** | 2026-07-29 |
+| **Approved** | [2026-12-02](https://github.com/canton-foundation/canton-dev-fund/pull/606) |
 
 ---
 
