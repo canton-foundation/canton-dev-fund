@@ -1,23 +1,17 @@
-## Canton DevKit Extension: Multi-Synchronizer Tooling, Declarative LocalNets and DevNet/TestNet Workflows
+## Development Fund Proposal
 
-**Organization:** BitDynamics
-**Author / Primary Contact:** Srikanth (BitDynamics)
-**Status:** Submitted
-**Created:** 2026-09-23
-**Proposal Type:** RFP-aligned
-**RFP / Roadmap Area:**
-
-- RFP #5: Multi-synchronizer support for protocol, application development and operations
-- RFP #18: Integration into SDLCs
-- RFP #19: DPM Components and Extension Ecosystem
-
-**Champion:** Dened ([FTP](https://github.com/Denend)) 
-
-**Total Funding Request:** 4,800,000 CC
-
-**Project Duration:** 6 months
-
-**Label:** canton-protocol-multi-synchronizer
+| Field | Details |
+|---|---|
+| **Author** | Srikanth |
+| **Organization** | BitDynamics |
+| **RFP** | RFP-5 (also RFP-18, RFP-19) |
+| **Champion** | Daniel Hansley, FTP |
+| **Total Funding Request** | 4,800,000 CC |
+| **Project Duration** | 6 months |
+| **Status** | Approved |
+| **PR** | [#935](https://github.com/canton-foundation/canton-dev-fund/pull/935) |
+| **Created** | 2026-09-23 |
+| **Approved** | [2026-11-20](https://github.com/canton-foundation/canton-dev-fund/pull/935) |
 
 ---
 
