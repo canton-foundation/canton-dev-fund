@@ -1,17 +1,17 @@
-# Milestone Review Bot for the Canton Development Fund
-
 ## Development Fund Proposal
 
-**Organization:** Obsidian Systems and FTP  
-**Author / Primary Contact:** Olaoluwa Mustapha, Obsidian Systems, ola.mustapha@obsidian.systems; Daniel Hansley, FTP  
-**Status:** Submitted  
-**Created:** 2026-10-20  
-**Proposal Type:** RFP-aligned proposal  
-**RFP / Roadmap Area:** Governance, Identity & Network Coordination: RFP #9, Governance automation  
-**Champion:** Shaul Kfir, Digital Asset ([@shaul-da](https://github.com/shaul-da))  
-**Total Funding Request:** 2,400,000 CC  
-**Project Duration:** 12 months. Delivery by month 5, adoption to month 12. Maintenance from Milestone 2 is a separate quarterly grant.  
-**Label:** onchain-governance  
+| Field | Details |
+|---|---|
+| **Author** | Olaoluwa Mustapha, Daniel Hansley |
+| **Organization** | Obsidian Systems and FTP |
+| **RFP** | RFP-9 |
+| **Champion** | Shaul Kfir, Digital Asset |
+| **Total Funding Request** | 2,400,000 CC |
+| **Project Duration** | 12 months (build by month 5, adoption to month 12) |
+| **Status** | Approved |
+| **PR** | [#912](https://github.com/canton-foundation/canton-dev-fund/pull/912) |
+| **Created** | 2026-10-20 |
+| **Approved** | [2026-11-16](https://github.com/canton-foundation/canton-dev-fund/pull/912) |
 
 ---
 
