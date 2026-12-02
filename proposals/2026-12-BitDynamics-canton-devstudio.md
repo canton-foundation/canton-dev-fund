@@ -212,7 +212,7 @@ A hosted development platform must treat user-submitted source code, dependencie
 | Cost and abuse | Per-user and global quotas, rate limits, capacity admission control, inactivity expiry and a spending stop mechanism |
 | Observability | Provisioning, build and ledger health metrics, resource metering, audit events and redacted logs |
 | Cleanup | Automatic deletion and reconciliation of expired or failed resources; revoke associated access |
-| Public readiness | Independent security assessment, remediation of critical/high findings and documented incident response |
+| Public readiness | Security assessment and remediation of critical/high security findings |
 
 We will coordinate with the Foundation on repository ownership, deployment requirements, branding, identity configuration and a suitable Foundation-controlled subdomain (for example, `devstudio.canton.foundation`, subject to approval).
 
@@ -244,9 +244,9 @@ We will publish documentation so the operators can deploy, configure and host Ca
 | Architecture and topology | Logical components, hosting profiles (Sandbox and LocalNet), network boundaries and required external dependencies |
 | Deployment guide | Step-by-step install for a supported hosting target, including configuration, secrets, identity provider setup and health checks |
 | Hosting and capacity guide | Recommended instance sizes, quota defaults, scaling parameters, retention settings and capacity planning for concurrent developers |
-| Operations runbook | Provisioning, restart, backup and restore of project storage, certificate rotation, incident response and rollback |
+| Operations runbook | Provisioning, restart, backup and restore of project storage |
 | Upgrade and version matrix | Supported Daml SDK, DPM, DevKit and runtime versions, with upgrade and compatibility notes |
-| Security and access | Tenant isolation assumptions, credential handling, audit log locations and checklist for Foundation subdomain and branding setup |
+| Security and access | Secure deployment and checklist for Foundation subdomain and branding setup |
 
 Milestone 1 will deliver deployment instructions sufficient to stand up the hosted Sandbox release for Foundation review. Milestone 2 will expand that set into the full hosting and operations pack used for the closed beta and hackathon, including public-access policy, rate limits and spending controls.
 
