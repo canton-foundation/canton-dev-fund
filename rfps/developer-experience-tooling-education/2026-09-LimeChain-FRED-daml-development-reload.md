@@ -1,15 +1,17 @@
-# Development Fund Proposal: FRED, Daml Development Reload
+## Development Fund Proposal
 
-**Organization:** [LimeChain](https://limechain.tech)<br>
-**Authors / Primary Contacts:** Georgi Radev ([georgi.radev@limechain.tech](mailto:georgi.radev@limechain.tech)), Ivaylo Bakalov, Veselin Mihaylov<br>
-**Status:** Submitted<br>
-**Created:** 2026-09-14<br>
-**Proposal Type:** RFP-aligned<br>
-**RFP / Roadmap Area:** Developer Experience, Tooling & Education. RFP 19 (DPM Components and Extension Ecosystem), secondary RFP 18 (Integration into SDLCs)<br>
-**Champion:** Curtis Hrischuk, Digital Asset ([hrischuk-da](https://github.com/hrischuk-da))<br>
-**Total Funding Request:** 4,000,000 Canton Coin (CC)<br>
-**Project Duration:** ~29 weeks of development, a six-month adoption window after M4 and a 12-month maintenance term starting at M4 acceptance<br>
-**Label:** daml-tooling<br>
+| Field | Details |
+|---|---|
+| **Author** | Georgi Radev, Ivaylo Bakalov, Veselin Mihaylov |
+| **Organization** | LimeChain |
+| **RFP** | RFP-19 (also RFP-18) |
+| **Champion** | Curtis Hrischuk, Digital Asset |
+| **Total Funding Request** | 4,000,000 CC |
+| **Project Duration** | ~29 weeks + 12-month maintenance (6-month adoption window) |
+| **Status** | Approved |
+| **PR** | [#937](https://github.com/canton-foundation/canton-dev-fund/pull/937) |
+| **Created** | 2026-09-14 |
+| **Approved** | [2026-12-02](https://github.com/canton-foundation/canton-dev-fund/pull/937) |
 
 ## Abstract
 
