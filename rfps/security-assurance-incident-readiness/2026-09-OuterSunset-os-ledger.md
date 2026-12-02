@@ -9,7 +9,7 @@
 **Label:** regulatory-compliance
 **Champion:** Yiannis Varelis, Five North (@zeroknowledger)
 **Total Funding Request:** 10,300,000 CC (first 12 months)
-**Project Duration:** 6 weeks delivery and adoption milestones at 4 and 9 months from grant approval, with a 12 month service and maintenance term from M5 acceptance
+**Project Duration:** 6 weeks delivery and adoption milestones at 18 and 36 months from grant approval, with a 12 month service and maintenance term from M5 acceptance
 
 ---
 
@@ -181,6 +181,8 @@ Estimated delivery dates are measured from grant approval. The deadline for each
 
 - **Focus:**
 
+  - Client names and client-specific identifiers removed from code and deployment configuration before any repository is made public.
+
   - Apache 2.0 relicense and repository split; tenant-specific configuration moved to documented deploy variables; multi-ENTITY\_PARTIES profiles per database; PQS-backed read path as an alternative ingestion source; hardened Compose and k3s manifests; operator guide.
 
   - FinalizedRollup and RollupAdjustment templates with optional auditor co-signatory; SHA-256 canonical hash chain over a closed period; self-contained audit package readable with no running system; verifier CLI that recomputes the chain from the package and checks it against the on-ledger contract.
@@ -201,35 +203,39 @@ Estimated delivery dates are measured from grant approval. The deadline for each
 
 ### Milestone 6: Ecosystem Adoption I
 
-- **Estimated Delivery:** 4 months after grant approval
+- **Estimated Delivery:** 18 months after grant approval
 
 - **Scope:** Onboarding office hours, a validator-operator working session with the Foundation, and case studies.
 
-- **Deliverables / Value Metrics (evidenced on-ledger or by attestation; confidential-to-Foundation path available):**
+- **Deliverables / Value Metrics (evidenced by deployments completed through the OS Ledger open-source deployment flow, period usage attestations, and categorization engine proof; organizations identified only as Organization A, B, and so on):**
 
-  - At least **4 independent organizations** have each closed at least one period on MainNet using the Apache 2.0 release.
+  - At least **4 independent organizations**, each a Featured App or Featured Issuer and unrelated to Outer Sunset and to each other, have each closed at least one period on MainNet using the Apache 2.0 release.
 
   - At least **1 organization** imports an OS Ledger export into its production GL.
 
-  - **≥ 3 period attestations** committed on MainNet across those organizations.
+  - **≥ 3 organizations** categorizing their Canton transactions in production with OS Ledger.
 
 - **Amount:** 2.3M CC (pro rata at committee discretion)
 
+![OS Ledger open-source deployment flow](./2026-09-OuterSunset-os-ledger-deployment-flow.png)
+
+*The OS Ledger open-source deployment flow: organizations fork the official repository and deploy into their own infrastructure.*
+
 ### Milestone 7: Ecosystem Adoption II
 
-- **Estimated Delivery:** 9 months after grant approval
+- **Estimated Delivery:** 36 months after grant approval
 
 - **Scope:** Onboarding support, accounting-firm outreach, case studies, and an adoption report.
 
-- **Deliverables / Value Metrics (evidenced on-ledger or by attestation; confidential-to-Foundation path available):**
+- **Deliverables / Value Metrics (evidenced by deployments completed through the OS Ledger open-source deployment flow, period usage attestations, and categorization engine proof; organizations identified only as Organization A, B, and so on):**
 
-  - At least **6 independent organizations** have each closed at least one period on MainNet using the Apache 2.0 release.
+  - At least **6 independent organizations**, each a Featured App or Featured Issuer and unrelated to Outer Sunset and to each other, have each closed at least one period on MainNet using the Apache 2.0 release.
 
   - At least **4** of those organizations have closed **3 consecutive monthly periods**.
 
   - At least **1 accounting or audit firm** has accepted an OS Ledger audit package as close evidence for a client.
 
-  - **≥ 6 period attestations** committed on MainNet across those organizations.
+  - **≥ 6 organizations** categorizing their Canton transactions in production with OS Ledger.
 
   - Published adoption report: organizations live, self-hosted vs. hosted, retention, attestation count, exporter usage.
 
@@ -265,6 +271,8 @@ Project-specific conditions:
 
 - Independent third-party review of the Daml package and hash-chain implementation before M5 acceptance, report published.
 
+- Participating organizations are not named, including to the Foundation. Each milestone's production use is evidenced by deployments completed through the OS Ledger open-source deployment flow, period usage attestations, and categorization engine proof, identified only as Organization A, B, and so on. Where an organization agrees, Outer Sunset can also arrange an independent auditor to confirm its usage under NDA.
+
 - An organization counts toward adoption only once it has closed a real period on MainNet.
 
 - No milestone is accepted on the basis of test coverage or feature completeness alone.
@@ -275,6 +283,8 @@ Project-specific conditions:
 
 ### Payment Breakdown
 
+The amounts below are unchanged from the previous revision.
+
 | **Milestone**                                          | **Estimated Delivery** | **Trigger**          | **Amount (CC)** |
 | ------------------------------------------------------ | ---------------------- | -------------------- | --------------- |
 | M1: Ingester and Event Model                           | 2 weeks                | Committee acceptance | 0.75M           |
@@ -282,8 +292,8 @@ Project-specific conditions:
 | M3: Maker-Checker, Close, Application                  | 4 weeks                | Committee acceptance | 0.7M            |
 | M4: On-Ledger Journal Attestation                      | 4 weeks                | Committee acceptance | 0.45M           |
 | M5: Period Attestation, Exporters, Open-Source Release | 6 weeks                | Committee acceptance | 1.0M            |
-| M6: Ecosystem Adoption I                               | 4 months               | Adoption evidence    | 2.3M            |
-| M7: Ecosystem Adoption II                              | 9 months               | Adoption evidence    | 2.6M            |
+| M6: Ecosystem Adoption I                               | 18 months              | Adoption evidence    | 2.3M            |
+| M7: Ecosystem Adoption II                              | 36 months              | Adoption evidence    | 2.6M            |
 | **Delivery total**                                     |                        |                      | **8.5M**        |
 | Service & maintenance Q1                               | Months 1–3 after M5    | Upkeep + active use  | 0.45M           |
 | Service & maintenance Q2                               | Months 4–6 after M5    | Upkeep + active use  | 0.45M           |
@@ -296,7 +306,7 @@ M6, M7, and the active-use component of every service and maintenance tranche ar
 
 ### Volatility Stipulation
 
-Delivery completes within 6 weeks and adoption milestones within 9 months; the service and maintenance term runs 12 months. The grant is denominated in fixed Canton Coin and the service and maintenance portion will be re-evaluated at the 9-month mark.
+Delivery completes within 6 weeks and adoption milestones within 36 months; the service and maintenance term runs 12 months. The grant is denominated in fixed Canton Coin and the service and maintenance portion will be re-evaluated at the 9-month mark.
 
 ## Co-Marketing
 
@@ -326,7 +336,7 @@ Every party that earns or spends Canton Coin has an accounting problem, and toda
 
 - **Accounting and audit firms** serving the above, who currently have no standard evidence format for Canton activity.
 
-Two organizations run OS Ledger in production today, including a Super Validator. The gap between that and ecosystem-wide use is licensing, self-hostability, period-level attestation, and GL integration — exactly what this grant funds. We target 6 organizations live within 4 months of approval, 10 within 9 months, and 20+ by the end of the first service year.
+Two organizations run OS Ledger in production today, including a Super Validator. The gap between that and ecosystem-wide use is licensing, self-hostability, period-level attestation, and GL integration — exactly what this grant funds. We target 6 organizations live within 18 months of approval, 10 within 36 months, and 20+ by the end of the first service year.
 
 ## Demand
 
@@ -347,6 +357,8 @@ The grant funds open-sourcing the stack these clients already depend on, so any 
 **Why fund a stack with existing production users.** The engine exists because two clients funded their own deployments. Open-sourcing it turns those clients' investment into the ecosystem's, but only if the codebase is generalized, relicensed, and maintained — none of which a two-client commercial engagement pays for. The Foundation gets a proven, running system rather than a plan.
 
 **Why open-source the core rather than sell a hosted product only.** Accounting treatment for a new asset class is a public good: it only becomes trustworthy when the rules are readable, reviewable, and the same for everyone. Outer Sunset's commercial interest is in running and supporting the stack, not owning the rules.
+
+Outer Sunset's commercial model is sponsored development: participating organizations fund roadmap features that are built by our engineers and contributed upstream to the Apache 2.0 release. We also provide optional implementation services for integrating OS Ledger with an organization's participant nodes and validators. The open-source release is fully self-deployable without them.
 
 **Why direct Ledger API ingestion.** It was forced by a production incompatibility, but it also means no intermediate PQS deployment is required per operator, and a PQS-backed path is offered in M5 for operators who already run one.
 
