@@ -277,14 +277,14 @@ Combines the pluggable-signer architecture refresh and the MetaMask Snap.
   - MetaMask Snap package providing Ed25519 signing for Canton transactions, with key material derived deterministically from the user's existing MetaMask seed phrase and stored inside MetaMask's isolated origin (so the user's existing seed-phrase recovery flow also recovers the Canton party).
   - Snap integration with the API server: the server returns prepared transaction hashes from PrepareSubmission, the Snap signs them inside MetaMask, the server submits via ExecuteSubmission. No private key ever touches the server; no key file ever touches the user's disk or browser storage.
   - Browser onboarding flow: install Snap, allocate external party from the Snap-derived public key, register with the API server, recover on a new device via the standard MetaMask seed-phrase restore.
-  - Snap distribution: published to the MetaMask Snap registry; versioned, signed, user-confirmed updates.
+  - Snap distribution: published by ChainSafe to npm (`@chainsafe/canton-snap`) with build provenance; versioned releases with user-confirmed updates. Listing in the MetaMask Snap registry moves to M6, after the Snap's security audit: MetaMask requires a third-party audit before it allowlists a Snap that uses `snap_getEntropy`, and the Audit Policy below requires one before any registry release.
   - Snap test suite covering signing correctness, key derivation determinism, signing-UX prompts, and cross-device recovery.
 
 - **Estimated resources:** Engineering: 11 weeks; Project Management: 2 weeks
 - **Estimated duration:** 6 weeks
 - **Amount:** 5mil (4mil delivery + 1mil adoption gate)
 - **Delivery portion (4mil), on committee acceptance of delivery criteria:**
-  - The Snap is published to the MetaMask Snap registry and installable by any user.
+  - The Snap is published by ChainSafe to npm with build provenance and installable by any user through MetaMask Flask. (Registry listing, which makes it installable in standard MetaMask, is an M6 deliverable.)
   - A non-custodial CIP-56 token transfer, signed inside the Snap with no private key on the server or on disk, is demonstrable end-to-end.
 - **Adoption gate (1mil):** at least 100 independent users have each installed the Snap and executed a real non-custodial CIP-56 transfer through the Snap on MainNet (or 50 with at least 2 transfers each), evidenced by on-chain party IDs (or attestation).
 
@@ -310,6 +310,7 @@ Combines the institutional custody path, the cross-mode integration testing plus
 - **Integration Testing, Security Review, and Demo**
   - End-to-end test suites covering: custodial path (regression from the build milestones), Snap signing path, institutional custody path (whichever track was selected), and mixed-mode deployments where different user populations use different signers.
   - Independent third-party security review covering: the Snap (code, key derivation against BIP-44 `m/44'/60'/1'/0/0`, DER signing flow, dialog prompts, supply-chain posture of `package.json` and lockfile, `snap.manifest.json` permission scope); the institutional signing integration (key handling, audit-log integrity, configuration safety, per-tenant isolation); and the cross-mode regression suite. Findings remediated before milestone acceptance. Full audit report published under `docs/audits/` and linked from the Snap registry listing. Detailed audit cadence and re-audit triggers are described in the "Audit Policy and Cadence" section.
+  - MetaMask Snap registry listing (moved from M5): submission of the audited Snap release to the MetaMask Snap registry with the audit report, the audited commit and the remediation commit, as MetaMask's allowlisting process requires.
   - Reference demo (extension of `bootstrap-local.sh`) showing a MetaMask user installing the Snap, registering an external party, and transacting a CIP-56 token without the platform ever holding the signing key; plus a separate flow demonstrating signing against the institutional custody path.
 
 - **Documentation and Integrator Guides**
@@ -325,6 +326,7 @@ Combines the institutional custody path, the cross-mode integration testing plus
 - Delivery portion (4mil) on committee acceptance of the existing delivery criteria:
   - The institutional signer (Track A partner integration or Track B KMS) signs and submits a CIP-56 transaction end-to-end through the shared signer interface, with at least one issuer/tenant provisioned on the institutional path.
   - An independent third-party security audit covering the Snap and the institutional integration is published under docs/audits/, with all critical and high findings remediated before acceptance.
+  - The audited Snap is submitted to the MetaMask Snap registry and listed, making it installable in standard MetaMask. If MetaMask is not accepting third-party Snap submissions at acceptance, publishing the audited release to npm together with its audit report satisfies this criterion, and the submission and listing are completed under the M8–M15 upkeep bar once MetaMask reopens.
 - Adoption gate (1mil): at least 1 named operator or issuer, live on the institutional custody path on MainNet, evidenced by on-chain party ID or attestation (public or Foundation-confidential).
 
 ### Milestone 7: CIP-0112 (Token Standard V2) Migration
@@ -338,7 +340,7 @@ Combines the institutional custody path, the cross-mode integration testing plus
   - The spender must be a registered middleware user or a Canton party known to the operator.
   - Unlike ERC-20, `approve` reserves the approved amount until it is spent or withdrawn; the API reference documents this.
 - **Estimated resources:** Engineering 7–10 weeks: 4–6 for core dual-interface support (per the CIP-112 Migration Plan), 3–4 for V2 allocations and the ERC-20 allowance mapping.
-- **Target delivery:** 30 June 2027, after the Snap pre-release audit (M5).
+- **Target delivery:** 30 June 2027, after the Snap pre-release audit (M6).
 - **Amount:** 4mil (3mil delivery + 1mil traction gate)
 - **Delivery portion (3mil), on committee acceptance of the existing delivery criteria:**
   - Existing V1 issuers continue operating unchanged (V1 regression suite green).
