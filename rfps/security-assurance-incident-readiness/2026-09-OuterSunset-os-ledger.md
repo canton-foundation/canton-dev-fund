@@ -9,7 +9,7 @@
 **Label:** regulatory-compliance
 **Champion:** Yiannis Varelis, Five North (@zeroknowledger)
 **Total Funding Request:** 10,300,000 CC (first 12 months)
-**Project Duration:** 6 weeks delivery and adoption milestones at 18 and 36 months from grant approval, with a 12 month service and maintenance term from M5 acceptance
+**Project Duration:** 6 weeks delivery and adoption milestones at 21 and 39 months from grant approval, with a 12 month service and maintenance term from M5 acceptance
 
 ---
 
@@ -203,7 +203,7 @@ Estimated delivery dates are measured from grant approval. The deadline for each
 
 ### Milestone 6: Ecosystem Adoption I
 
-- **Estimated Delivery:** 18 months after grant approval
+- **Estimated Delivery:** 21 months after grant approval
 
 - **Scope:** Onboarding office hours, a validator-operator working session with the Foundation, and case studies.
 
@@ -223,7 +223,7 @@ Estimated delivery dates are measured from grant approval. The deadline for each
 
 ### Milestone 7: Ecosystem Adoption II
 
-- **Estimated Delivery:** 36 months after grant approval
+- **Estimated Delivery:** 39 months after grant approval
 
 - **Scope:** Onboarding support, accounting-firm outreach, case studies, and an adoption report.
 
@@ -292,8 +292,8 @@ The amounts below are unchanged from the previous revision.
 | M3: Maker-Checker, Close, Application                  | 4 weeks                | Committee acceptance | 0.7M            |
 | M4: On-Ledger Journal Attestation                      | 4 weeks                | Committee acceptance | 0.45M           |
 | M5: Period Attestation, Exporters, Open-Source Release | 6 weeks                | Committee acceptance | 1.0M            |
-| M6: Ecosystem Adoption I                               | 18 months              | Adoption evidence    | 2.3M            |
-| M7: Ecosystem Adoption II                              | 36 months              | Adoption evidence    | 2.6M            |
+| M6: Ecosystem Adoption I                               | 21 months              | Adoption evidence    | 2.3M            |
+| M7: Ecosystem Adoption II                              | 39 months              | Adoption evidence    | 2.6M            |
 | **Delivery total**                                     |                        |                      | **8.5M**        |
 | Service & maintenance Q1                               | Months 1–3 after M5    | Upkeep + active use  | 0.45M           |
 | Service & maintenance Q2                               | Months 4–6 after M5    | Upkeep + active use  | 0.45M           |
@@ -306,7 +306,7 @@ M6, M7, and the active-use component of every service and maintenance tranche ar
 
 ### Volatility Stipulation
 
-Delivery completes within 6 weeks and adoption milestones within 36 months; the service and maintenance term runs 12 months. The grant is denominated in fixed Canton Coin and the service and maintenance portion will be re-evaluated at the 9-month mark.
+Delivery completes within 6 weeks and adoption milestones within 39 months; the service and maintenance term runs 12 months. The grant is denominated in fixed Canton Coin and the service and maintenance portion will be re-evaluated at the 9-month mark.
 
 ## Co-Marketing
 
@@ -336,7 +336,7 @@ Every party that earns or spends Canton Coin has an accounting problem, and toda
 
 - **Accounting and audit firms** serving the above, who currently have no standard evidence format for Canton activity.
 
-Two organizations run OS Ledger in production today, including a Super Validator. The gap between that and ecosystem-wide use is licensing, self-hostability, period-level attestation, and GL integration — exactly what this grant funds. We target 6 organizations live within 18 months of approval, 10 within 36 months, and 20+ by the end of the first service year.
+Two organizations run OS Ledger in production today, including a Super Validator. The gap between that and ecosystem-wide use is licensing, self-hostability, period-level attestation, and GL integration — exactly what this grant funds. We target 6 organizations live within 21 months of approval, 10 within 39 months, and 20+ by the end of the first service year.
 
 ## Demand
 
