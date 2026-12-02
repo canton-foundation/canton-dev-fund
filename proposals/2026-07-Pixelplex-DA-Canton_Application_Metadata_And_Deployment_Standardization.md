@@ -198,7 +198,7 @@ PixelPlex's allocation covers the CIP draft and the upload MVP in Milestone 1, a
 
 ### Volatility Stipulation
 
-The project runs longer than 6 months. The grant is denominated in fixed Canton Coin and will require a re-evaluation at the 6-month mark.
+The grant is denominated in fixed Canton Coin. If the project runs longer than 9 months, it will require a re-evaluation at the 9-month mark.
 
 ### Timeline Risk Management
 
