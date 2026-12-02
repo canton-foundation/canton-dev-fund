@@ -1,12 +1,17 @@
 ## Development Fund Proposal
 
-**Author:** [VertexPoint Labs LLC (TrustedPoint)](https://trusted-point.com) · `grants@trusted-point.com`
-**Status:** Submitted
-**Created:** 2026-07-16
-**Label:** canton-apis
-**Champion:** hythloda (Amanda Martin, Canton Foundation)
-**Proposal Type:** RFP-aligned
-**RFP / Roadmap Area:** RFP #14: Wallet and dApp Integration tooling (Parts 1 and 2); RFP #17: SDKs in different languages (Part 2)
+| Field | Details |
+|---|---|
+| **Author** | sunstrike228 |
+| **Organization** | VertexPoint Labs LLC (TrustedPoint) |
+| **RFP** | RFP-14, RFP-17 |
+| **Champion** | Amanda Martin, Canton Foundation |
+| **Total Funding Request** | 1,250,000 CC |
+| **Project Duration** | 18 months from approval (build by month 6) |
+| **Status** | Approved |
+| **PR** | [#574](https://github.com/canton-foundation/canton-dev-fund/pull/574) |
+| **Created** | 2026-07-16 |
+| **Approved** | [2026-11-25](https://github.com/canton-foundation/canton-dev-fund/pull/574) |
 
 ---
 
