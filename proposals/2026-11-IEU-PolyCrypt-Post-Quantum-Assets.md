@@ -1,5 +1,4 @@
-**Development Fund Proposal:**   
-**Post-Quantum Assets on Canton**
+# Development Fund Proposal: Post-Quantum Assets on Canton
 
 **Organization:** IntellectEU and PolyCrypt
 
@@ -15,7 +14,7 @@
 
 **Total Funding Request:** 13,000,000 CC
 
-**Project Duration:** 26 weeks for phase 1; the phase 2 milestones are estimated at 30 weeks, with up to 6 more months to meet their adoption thresholds
+**Project Duration:** 30 weeks, with up to 6 more months to reach the adoption goals
 
 **Label:** token-asset-standards
 
@@ -23,12 +22,12 @@
 
 We propose to develop a set of Daml interfaces and wallet functionality that bring post-quantum signatures to Canton assets as an authorisation mechanism. Holders of these assets can opt in to post-quantum protection: once they do, transfers and other actions on their holdings additionally require a hash-based post-quantum signature, verified on-ledger in Daml. As a result, ownership of protected holdings cannot be taken over by forging the owner’s conventional keys, even once quantum computers capable of breaking conventional signature schemes emerge. The proposal delivers production-ready infrastructure for creating post-quantum assets as a pure add-on: it requires no protocol upgrade and has no effect on assets that do not adopt it or on holders who do not opt in, so Canton users can protect their assets from quantum attacks without waiting for a protocol-level migration.
 
-The project has two phases: infrastructure development, followed by adoption support. Phase 1 delivers:
+The project has two phases: infrastructure development, followed by adoption support. In development phase we will deliver:
 
 1. Daml interfaces for authorising asset actions with post-quantum signatures, a Daml implementation of the signature verification logic, and a key account contract for storing post-quantum public keys.  
 2. An off-ledger, wallet-side library implementing the required cryptographic primitives, delivered as an extension of the Canton Wallet SDK, so that wallets can manage the new keys and support post-quantum assets.
 
-In phase 2, the adoption phase, we will document the Wallet SDK extension and the authorisation framework, and develop an example wallet and an example asset with adoption guidelines, serving as references for supporting post-quantum assets in wallets and adopting post-quantum authorisation in asset contracts, so that other parties on the network can use it quickly, without costly in-house development. We will collaborate with developers of tokenisation tooling to adopt the framework in their tools. We will also help wallet providers add support for the new assets, and contribute to wider adoption efforts across the network in general. Phase 2 consists of two milestones, which are accepted and paid separately, each only on reaching its adoption thresholds on MainNet, such as the number of wallets supporting post-quantum assets or the number of post-quantum assets issued.
+In the adoption phase, we will document the Wallet SDK extension and the authorisation framework, and develop an example wallet and an example asset with adoption guidelines, serving as references for supporting post-quantum assets in wallets and adopting post-quantum authorisation in asset contracts, so that other parties on the network can use it quickly, without costly in-house development. We will collaborate with developers of tokenisation tooling to adopt the framework in their tools. We will also help wallet providers add support for the new assets, and contribute to wider adoption efforts across the network in general. This phase consists of two milestones, which are accepted and paid separately, each only on reaching its adoption thresholds on MainNet, such as the number of wallets supporting post-quantum assets or the number of post-quantum assets issued.
 
 # 
 
@@ -54,7 +53,7 @@ The resulting framework separates three concerns. A Daml library implements sign
 
 An owner binds a post-quantum key to their Canton party once, in a registration step authorised through the party’s existing Canton authorisation together with a proof of possession of the new key. After that, any key change must be signed with the current post-quantum key, so an attacker who later forges conventional signatures cannot take over the account.
 
-Both the on-ledger verification code and the client-side code for key generation and signing are designed for reuse: other Daml applications can use the verifier, and any wallet built on the Canton Wallet SDK can adopt the client library through the SDK extension. All code written for this project will be open-sourced for independent verification and reuse. In addition, we will distribute the phase 1 Daml packages through CatalyX Package Manager (CPM) free of charge for one year after their release. CPM records each package’s hash on the Canton ledger, so validator operators can verify that the package they install is exactly the one we published, and it notifies subscribers of new versions, including security fixes. Using CPM is optional: the same packages remain available from the open-source repositories.
+Both the on-ledger verification code and the client-side code for key generation and signing are designed for reuse: other Daml applications can use the verifier, and any wallet built on the Canton Wallet SDK can adopt the client library through the SDK extension. All code written for this project will be open-sourced for independent verification and reuse. In addition, we will distribute the Daml packages through CatalyX Package Manager (CPM) free of charge for one year after their release. CPM records each package’s hash on the Canton ledger, so validator operators can verify that the package they install is exactly the one we published, and it notifies subscribers of new versions, including security fixes. Using CPM is optional: the same packages remain available from the open-source repositories.
 
 Finally, we will document the design rationale, explain how to use the framework correctly, and provide migration guidance for users who want to adopt the post-quantum asset workflow.
 
@@ -72,9 +71,9 @@ The solution requires no changes to the Canton protocol, the token standard or a
 
 # **Milestones and Deliverables**
 
-## *Phase 1*
+## *Development phase*
 
-Phase 1 is the infrastructure phase. It delivers the open-source building blocks for post-quantum authorisation on Canton: the selected signature schemes, their verification logic in Daml, the authorisation interfaces and key account contract, a client-side signature library, and an extension of the Canton Wallet SDK. Each milestone includes tests showing that its component works correctly, both on its own and together with the components delivered before it. By the end of the phase, all components work together end to end: a holder of a post-quantum asset built with the authorisation interfaces can opt in to post-quantum protection and then hold and transfer the asset using the Wallet SDK extension, with every transfer of their holdings authorised by a post-quantum signature. Together, these components form the complete post-quantum authorisation framework. Phase 1 delivers the complete framework; phase 2 is dedicated to its adoption in the network.
+This phase delivers all of the required infrastructure – open-source building blocks for post-quantum authorisation on Canton: the selected signature schemes, their verification logic in Daml, the authorisation interfaces and key account contract, a client-side signature library, and an extension of the Canton Wallet SDK. Each milestone includes tests showing that its component works correctly, both on its own and together with the components delivered before it. By the end of the phase, all components work together end to end: a holder of a post-quantum asset built with the authorisation interfaces can opt in to post-quantum protection and then hold and transfer the asset using the Wallet SDK extension, with every transfer of their holdings authorised by a post-quantum signature. Together, these components form the complete post-quantum authorisation framework. 
 
 ## Milestone 1: Selection of the cryptographic scheme
 
@@ -104,11 +103,11 @@ Phase 1 is the infrastructure phase. It delivers the open-source building blocks
 
 * **Committed Date:** *26 weeks into the project.*  
 * **Focus:** The systems developer packages the post-quantum signature library as an extension of the Canton Wallet SDK, so that any wallet built on the SDK can adopt it. Wallets keep using the party’s existing Canton signing key to submit transactions, and, for users who opt in, additionally manage post-quantum keys that authorise spending their protected holdings. The extension handles opting in, key registration and rotation, builds the canonical message for each action and attaches the post-quantum signature to the corresponding token-standard call, so that post-quantum assets add no extra friction: users follow the same workflow as for conventional assets. Finally, we test the complete system end to end: a minimal demo client built on the extension opts in by registering post-quantum keys and holds, sends and receives the test asset, with every transfer authorised by a post-quantum signature that the Daml verifier accepts, and missing, invalid or replayed signatures rejected.  
-* **Deliverables / Value Metrics:** A Wallet SDK extension, in line with the developed interfaces, that lets wallets register and rotate post-quantum keys and hold, send and receive post-quantum assets, tested end to end with the test asset contract and a minimal demo client. The phase 1 packages are released in the open-source repositories and made available on CPM free of charge for 1 year; with this milestone, the post-quantum asset authorisation framework is complete.
+* **Deliverables / Value Metrics:** A Wallet SDK extension, in line with the developed interfaces, that lets wallets register and rotate post-quantum keys and hold, send and receive post-quantum assets, tested end to end with the test asset contract and a minimal demo client. All the packages are released in the open-source repositories and made available on CPM free of charge for 1 year; with this milestone, the post-quantum asset authorisation framework is complete.
 
-## *Phase 2*
+## *Adoption phase*
 
-Phase 2 is the adoption phase and consists of two milestones: Milestone 6 supports the adoption of post-quantum assets in wallets through the Wallet SDK extension, and Milestone 7 supports the adoption of the authorisation framework in assets by registries, developers of tokenisation tooling and issuers. The two milestones run in parallel and are accepted and paid separately, each based solely on its adoption thresholds on MainNet.
+This phase consists of two milestones: Milestone 6 supports the adoption of post-quantum assets in wallets through the Wallet SDK extension, and Milestone 7 supports the adoption of the authorisation framework in assets by registries, developers of tokenisation tooling and issuers. The two milestones run in parallel and are accepted and paid separately, each based solely on its adoption thresholds on MainNet.
 
 ## Milestone 6: Adoption of post-quantum assets in wallets
 
@@ -119,7 +118,7 @@ Phase 2 is the adoption phase and consists of two milestones: Milestone 6 suppor
 ## Milestone 7: Adoption of the authorisation framework in assets
 
 * **Committed Date:** *34 weeks into the project.*  
-* **Focus:** We publish documentation of the authorisation framework, including the key account contract and the design rationale, and extend the test asset contract from Milestone 4 into an example asset with adoption guidelines for registries, developers of tokenisation tooling and issuers. We work directly with developers of tokenisation tooling, such as registry applications on Canton, to help them offer post-quantum authorisation as an optional setting for the holders of their instruments, support issuers in launching their first post-quantum assets on MainNet, and present the framework to the ecosystem through technical publications. To simplify deployment for validator operators, all the phase 1 packages are distributed through CPM free of charge for 1 year.  
+* **Focus:** We publish documentation of the authorisation framework, including the key account contract and the design rationale, and extend the test asset contract from Milestone 4 into an example asset with adoption guidelines for registries, developers of tokenisation tooling and issuers. We work directly with developers of tokenisation tooling, such as registry applications on Canton, to help them offer post-quantum authorisation as an optional setting for the holders of their instruments, support issuers in launching their first post-quantum assets on MainNet, and present the framework to the ecosystem through technical publications. To simplify deployment for validator operators, all required packages are distributed through CPM free of charge for 1 year.  
 * **Deliverables / Value Metrics:** Documentation of the authorisation framework; an example asset built with it, with adoption guidelines for registries, developers of tokenisation tooling and issuers; post-quantum authorisation available in *at least 3 distinct tokenisation tools or asset implementations* built with our framework; and at least 3 qualifying post-quantum assets issued on MainNet by *at least 3 distinct issuers*, with a *combined outstanding value of at least USD 3M* (see Acceptance Criteria).
 
 # 
@@ -135,51 +134,39 @@ The Tech & Ops Committee will evaluate completion based on:
 
 Acceptance differs between the two phases.
 
-**Phase 1** milestones are accepted individually, upon delivery of the promised component as specified in the milestone’s deliverables and, where applicable, a demonstration of its functionality to the Committee on a Canton test network.
+**Development phase’s** milestones are accepted individually, upon delivery of the promised component as specified in the milestone’s deliverables and, where applicable, a demonstration of its functionality to the Committee on a Canton test network.
 
-**Phase 2** milestones are also accepted individually, but solely on meeting the adoption thresholds on MainNet set out in their deliverables and value metrics; delivering the example implementations, documentation and adoption guidelines does not by itself complete a milestone. The thresholds are interpreted and verified as described below. In them, a *post-quantum asset* is an asset that offers post-quantum authorisation through our framework: its holders can opt in, after which transfers of their holdings require a valid post-quantum signature.
+**Adoption phase’s** milestones are also accepted individually, but solely on meeting the adoption thresholds on MainNet set out in their deliverables and value metrics; delivering the example implementations, documentation and adoption guidelines does not by itself complete a milestone. The thresholds are interpreted and verified as described below. In them, a *post-quantum asset* is an asset that offers post-quantum authorisation through our framework: its holders can opt in, after which transfers of their holdings require a valid post-quantum signature.
 
 1. **Wallet support (Milestone 6).** A wallet counts towards the threshold if it supports post-quantum assets in a public production release: users can opt in by registering post-quantum keys and then hold, send and receive post-quantum-protected holdings with it. Wallets count only if they are independent of each other, and our own example wallet doesn’t count.  
-    *Verification:* the wallet’s public release notes or documentation. In addition, for each wallet, either the MainNet transaction ID of a post-quantum-authorised transfer made with it, or a live demonstration to the Committee.  
+   *Verification:* the wallet’s public release notes or documentation. In addition, for each wallet, either the MainNet transaction ID of a post-quantum-authorised transfer made with it, or a live demonstration to the Committee.  
 2. **Tokenisation tool integrations (Milestone 7).** Post-quantum authorisation can be made available as an optional instrument setting in a registry or tokenisation platform, or in a standalone asset implementation built with our framework. Integrations count as distinct only if they are separate products from different developers; redeployments of the same tool count once.  
-    *Verification:* public documentation, release notes or source code showing the integration, plus at least one MainNet instrument per integration with post-quantum authorisation enabled.  
-3. **Issued volume of qualifying assets (Milestone 7).** Only qualifying assets count towards the issued volume. The threshold is met when their combined outstanding value is at or above it on at least 15 days of a 30-day period, based on daily figures confirmed by the issuers or taken from the total supply published by their registries.  
+   *Verification:* public documentation, release notes or source code showing the integration, plus at least one MainNet instrument per integration with post-quantum authorisation enabled.  
+3. **Issued volume of qualifying assets (Milestone 7).** Only qualifying assets count towards the issued volume. The threshold is met when their combined outstanding value is at or above the target amount for at least 15 days of a 30-day period, based on figures confirmed by the issuers or taken from the total supply published by their registries.  
      
    * A *qualifying asset* is issued by a legally identifiable entity and represents a claim on an identifiable underlying asset or obligation. Examples include tokenised securities, fund units, deposits, reserve-backed stablecoins and commodities.  
    * Assets without an underlying reference value, such as meme coins, don’t qualify. Neither do test assets, or assets issued by the applicant or its affiliates.
 
-   *Verification:* holdings on Canton are visible only to their stakeholders, so issued volume can’t be read from public ledger data alone. For each asset, it is evidenced in **one** of three ways:
+   *Verification:* via MainNet transaction IDs and the instrument's total supply, as published by its instrument admin through the token metadata API of the Canton Network Token Standard (CIP-0056) or provided directly by the instrument admin, shared with the Committee where the issuer's compliance team allows it.
 
-   * MainNet transaction IDs and registry API data shared with the Committee, where the issuer’s compliance team allows it;  
-   * A signed confirmation from the issuer or registrar, submitted privately to the Canton Foundation, stating the instrument, its outstanding value and its use of the framework;  
-   * A public announcement by the issuer.
-
-*The adoption thresholds of each phase 2 milestone can be met within 6 months of its estimated delivery date; otherwise, that milestone is not paid.*
+*The adoption thresholds of milestone 6 and milestone 7 can be met within 6 months of its estimated delivery date; otherwise, that milestone is not paid.*
 
 # **Funding**
 
-**Total Funding Request:** 
-
-*13,000,000 CC*, of which *6,500,000* *CC* is for phase 1 and *6,500,000 CC* is for phase 2\.
+**Total Funding Request:** *13,000,000 CC*
 
 ## **Payment Breakdown by Milestone**
-
-Phase 1 milestones are paid upon committee acceptance of the delivered component.
 
 * **Milestone 1 (Selection of the cryptographic scheme):** *500,000 CC* upon committee acceptance (*400,000 CC to PolyCrypt, 100,000 CC to IntellectEU*).  
 * **Milestone 2 (Signature verification logic in Daml):** *1,000,000 CC* upon committee acceptance (*200,000 CC to PolyCrypt, 800,000 CC to IntellectEU*).  
 * **Milestone 3 (Client-side post-quantum signature library):** *1,250,000 CC* upon committee acceptance (*1,250,000 CC to PolyCrypt*).  
 * **Milestone 4 (Post-quantum asset authorisation framework):** *2,250,000 CC* upon committee acceptance (*250,000 CC to PolyCrypt, 2,000,000 CC to IntellectEU*).  
 * **Milestone 5 (Wallet SDK extension):** *1,500,000 CC* upon committee acceptance  
-  (*1,200,000 CC to PolyCrypt, 300,000 CC to IntellectEU*).
-
-Phase 2 milestones are paid separately, each only upon meeting its adoption thresholds.
-
-* **Milestone 6 (Adoption of post-quantum assets in wallets):** *3,250,000 CC* upon meeting the milestone’s adoption thresholds and committee acceptance  
-  (*2,600,000 CC to PolyCrypt, 650,000 CC to IntellectEU*).
-
-* **Milestone 7 (Adoption of the authorisation framework in assets):** *3,250,000 CC* upon meeting the milestone’s adoption thresholds and committee acceptance  
-  (*350,000 CC to PolyCrypt, 2,900,000 CC to IntellectEU*).
+  (*1,200,000 CC to PolyCrypt, 300,000 CC to IntellectEU*).  
+* **Milestone 6 (Adoption of post-quantum assets in wallets):** *2,750,000 CC* upon meeting the milestone’s adoption thresholds and committee acceptance  
+  (*1,625,000 CC to PolyCrypt, 1,125,000 CC to IntellectEU*).  
+* **Milestone 7 (Adoption of the authorisation framework in assets):** *3,750,000 CC* upon meeting the milestone’s adoption thresholds and committee acceptance  
+  (*1,375,000 CC to PolyCrypt, 2,375,000 CC to IntellectEU*).
 
 # **Co-marketing**
 
@@ -214,4 +201,3 @@ The design follows the principle of extending what exists: it adds post-quantum 
 **Reusing existing ecosystem tooling.** The wallet-side library is delivered as an extension of the Canton Wallet SDK, so any wallet built on the SDK can adopt it. For the adoption phase, the framework is designed to be integrated into existing tokenisation tools as an optional setting, rather than offered as a separate implementation. The packages are installed through Canton’s standard package vetting and distributed through the open-source repositories and, optionally, CPM.
 
 **Crypto agility.** Post-quantum cryptography is still evolving, with new encodings and parameter sets being proposed, so we do not expect our scheme selection to be final. Key accounts therefore record which scheme each key uses, so that new schemes, including Canton-native post-quantum keys once they are available, can be added without changing the assets that rely on them.
-
