@@ -8,7 +8,7 @@
 | Proposal type | RFP-aligned proposal |
 | RFP / Roadmap area | RFP 14 Wallet and dApp Integration tooling; RFP 10 Federated Canton Name Service |
 | Related standards | CIP draft "Universal Canton Accounts" (canton-foundation/cips#303); CIP-0056; CIP-0103; Identity & Metadata SIG credentials proposal (upcoming) |
-| Total funding request | 1,200,000 CC |
+| Total funding request | 1,140,000 CC |
 | Duration | 3 months; milestone based, each milestone is paid on acceptance |
 
 ## 1. Objective
@@ -62,10 +62,10 @@ This proposal funds the account and discovery layer. Moving a party between vali
 
 | Milestone | Deliverables | Funding |
 |---|---|---|
-| M1 | WP1: derivation with separate namespace and signing branches, TypeScript and Python, test vectors, legacy scheme registry; pull request to the Wallet SDK | 300,000 CC |
-| M2 | WP2 and WP3: account credential issuer and verifier (aligned with the SIG standard when published), discovery service live on DevNet and MainNet, Scan contribution opened | 300,000 CC |
-| M3 | WP4: import and export flow in the Wallet SDK, public conformance suite for Levels 1 and 2, results for The Hub | 300,000 CC |
-| M4 | WP4: integration pull requests in three existing Canton wallets, each passing Level 2 | 300,000 CC |
+| M1 | WP1: derivation with separate namespace and signing branches, TypeScript and Python, test vectors, legacy scheme registry; pull request to the Wallet SDK | 185,000 CC |
+| M2 | WP2 and WP3: account credential issuer and verifier (aligned with the SIG standard when published), discovery service live on DevNet and MainNet, Scan contribution opened | 430,000 CC |
+| M3 | WP4: import and export flow in the Wallet SDK, public conformance suite for Levels 1 and 2, results for The Hub | 275,000 CC |
+| M4 | WP4: integration pull requests in three existing Canton wallets, each passing Level 2 | 250,000 CC |
 
 ## 7. Acceptance criteria
 
@@ -78,7 +78,23 @@ Adoption after the grant (merging of the wallet pull requests, registrations of 
 
 ## 8. Budget rationale
 
-The Committee is best placed to judge the value of this work to the network. The amount proposed reflects ecosystem rates for equivalent scope and is at the Committee's discretion. The M1 reference implementation already exists in TypeScript and Python and passes its test vectors, and The Hub runs in production on Canton MainNet with more than 1,300 registered organic accounts.
+Each amount follows from the engineering effort of its work package over the 13 week plan. The lead engineer works full time on the project; the team lead covers direction, standards alignment and coordination with the SIG, the Committee and wallet teams.
+
+| Milestone | Effort | Basis | Funding |
+|---|---|---|---|
+| M1 | about 2 weeks | The reference implementation already exists. Funding covers the Wallet SDK integration, completion of the Python port, the legacy scheme registry and the published test vectors. | 185,000 CC |
+| M2 | about 5 weeks | The largest package: credential issuer and verifier, the discovery service built, deployed and operated on DevNet and MainNet, and the Scan contribution. | 430,000 CC |
+| M3 | about 3 weeks | Import and export flow in the Wallet SDK and the Level 1 and Level 2 conformance suite with public results. | 275,000 CC |
+| M4 | about 3 weeks | Integration pull requests in three existing wallets, about one week per wallet, each passing Level 2. | 250,000 CC |
+| Total | 13 weeks | | 1,140,000 CC |
+
+### Contributed by The Hub without funding
+
+- The existing M1 reference implementation in TypeScript and Python, with its test vectors.
+- Operation of the public discovery service for the duration of the grant.
+- Maintenance of the conformance suite and the legacy scheme registry for 12 months after M4: updates for new Splice and Wallet SDK releases, fixes to the suite and test vectors, publishing results for wallets that run the suite, and reviewing new legacy scheme registrations.
+
+The Hub runs in production on Canton MainNet with more than 1,300 registered organic accounts, and the M1 reference implementation already passes its test vectors.
 
 ## 9. Ecosystem value
 
