@@ -21,7 +21,7 @@ In the 30 days to 2026-11-22, featured applications were allotted between 51.7% 
 
 CCTools already publishes the network half: one row per UTC day since 2026-03-26 (Milestone 2 extends its round and snapshot series back to 2024-06-26), keyless, CC BY 4.0, with the source of every value, gap reasons, revisions and a public verifier.
 
-This proposal pays for that work and funds the per-application half: rewards, attributed traffic and transactions per featured application, validator rewards per validator party, and traffic purchases per node with the network's traffic burn, reconciled per round, checked across Super Validator operators and maintained for 12 months.
+This proposal pays for that work and funds the per-application half: rewards, attributed traffic and transactions per featured application, validator rewards per validator party, and traffic purchases per node with the network's traffic burn, reconciled per round and checked across Super Validator operators. It also shows each application's rewards under both methods through the CIP-0104 switch, and maintains the record for 12 months.
 
 ---
 
@@ -31,9 +31,9 @@ This proposal pays for that work and funds the per-application half: rewards, at
 
 A public daily record of Canton activity, network-wide and per application.
 
-It is one outcome: the per-application reward series split the network's featured-app issuance by application, and one per-round reconciliation checks both. For every day from 2026-06-12, the first day Scan serves CIP-0104 activity records, the files say what each featured application and validator party earned, how much traffic was attributed to it and how much CC the network burned on traffic. Every value names its source and method, is checked against round totals wherever Scan states one, and survives Scan's pruning.
+It is one outcome: the per-application reward series split the network's featured-app issuance by application, and one per-round reconciliation checks both. For every day from 2026-06-12, the files say what each featured application and validator party earned, from the coupons and markers that issuance is based on, and how much CC the network burned on traffic. From the first full UTC day under the amended CIP-0104 calculation (the effective date: 2026-12-09 if the DSO vote that closes on 2026-12-08 sets it to take effect at 15:00 UTC that day, as proposed), they also say how much traffic was attributed to each application; until the switch, that attribution is the basis of what an application would earn under the new method, not of what it was allotted. Every value names its source and method, is checked against round totals wherever Scan states one, and survives Scan's pruning.
 
-**Non-goals:** a query engine, a dashboard or CCTools' own pages; per-user activity profiles beyond what Scan publishes; volume, users or TVL per application; applications without a featured-app right; per-application history before June 2026.
+**Non-goals:** a query engine, a dashboard or CCTools' own pages; per-user activity profiles beyond what Scan publishes; volume, users or TVL per application; applications without a featured-app right; per-application history before June 2026; the preview activity records Scan served before the amended calculation took effect.
 
 ### 2. Implementation Mechanics
 
@@ -49,25 +49,29 @@ Files: [daily.csv](https://api.cctools.network/api/open/network-record/v1/daily.
 
 #### 2.2 Per-application series (Milestone 2)
 
-**The reader.** Scan's `POST /v0/events` returns each confirmation request's verdict and traffic and, since June 2026, CIP-0104 activity records with the traffic bytes attributed to each featured-application provider, plus the DSO-visible update. The reader has run since 2026-11-10 against Super Validators' Scans only, within a strict request budget. On 2026-11-23 it held every day from 2026-08-21 to 2026-11-22: 91.6 million confirmation requests.
+**The reader.** Scan's `POST /v0/events` returns each confirmation request's verdict and traffic and, since June 2026, CIP-0104 activity records with the traffic bytes attributed to each featured-application provider, plus the DSO-visible update. The reader has run since 2026-11-10 against Super Validators' Scans only, within a strict request budget. On 2026-12-03 it held every day from 2026-06-12 to 2026-12-02.
 
 **What is kept.** A stripped copy that can rebuild a day after Scan prunes it. Informees, submitting parties, confirmers, observers and marker beneficiaries are never stored. The submitting participant of each request (Mediator metadata) and per-node request rows are kept but never published; the files carry traffic purchases per member node, with the party that paid.
 
-**The series** (schema 1.1, additive on the same `/v1/` path): app rewards and activity markers per provider (`apps/rewards.csv`), from `AppRewardCoupon` and `FeaturedAppActivityMarker` and, after the CIP-0104 switch, from the DSO's one coupon per provider and round above the coupon threshold, as scheduled issuance in CC, not minted CC; validator rewards per party (`validators/rewards.csv`), from each `ValidatorRewardCoupon` by the party it names and its round, as scheduled issuance in CC, not minted CC, with one method before and after the switch, since CIP-0104 leaves validator rewards unchanged; attributed traffic and transactions per provider (`apps/traffic.csv`), from the activity records, with traffic at list price (US$60 per MB on 2026-11-23), labelled "CIP-0104 attributed traffic per application, at list price", because the submitting node pays for traffic; traffic purchases per node (`nodes/purchases.csv`), from `AmuletRules_BuyMemberTraffic` and the purchase path Splice 0.10.0 adds, with the paying party; and `traffic_burn_cc` and `active_featured_apps` in `daily.csv`. `apps/daily.csv` joins rewards and attributed traffic per provider and day, with rewards per MB of attributed traffic; providers are listed by party id and named only from public sources.
+**The series** (schema 1.1, additive on the same `/v1/` path): app rewards and activity markers per provider (`apps/rewards.csv`), from `AppRewardCoupon` and `FeaturedAppActivityMarker` and, after the CIP-0104 switch (Milestone 3), from the DSO's one coupon per provider and round above the coupon threshold, as scheduled issuance in CC, not minted CC; validator rewards per party (`validators/rewards.csv`), from each `ValidatorRewardCoupon` by the party it names and its round, as scheduled issuance in CC, not minted CC, with one method before and after the switch, since CIP-0104 leaves validator rewards unchanged; attributed traffic and transactions per provider (`apps/traffic.csv`), from the activity records Scan serves from the effective date, with traffic at list price (US$60 per MB on 2026-11-23), labelled "CIP-0104 attributed traffic per application, at list price", because the submitting node pays for traffic; traffic purchases per node (`nodes/purchases.csv`), from `AmuletRules_BuyMemberTraffic` and the purchase path Splice 0.10.0 adds, with the paying party; and `traffic_burn_cc` and `active_featured_apps` in `daily.csv`. `apps/daily.csv` joins rewards and, from that date, attributed traffic per provider and day, with rewards per MB of attributed traffic; providers are listed by party id and named only from public sources.
 
 **Reconciliation.** A day is final only when its rounds reconcile: before the switch, provider coupons must equal each round's `totalFeaturedAppRewardCoupons`; validator coupons must equal each round's `totalValidatorRewardCoupons`, before and after the switch; and attributed bytes are compared with the Super Validators' reward-accounting totals where our validator can read them. A day that does not reconcile stays provisional and raises an alarm.
 
-**History and both reward methods.** Per-application history starts at Scan's first activity record, 2026-06-12T00:00:00Z. The CIP-0104 switch is targeted for February 2027, subject to Tokenomics Committee approval, so both reward methods are in scope; the new one is first tested against the Super Validators' dry-run minting allowances, which our validator has read since 2026-11-14.
+**History.** The reward series per application and per validator party start on 2026-06-12, where the reader's capture begins, from each round's coupons and markers. The activity records Scan served before the amended calculation took effect were a preview: they are to be considered incorrect and may be removed from Scan, so they are not published, and the attributed traffic series start on the first full UTC day under the amended calculation (the effective date). The CIP-0104 switch is targeted for February 2027, subject to Tokenomics Committee approval; both reward methods, side by side through the switch, are Milestone 3 (2.4).
 
 **Network history.** The eight round and snapshot series extend back to 2024-06-26 from the captured state, with first round and round count derived from each day's last round, and traffic purchases per node and the network's traffic burn are derived from its per-member traffic totals where it allows. Each value names its method, and any day that cannot be read or derived carries a gap reason, never an estimate.
 
 Each new series gets a row in `methodology.json`, and `verify` and the public repository are extended to cover it.
 
-#### 2.3 Checked across operators (Milestone 3)
+#### 2.3 Checked across operators (every final day, from Milestone 2)
 
-For each day the record also reads the round inputs, the snapshot series and a sample of activity records from a second Super Validator operator, and compares them exactly. A host behind on the snapshot is `lagging` and retried; a real difference is held under `sources_disagree` and logged in public, never averaged. Each day gains `scan_agreement` (`single` or `cross`, which needs two different operators, never the public proxy), and `freshness.csv` records when each day became final.
+For each day the record also reads the round inputs, the snapshot series and a sample of activity records from a second Super Validator operator, and compares them exactly. A host behind on the snapshot is `lagging` and retried; a real difference is held under `sources_disagree` and logged in public, never averaged. Every final day carries `scan_agreement` (`single` or `cross`, which needs two different operators, never the public proxy), and `freshness.csv` records when each day became final.
 
-#### 2.4 Upkeep (Milestone 4)
+#### 2.4 The CIP-0104 switch, side by side (Milestone 3)
+
+For every round from the effective date until the switch, `apps/switch.csv` lists, per featured application, the reward it was allotted under the current marker-based method next to the allowance it would get under the amended method, computed from the stored activity records with CIP-0104's formula, and the difference. Each round our validator reads is also compared with the Super Validators' dry run (an internal route kept about a week), and any difference is logged in public. Before the Tokenomics Committee votes on the switch, a public report shows how rewards would move, per application and in total. After the switch, the reward series move to the new method as a new method version, and the comparison closes with the last round before it.
+
+#### 2.5 Upkeep (Milestone 4)
 
 Compatibility with Splice releases, method versions when reward or fee rules change, issue triage, support for readers and a quarterly public report.
 
@@ -81,13 +85,14 @@ RFP 20 asks four questions: the table answers the first three per series, and Pr
 | App rewards, markers and active applications | `AppRewardCoupon`, `FeaturedAppActivityMarker`, `FeaturedAppRight` | Publicly observable (DSO-visible) | Unaffected. Markers end at the switch |
 | Validator rewards per party | `ValidatorRewardCoupon` creates | Publicly observable (DSO-visible) | Unaffected |
 | Attributed traffic per provider | CIP-0104 activity records on `/v0/events` | Publicly observable on Scan (CIP-0104 output), computed from Mediator data | Moves to per-round totals if Scan publishes them, or stops with a gap reason |
+| Both methods per application (Milestone 3) | Coupons, markers and the activity records above; the Super Validators' dry run for comparison | Publicly observable, except the dry-run comparison (SV node internal route) | Moves with the attributed traffic series |
 | Transactions per provider | The same records | Publicly observable on Scan (CIP-0104 output); depends on Mediator metadata | Fallback: the application's own signed daily count, labelled application-provided |
 
 **Privacy.** Rows are per featured-application provider, a right granted by public Super Validator vote, per licensed validator party, or per node, with the party that paid for each traffic purchase. Coupons whose party holds no validator license are summed, not listed. Everything in the data files is already public on Scan, so there is no access tier; the usage file lists only the paths consumers choose for themselves; and an application-provided count is published only when the application signs it.
 
 **Why the metadata-dependent series are in.** The activity records are intended: CIP-0104 (approved 2026-02-12, amended 2026-10-27) extends the Scan API to publish them, and its implementing grant (#107) runs the new rewards in dry-run mode for at least four weeks before paying on them, so that "explorers and app builders" can compare the results "to existing marker-based rewards". The record leads with the series that do not depend on them.
 
-Two routes it reads are tagged internal (`/v0/migrations/last` and the reward-accounting totals); shape checks fail loudly rather than publish a wrong value.
+Three routes it reads are tagged internal (`/v0/migrations/last`, the reward-accounting totals and the dry-run batches); shape checks fail loudly rather than publish a wrong value.
 
 ### 4. Backward Compatibility
 
@@ -109,24 +114,25 @@ Two routes it reads are tagged internal (`/v0/migrations/last` and the reward-ac
 
 - **Committed Date:** 12 weeks after approval
 - **Focus:** Publish what every featured application and validator party earned, and what each application was credited with, every day.
-- **Deliverables / Value Metrics:** The series in 2.2 with both reward methods; the issuance and coupon series for the same days; the eight round and snapshot series back to 2024-06-26, with traffic purchases per node and network traffic burn from the same daily state; the verifier and reader public; a free, registered path for each consumer (optional for reading the files, required for a continuing output to count under Milestone 5) and a public daily usage file of which consumer paths read the files on which days; the design posted in the forum's Tokenomics category first, with every comment answered.
+- **Deliverables / Value Metrics:** The series in 2.2; `scan_agreement` on every final day, the disagreement log and `freshness.csv` (2.3); the issuance and coupon series for the same days; the eight round and snapshot series back to 2024-06-26, with traffic purchases per node and network traffic burn from the same daily state; the verifier and reader public; a free, registered path for each consumer (optional for reading the files, required for a continuing output to count under Milestone 5) and a public daily usage file of which consumer paths read the files on which days; the design posted in the forum's Tokenomics category first, with every comment answered.
 - **Acceptance tests:**
-  - At least 95% of the days from 2026-06-12 to acceptance are final and reconciled per round, and the ten issuance and coupon series are filled for at least 95% of them; the rest are provisional or carry a gap reason.
-  - The eight round and snapshot series are filled for at least 95% of the days from 2024-06-26 to 2026-03-25, and traffic purchases and traffic burn for at least 95% of the days from 2024-06-26 to 2026-06-11; the rest carry a gap reason.
-  - Both reward methods work: 30 consecutive final days under the new method if the switch has happened, otherwise 7 consecutive days of its results, published with their inputs and compared with the dry-run minting allowances.
+  - No gap after fixed dates: every day from 2026-10-01 to acceptance is final in the network series with no empty value; every day from 2026-06-12, where the reader's capture begins, is final and reconciled per round in the reward series per application and per validator party and in the ten issuance and coupon series; every day from the effective date is final in the attributed traffic series. A missing or unreconciled day is a defect, fixed through `revisions.csv`.
+  - Every final day carries `scan_agreement`. In the 30 days before acceptance at least 27 are graded `cross` and the rest are `single` with a stated reason, and every disagreement is in the public log with its resolution.
+  - History rebuilt from the captured state: the eight round and snapshot series are filled for at least 95% of the days from 2024-06-26 to 2026-03-25, and traffic purchases and traffic burn for at least 95% of the days from 2024-06-26 to 2026-06-11; the rest carry a gap reason.
   - A reviewer re-derives any day Scan still serves, for any application or validator party, with one documented command and no help from CCTools.
   - At least one featured-application team compares its own series with its records and posts the result in the milestone issue.
-- **Payment:** 127,440 CC for the reader on approval if the capture then holds at least 95% of the days from 2026-06-12, otherwise with the rest; 405,920 CC on committee acceptance.
+- **Payment:** 127,440 CC for the reader on approval if the capture then holds every day from 2026-06-12, otherwise with the rest; 405,920 CC on committee acceptance.
 
-### Milestone 3: Checked across operators
+### Milestone 3: The CIP-0104 switch, side by side
 
-- **Committed Date:** 18 weeks after approval
-- **Focus:** Publish, for every day, whether two Super Validator operators agree.
-- **Deliverables / Value Metrics:** `scan_agreement` on every day from the start date, the disagreement log and `freshness.csv`.
+- **Committed Date:** The report before the Committee's switch vote, even if that vote comes before approval; the rest 18 weeks after approval
+- **Focus:** Show, per featured application and round, what the CIP-0104 switch changes, before and through it.
+- **Deliverables / Value Metrics:** `apps/switch.csv` for every round from the effective date (2.4); the public report before the Tokenomics Committee's switch vote; the reward series on the new method after the switch.
 - **Acceptance tests:**
-  - For 30 consecutive final days, at least 27 are graded `cross`, and the rest are `single` with a stated reason.
-  - Every disagreement in the window is in the public log with its resolution.
-  - A validator operator or reviewer outside CCTools re-derives at least one of those days, while Scan still serves it, and posts the result in the milestone issue.
+  - Every round from the effective date to the switch, or to acceptance if the switch has not happened, is in `apps/switch.csv`, recomputable from the stored activity records, and every round our validator read is compared with the Super Validators' dry run, with any difference in the public log.
+  - The report is posted in the forum's Tokenomics category and linked in the milestone issue before the Committee votes on the switch, or at acceptance if no vote has happened.
+  - If the switch happened at least 30 days before acceptance, the reward series show 30 consecutive final days under the new method, reconciled per round where the round states a featured-app total; if not, the cutover ships under Milestone 4's rule for rule changes.
+  - At least one featured-application team compares its rows with its own figures and posts the result in the milestone issue.
 
 ### Milestone 4: Twelve months of upkeep
 
@@ -136,6 +142,7 @@ Two routes it reads are tagged internal (`/v0/migrations/last` and the reward-ac
 - **Acceptance tests, each quarter:**
   - At least 95% of the quarter's days are final by D+1 03:00 UTC, measured from `freshness.csv`.
   - Every empty value in a final row has a reason, and every change to a final value is in `revisions.csv`.
+  - At least 90% of the quarter's final days are graded `cross`, and the rest are `single` with a stated reason.
   - A change to the network's reward or fee rules ships as a new method version within 30 days.
   - A quarter below the 95% line pays half its tranche, and the other half lapses.
 
@@ -183,7 +190,7 @@ Project-specific conditions:
 |---|---:|---:|---|
 | 1. Delivered network record (retroactive) | 339,840 | 28,800 | Half on approval, when its conditions hold; half on first outside use |
 | 2. Per-application series | 533,360 | 45,200 | Reader 127,440 CC on approval if its capture condition holds, or else with the rest; 405,920 CC on acceptance |
-| 3. Checked across operators | 159,300 | 13,500 | Committee acceptance |
+| 3. The CIP-0104 switch, side by side | 159,300 | 13,500 | Committee acceptance |
 | 4. Upkeep, 12 months | 371,700 (92,925 a quarter) | 31,500 (7,875 a quarter) | Quarterly, in arrears |
 | **Milestones 1 to 4** | **1,404,200** | **119,000** | |
 | 5. Sustained outside use | 955,800 (39,825 per consumer per quarter, up to 6 a quarter for 4 quarters) | 81,000 | Per qualifying consumer, each quarter |
@@ -195,7 +202,7 @@ Built work: 467,280 CC (US$39,600), Milestone 1 and the reader. Still to build: 
 
 Hours are priced at US$130, Canton Index's blended rate (#319), as contractor-equivalent estimates. Milestone 1's US$28,800 is 222 hours, the low end of the 220 to 340 estimated; the reader's US$10,800 is 83 hours, within its 60 to 100. Paying delivered work on approval has precedent in Noders ([#38](https://github.com/canton-foundation/canton-dev-fund/pull/38)) and Digital Asset's Contract Keys proposal ([#75](https://github.com/canton-foundation/canton-dev-fund/pull/75)).
 
-The rest of Milestones 2 to 4 is estimated at 716 to 1,128 hours: 296 to 508 for Milestone 2, including network history back to 2024 (40 to 70), 120 to 200 for Milestone 3 and 300 to 420 for upkeep. US$79,400 pays about 611 hours at US$130, 66% of the 922-hour midpoint and 85% of the low estimate; CCTools carries the rest and all infrastructure. Milestone 5 stays below the 260,000 CC per adopter that Canton Venues ([#778](https://github.com/canton-foundation/canton-dev-fund/pull/778), open) asks since its 2026-11-24 revision; Kaiko's approved Data Standard proposal ([#113](https://github.com/canton-foundation/canton-dev-fund/pull/113)) pays 100,000 CC per client once at go-live, about US$15,558 at the Super Validators' voted price on its merge date; here a consumer releases at most 159,300 CC, US$13,500 at sizing, and only if its use lasts four quarters.
+The rest of Milestones 2 to 4 is estimated at 816 to 1,298 hours: 376 to 638 for Milestone 2, including network history back to 2024 (40 to 70) and the check across operators (120 to 200), with the comparison of both methods moved out; 140 to 240 for Milestone 3, which computes each application's allowance under the amended method, compares it with the dry run, reports before the vote and moves the series at the switch; and 300 to 420 for upkeep. US$79,400 pays about 611 hours at US$130, 58% of the 1,057-hour midpoint and 75% of the low estimate; CCTools carries the rest and all infrastructure. Milestone 5 stays below the 260,000 CC per adopter that Canton Venues ([#778](https://github.com/canton-foundation/canton-dev-fund/pull/778), open) asks since its 2026-11-24 revision; Kaiko's approved Data Standard proposal ([#113](https://github.com/canton-foundation/canton-dev-fund/pull/113)) pays 100,000 CC per client once at go-live, about US$15,558 at the Super Validators' voted price on its merge date; here a consumer releases at most 159,300 CC, US$13,500 at sizing, and only if its use lasts four quarters.
 
 ### Volatility Stipulation
 
@@ -219,7 +226,7 @@ Upon release, the implementing entity will collaborate with the Foundation on:
 
 **Short or closed history.** The Tie shows app rewards per party over 30 days and CCView's featured-app API 31 days per query; longer histories need paid keys, and Noves labels its per-application burn splits estimates.
 
-**A closing window.** The pruning tracker ([splice#6248](https://github.com/canton-network/splice/issues/6248)) targets update history pruning on MainNet for 2026-12-07, and per-round reward accounting is already kept only about a week. After that, an old day is checkable only where someone kept the inputs, or through the bulk history API, which is pre-alpha.
+**A closing window.** The pruning tracker ([splice#6248](https://github.com/canton-network/splice/issues/6248)) targets update history pruning on MainNet for 2026-12-07 and requires it by 2027-01-31, and per-round reward accounting is already kept only about a week. After that, an old day is checkable only where someone kept the inputs, or through the bulk history API, which is pre-alpha.
 
 **Missing burn.** Traffic purchases were 94.8% of all CC burned from 2025-05-14 to 2025-08-14 (CIP-0078), which then removed transfer fees; a traffic burn series back to 2024-06-26 is part of Milestone 2.
 
@@ -235,7 +242,7 @@ Upon release, the implementing entity will collaborate with the Foundation on:
 
 | Work | What it does | How this differs |
 |---|---|---|
-| Traffic-Based App Rewards ([#107](https://github.com/canton-foundation/canton-dev-fund/pull/107)) | Computes CIP-0104 rewards and publishes activity records | Publishes the outcome per application and day |
+| Traffic-Based App Rewards ([#107](https://github.com/canton-foundation/canton-dev-fund/pull/107)) | Computes CIP-0104 rewards and publishes activity records | Publishes the outcome per application and day, and both methods side by side through the switch |
 | User-paid traffic accounting ([#527](https://github.com/canton-foundation/canton-dev-fund/pull/527)) | Node-local traffic accounting | Public network data only; complementary |
 | Canton Index ([#319](https://github.com/canton-foundation/canton-dev-fund/pull/319)) | A query engine a team deploys; a Scan connector is planned for its separately funded Phase 2 | A published dataset with fixed definitions and a verifier, which Phase 2 could check against |
 | Explorers: CCView, The Tie, CC Space, Loop Data, Noves | Short per-application views; longer histories behind paid keys | Keyless daily files with provenance, which they can consume |
