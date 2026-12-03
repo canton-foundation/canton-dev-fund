@@ -1,31 +1,46 @@
 ## Development Fund Proposal
 
-**Organization:**  
-**Author / Primary Contact:**  
-**Status:** Draft / Submitted / Under Review
-**Created:** YYYY-MM-DD
-**Proposal Type:** RFP-aligned / Individual Initiative
-**RFP / Roadmap Area:**  
-**Champion:** [List Champion](https://github.com/canton-foundation/canton-dev-fund/blob/main/sig-directory.md) **OR** `Needs Champion`
-**Total Funding Request:**  
-**Project Duration:** 
-**Label:**  Pick 1 below
-- dapp-integration
-- wallet-apps
-- attestor-pools-daos-multisig
-- defi-liquidity
-- party-portability-data-resilience
-- token-asset-standards
-- tokenomics
-- onchain-governance
-- daml-tooling
-- dar-app-management
-- canton-protocol-multi-synchronizer
-- canton-apis
-- node-deployment-operations
-- global-synchronizer-scaling
-- financial-workflows-composability
-- regulatory-compliance
+### Proposal Information
+
+Use the following structure when submitting a Development Fund proposal.
+
+| Field | Details |
+|---|---|
+| **Author** | |
+| **Organization** | |
+| **RFP** | |
+| **Champion** | |
+| **Total Funding Request** | |
+| **Project Duration** | |
+| **Status** | |
+| **PR** | |
+| **Created** | |
+| **Approved** | |
+| **Label** | One of the available labels listed below. |
+
+### Available Proposal Labels
+
+Each proposal should be associated with one of the following labels, 
+based on its primary scope and objectives.
+
+| Available Labels |
+|---|
+| `dapp-integration` |
+| `wallet-apps` |
+| `attestor-pools-daos-multisig` |
+| `defi-liquidity` |
+| `party-portability-data-resilience` |
+| `token-asset-standards` |
+| `tokenomics` |
+| `onchain-governance` |
+| `daml-tooling` |
+| `dar-app-management` |
+| `canton-protocol-multi-synchronizer` |
+| `canton-apis` |
+| `node-deployment-operations` |
+| `global-synchronizer-scaling` |
+| `financial-workflows-composability` |
+| `regulatory-compliance` |
 
 ---
 
