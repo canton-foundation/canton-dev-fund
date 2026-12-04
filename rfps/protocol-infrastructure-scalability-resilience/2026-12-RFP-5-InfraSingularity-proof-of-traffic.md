@@ -287,16 +287,6 @@ All code is released under Apache-2.0.
 
 ---
 
-## Co-Marketing
-
-Upon release, we will work with the Foundation on:
-
-- an announcement of v1.0;
-- a technical blog post on checking dSync traffic and burns, with a sample report;
-- a demo at a Multi-Synchronizer SIG call.
-
----
-
 ## Motivation
 
 CIP-0129 brings every production synchronizer into universal burn, with Phase 1 targeted for Q1 2027, and the roadmap expects 100+ dedicated synchronizers by 2028. Under CIP-0132 each one reports its own traffic and pays through a paymaster, with discounts and burn delays agreed off-ledger. SVs can't see traffic on synchronizers they don't operate, so today they have to take the operator's numbers as given. That works with a handful of dSyncs. It won't work at 100.
