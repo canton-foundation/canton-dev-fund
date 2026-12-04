@@ -101,13 +101,21 @@ The template requires:
 ---
 
 ### Step 2: Create Your Proposal
-
+ 
 1. Fork this repository  
 2. Create a new branch  
-3. Add your proposal as a Markdown file under:
-
+3. Add your proposal as a Markdown file in the folder that matches its path:
+ 
+   - **RFP-aligned proposals:** the matching category folder under `/rfps/`. See the [RFP index](./rfps/README.md#rfp-index) to find the folder for your RFP.
+ 
 ```
-proposals/<project-name>.md
+rfps/<category>/YYYY-MM-RFP-<number>-<organization>-<project-name>.md
+```
+ 
+   - **Individual initiatives:**
+ 
+```
+proposals/YYYY-MM-<organization>-<project-name>.md
 ```
 
 4. Complete the content using the PR template structure  

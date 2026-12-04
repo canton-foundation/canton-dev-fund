@@ -10,6 +10,41 @@ This directory contains Requests for Proposals aligned with the Canton Foundatio
 
 Proposals that do not respond to a published RFP should continue to be submitted as individual initiatives under `/proposals/`.
 
+### RFP index
+
+Each RFP is described in full in the [roadmap](../2026-2028-strategic-roadmap.md#requests-for-proposals). Submit an RFP-aligned proposal in the folder listed for its RFP.
+
+| RFP | Area | Submit under |
+|---|---|---|
+| 1 | Frictionless party hosting | [`protocol-infrastructure-scalability-resilience/`](./protocol-infrastructure-scalability-resilience/) |
+| 2 | Application decentralization | [`protocol-infrastructure-scalability-resilience/`](./protocol-infrastructure-scalability-resilience/) |
+| 3 | Automated application management | [`protocol-infrastructure-scalability-resilience/`](./protocol-infrastructure-scalability-resilience/) |
+| 4 | Application-level resilience and party-level HA failover | [`protocol-infrastructure-scalability-resilience/`](./protocol-infrastructure-scalability-resilience/) |
+| 5 | Multi-synchronizer support | [`protocol-infrastructure-scalability-resilience/`](./protocol-infrastructure-scalability-resilience/) |
+| 6 | Global Synchronizer resilience and scaling | [`protocol-infrastructure-scalability-resilience/`](./protocol-infrastructure-scalability-resilience/) |
+| 7 | Network access and validator onboarding | [`protocol-infrastructure-scalability-resilience/`](./protocol-infrastructure-scalability-resilience/) |
+| 8 | Canton Coin tokenomics | [`governance-identity-network-coordination/`](./governance-identity-network-coordination/) |
+| 9 | Governance automation | [`governance-identity-network-coordination/`](./governance-identity-network-coordination/) |
+| 10 | Federated Canton Name Service | [`governance-identity-network-coordination/`](./governance-identity-network-coordination/) |
+| 11 | Public verifiability | [`financial-markets-standards-verification/`](./financial-markets-standards-verification/) |
+| 12 | RWA standards | [`financial-markets-standards-verification/`](./financial-markets-standards-verification/) |
+| 13 | Payments and DeFi | [`financial-markets-standards-verification/`](./financial-markets-standards-verification/) |
+| 14 | Wallet and dApp integration tooling | [`developer-experience-tooling-education/`](./developer-experience-tooling-education/) |
+| 15 | Canton 3.x training and documentation | [`developer-experience-tooling-education/`](./developer-experience-tooling-education/) |
+| 16 | Daml / developer usability gaps | [`developer-experience-tooling-education/`](./developer-experience-tooling-education/) |
+| 17 | SDKs in different languages | [`developer-experience-tooling-education/`](./developer-experience-tooling-education/) |
+| 18 | Integration into SDLCs | [`developer-experience-tooling-education/`](./developer-experience-tooling-education/) |
+| 19 | DPM components and extension ecosystem | [`developer-experience-tooling-education/`](./developer-experience-tooling-education/) |
+| 20 | Indexers and observability | [`developer-experience-tooling-education/`](./developer-experience-tooling-education/) |
+| 21 | Security assessments | [`security-assurance-incident-readiness/`](./security-assurance-incident-readiness/) |
+| 22 | Daml security standards and secure development | [`security-assurance-incident-readiness/`](./security-assurance-incident-readiness/) |
+| 23 | Validator and shared infrastructure security | [`security-assurance-incident-readiness/`](./security-assurance-incident-readiness/) |
+| 24 | Incident reporting and coordinated response | [`security-assurance-incident-readiness/`](./security-assurance-incident-readiness/) |
+| 25 | Identity and access control | [`security-assurance-incident-readiness/`](./security-assurance-incident-readiness/) |
+| 26 | Key management and signing controls | [`security-assurance-incident-readiness/`](./security-assurance-incident-readiness/) |
+| 27 | Security monitoring, auditability and evidence | [`security-assurance-incident-readiness/`](./security-assurance-incident-readiness/) |
+| 28 | Security governance and member assurance | [`security-assurance-incident-readiness/`](./security-assurance-incident-readiness/) |
+
 ### Proposal Paths
 
 Development Fund proposals fall into two categories:
