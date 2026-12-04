@@ -25,8 +25,23 @@ Participation in SIGs is **not limited to Foundation members**. The Technology &
 
 When reviewing proposals:
 
-- A proposal moves to 'In Review' once it has been assigned to a champion or reviewer. 
-- A proposal may be moved to `Needs Champion` by Core Contributors or members of the Voting Committee if it appears promising but requires additional refinement before it can move forward
+- A proposal moves to `Needs Info` if it is missing required information. See [Needs Info](#needs-info) below.
+- A proposal moves to `Needs Champion` once it has all required information and is waiting for a champion or reviewer to pick it up.
+- A proposal moves to `In Review` once it has been assigned to a champion or reviewer.
+
+## Needs Info
+
+`Needs Info` means the submitter has work to do. `Needs Champion` means the reviewers have work to do. Keeping them separate makes clear who acts next.
+
+A proposal is moved to `Needs Info`, and labeled `needs-info`, when it is missing any item from the PR template's **Submission Checklist** or **Readiness Self-Check**. A comment on the pull request lists the specific items to add.
+
+When a proposal is in `Needs Info`:
+
+- The author updates the proposal in the same pull request and replies to the comment when done.
+- A reviewer checks the update and moves the proposal to `Needs Champion` once all items are addressed.
+- If there is no update after 7 days, the author receives a reminder. If there is still no update after 30 days, the pull request may be closed as stale. A closed proposal can be resubmitted at any time.
+
+`Needs Info` is not a rejection. It is a check that a proposal has what reviewers need before a champion spends time on it.
 
 Champions help guide the proposal toward clarity, ensuring the **milestones, scope, and acceptance criteria are well defined.**
 
@@ -162,11 +177,15 @@ Given the growing number of proposals, **active participation from all reviewers
 
 ```mermaid
 flowchart LR
-    A[Proposal Submitted] --> B[SIG Reviewer Picks Up Proposal]
+    A[Proposal Submitted] --> N{Required info complete?}
+    N -->|No| I[Needs Info]
+    I -->|Author updates| N
+    N -->|Yes| H[Needs Champion]
+    H --> B[SIG Reviewer Picks Up Proposal]
     B --> C[In Review]
     C --> D{Needs Revision?}
     D -->|Yes| B
     D -->|No| E[Ready for Vote]
     E --> F[Voting Committee, Core Contributors, Security Review]
     F --> G[Vote]
-```   
+```
