@@ -137,6 +137,7 @@ Once submitted, your proposal will enter the review process.
 ## Review Process
 
 - Please see the [Review Process](/Development%20Fund%20Proposal%20Review%20Process.md)
+- Proposals missing required information are labeled `needs-info`, with a comment listing what to add. Update the proposal in the same pull request and reply to the comment. Use the **Readiness Self-Check** in the PR template before submitting to avoid this step.
 
 ---
 
