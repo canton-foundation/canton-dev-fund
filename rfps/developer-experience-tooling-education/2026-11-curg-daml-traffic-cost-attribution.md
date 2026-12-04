@@ -33,6 +33,8 @@ Before writing this proposal, we built a proof of concept that measures traffic 
 
 Setup: Canton 3.7.2 open source, Daml SDK 3.7.1, 1 BFT sequencer, 1 mediator, 3 participants, traffic control enabled with Global Synchronizer-like parameters (`readVsWriteScalingFactor=4`, `baseEventCost=0`).
 
+The code, the raw data for every measured transaction and a one-command reproduction (`docker compose up`) are public at https://github.com/sleeg00/canton_grant_poc. Two independent re-runs reproduced every measurement within 0.5%.
+
 **Result 1: the total is accurate, so the gap is attribution.** Across 52 transactions, the request part of the native estimate (`totalTrafficCostEstimation` minus the response estimate) differed from the request cost actually charged (`paidTrafficCost` on the completion, available from Canton 3.7) by 0.67% on average and 1.2% at most.
 
 **Result 2: raw size does not explain the charge.** We used a contract that holds a 50,000-character `metadata` field and a small `status` field, and measured one status update in two layouts:
