@@ -158,7 +158,8 @@ The system can continue operating at all points in time.
 ## Milestones and Deliverables
 ### Milestone 1: CIP and Daml Draft
 - **Estimated Delivery:** 2026-12-16 (+8 weeks from DFP approval on 2026-10-21)
-- **Committed Delivery:** 2026-12-30 (+10 weeks from DFP approval on 2026-10-21)
+- **Committed Delivery:** 2026-12-30 (+10 weeks from DFP approval on 2026-10-21) for the Daml PR and the CIP submission
+- **Payment:** due after acceptance of the CIP, not at a specific date, or forfeited if the CIP is not accepted within 6 months of DFP approval (by 2027-04-21).
 - **Focus:** Implement the Daml Draft and the CIP
 - **Deliverables / Value Metrics:**
   - Daml PR with a draft implementation approved by Splice core maintainers.
