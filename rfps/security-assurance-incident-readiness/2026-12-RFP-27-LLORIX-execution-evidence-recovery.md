@@ -1,7 +1,7 @@
 # Development Fund Proposal: Canton Execution Evidence & Recovery Toolkit
 
 **Organization:** Individual (operating under LLORIX)  
-**Author / Primary Contact:** Jingchen Zhao — GitHub [@llorix218](https://github.com/llorix218)  
+**Author / Primary Contact:** Jingchen Zhao — [@llorix218](https://github.com/llorix218)  
 **Status:** Submitted  
 **Created:** 2026-12-05  
 **Proposal Type:** RFP-aligned  
@@ -9,94 +9,339 @@
 **Relevant SIG:** Security  
 **Champion:** Needs Champion  
 **Total Funding Request:** 380,000 CC  
-**Project Duration:** 12 weeks development; external adoption due by week 16 from agreed grant start  
+**Project Duration:** 12 weeks of development from the agreed grant start, followed by an adoption window of three calendar months from M3 acceptance; bounded maintenance for six months from M3 acceptance  
 **Label:** canton-apis
 
 ## Abstract
 
-A lost command response does not tell an application whether its intended ledger effect occurred. This proposal funds a standalone Canton toolkit that correlates an application's operation intent, submission attempts, authorized ledger observations and current policy context. It produces bounded recovery/evidence reports with explicit unresolved states, without automatically retrying a business operation or depending on LLORIX's private runtime.
+Consider a financial institution running a settlement application on Canton. The application submits a transaction but crashes before saving the result.
+
+When the application comes back online, an engineer needs to establish whether the original operation has already taken effect. Submitting it again without knowing the outcome could introduce additional risk. Leaving an incomplete operation unattended could also disrupt the business.
+
+Canton already provides command deduplication, completion records and ledger queries. I propose building an open-source toolkit that helps application developers use these capabilities together to investigate operations with uncertain outcomes.
+
+The toolkit records the intended business operation before submission. After an interruption, it collects relevant ledger records and produces a report explaining what the available evidence establishes and what remains unresolved.
+
+I have tested the basic approach in a Canton 3.7.5 Sandbox environment. This grant would fund the development of that experiment into software other Canton application teams can use independently.
+
+## Motivation and Business Value
+
+One of the problems I have been working on through LLORIX is how a software system should proceed when it cannot determine the result of an action it has already initiated.
+
+This matters in financial applications because a failed client request does not necessarily mean that the underlying transaction failed. The ledger may have recorded the intended effect even though the application has no saved result.
+
+An engineer investigating such an incident may need to examine the original business request, application logs, command completion records and accessible ledger data. These records can sit in different systems, and the application team needs a way to relate them to the operation under investigation.
+
+I would like to turn the reusable parts of that process into an open-source tool for Canton developers.
+
+The initial users I have in mind are backend engineers and operations teams working on payments, settlement and similar transaction-based applications.
+
+There are two benefits I want to test. First, whether the toolkit reduces the amount of recovery and evidence-correlation logic that each team needs to implement. Second, whether it makes an individual incident easier to investigate and hand over to another engineer or auditor.
+
+I do not yet have customer measurements to support a specific cost-saving figure. During the adoption phase, I intend to compare each participating team's existing investigation process with a comparable investigation using the toolkit.
+
+The value to Canton would be a shared implementation that application teams can reuse instead of developing similar recovery tooling independently.
 
 ## Specification
 
 ### 1. Objective
 
-Help application engineers and reviewers determine what available evidence supports after an interrupted settlement-like operation: a matching effect, a rejected attempt, conflicting records or an unresolved outcome. Historical completion does not authorize a new action, and a rejected attempt does not prove that every attempt for the same intent failed.
+The toolkit starts recording information before the application submits a command.
 
-The first release covers one synthetic Daml workflow and one pinned, supported Canton 3.x LocalNet configuration. It is not network-wide security monitoring, a financial accounting system, a general SDK, a retry executor or an independent cryptographic proof of Canton truth. No Canton-native LLORIX adapter is claimed to exist today.
+For example, a settlement application records the business operation's identifier, parameters and expected ledger effect. It then submits the corresponding Canton command.
+
+If the client subsequently fails, the recovery tool uses the saved operation record and the application's existing ledger access to investigate what happened.
+
+An illustrative recovery report might look like this:
+
+    Operation:              Settlement-001
+    Client result:          Not persisted
+    Ledger observation:     Matching record found
+    Matching effects:       1
+    Recovery submissions:   0
+    Outcome:                Expected effect observed
+
+This report tells the engineer that the available ledger records support the expected effect of the original operation, without the recovery process having submitted another business command.
+
+Other possible results include rejection of a particular submission attempt, conflicting records or insufficient evidence to establish the outcome.
+
+A rejected attempt does not necessarily mean that every attempt associated with the same operation failed.
+
+The toolkit does not automatically resubmit transactions or authorize new actions. Those decisions remain with the application and its existing authorization controls.
+
+The first release will cover one synthetic Daml workflow and one supported Canton 3.x LocalNet configuration. The exact version will be pinned in M1.
 
 ### 2. Implementation Mechanics
 
-**Capture and correlation.** Before the reference client submits, record a durable application operation ID and versioned intent commitment, including the expected business-effect predicate. Associate individual attempts with the native identifiers supported by the selected Ledger API version, participant, authorized party scope and effective deduplication parameters. M1 will establish the exact services, fields and client library from current documentation and actual LocalNet observations; unsupported fields remain explicit rather than invented.
+#### Operation recording
 
-Collect relevant completion/status and update observations through existing authorized clients. Store resumable checkpoints and source coverage, including gaps, unavailable history and pruning boundaries where observable. Only claim a matching effect when the reference contract's expected-effect predicate is supported by available observations. Do not infer absence from a missing response or inaccessible party data.
+Before submission, the reference application will persist an operation ID, a versioned record of the business intent and a predicate describing the expected ledger effect.
 
-**Recovery and applicability.** The recovery tool queries/interprets evidence for the original operation and its attempts. It never signs or automatically resubmits business commands. A separate isolated test harness intentionally submits synthetic cases. Deduplication conclusions stay within the selected version's documented identities, participant scope and time/offset limits. Declared changes to policy, source, expected effect or workflow version may invalidate a current conclusion without invalidating historical evidence. Current authority belongs to the application's controls, not to an old report.
+Individual submission attempts will be associated with the supported Canton identifiers, participant, authorized party scope and applicable deduplication parameters.
 
-**Evidence and CLI.** Deliver a versioned JSON schema and CLI for collection, verification and reports. Bind input, operation/attempt IDs, source/version metadata, expected effect, coverage and observations. Report separately: file integrity; recorded consistency; supported effect/rejection/conflict/unresolved outcome; current applicability; and source assurance. Hashes and signatures alone do not authenticate external facts. An offline reviewer can reproduce disclosed rules; live ledger truth requires independent authorized observations or a declared trust anchor. Redaction that prevents verification must produce an explicit limitation.
+During M1, I will establish the exact Ledger API services, client library and supported fields through documentation and actual LocalNet observations. Unsupported capabilities will be documented explicitly.
 
-**Privacy and access.** The entity-level scope is the application's authorized participant/party visibility. Threats are unsafe retry after lost completion, changed-intent replay, stale authorization assumptions and incomplete/contradictory evidence. Use least-privilege existing authentication; never export private keys, bearer tokens, passwords or connection secrets. Export allowlisted synthetic or explicitly approved fields, keep source records separate from minimized reviewer packages, and document retention/deletion. Low-entropy hashes are not assumed anonymous. No mandatory central telemetry or upload is required.
+#### Evidence collection
 
-**Reference cases.** Exercise six families: normal completion; interruption after an effect; duplicate/changed intent; authorization change before a later action; restart/observation recovery; incomplete/conflicting evidence. Use deterministic coordination, record submissions and business effects separately, and include missing evidence, wrong operation/attempt, changed effect, stale context, digest corruption and insufficient visibility negatives. Label actual LocalNet observations separately from synthetic observation-gap/version fixtures. Rehashing corrupted evidence must not turn an unsupported conclusion into an all-clear.
+The toolkit will collect relevant completion records, status information and ledger updates through existing authorized clients.
+
+It will save checkpoints so that interrupted collection can resume. The report will identify gaps in the available evidence, including inaccessible history and pruning boundaries where these can be determined.
+
+An unavailable record will not be treated as proof that the corresponding operation did not occur.
+
+#### Outcome recovery
+
+The recovery component examines the original operation and its submission attempts, looking for evidence that satisfies the expected-effect predicate.
+
+Recovery itself is read-only. A separate test harness will perform the synthetic business submissions required by the reference cases.
+
+Any deduplication conclusion must remain within the documented identity, participant and time or offset boundaries of the supported Canton version.
+
+Changes to the expected effect, authorization, workflow version or evidence coverage may make an earlier conclusion unsuitable for a current decision. The historical evidence remains available with those limitations recorded.
+
+#### Evidence reports
+
+The project will deliver a versioned JSON evidence schema and a standalone CLI for collection, verification and reporting.
+
+The evidence format will bind the original inputs, operation and attempt identifiers, source and version information, expected effect, coverage and observations.
+
+Reports will distinguish file integrity, consistency between records, supported operation outcomes, current applicability and source assurance.
+
+An offline verifier can reproduce the disclosed evaluation rules. Establishing live ledger facts requires independent authorized observation or an explicitly identified trust anchor, rather than relying on hashes or signatures alone.
+
+#### Privacy and access
+
+The toolkit will operate within the application's existing participant and party visibility.
+
+The risks addressed are unsafe resubmission, changed business intent, stale authorization assumptions and incomplete or contradictory evidence.
+
+The implementation will use existing authentication mechanisms and least-privilege access. Private keys, access tokens, passwords and connection secrets will not be exported.
+
+Source records will remain separate from minimized reviewer packages. Exports will contain synthetic or explicitly approved fields, with documented retention and deletion practices.
+
+Hashing sensitive information will not automatically be treated as anonymization. Where redaction prevents verification, the report will explain the limitation.
+
+The toolkit will not require a central telemetry service or mandatory upload of application data.
+
+#### Reference cases
+
+The initial test suite will cover six case families:
+
+- Normal command completion.
+- Client interruption after a ledger effect.
+- Duplicate submissions and changed business intent.
+- Authorization changes before a subsequent action.
+- Restart and observation recovery.
+- Missing or conflicting evidence.
+
+The tests will use deterministic coordination and record submission attempts separately from observed business effects.
+
+Negative tests will cover missing evidence, incorrect operation and attempt associations, changed effects, stale context, corrupted digests and insufficient visibility.
+
+Actual LocalNet observations will be distinguished from synthetic fixtures. Recomputing the digest of altered evidence must not cause a semantically incorrect result to pass verification.
 
 ### 3. Architectural Alignment
 
-This addresses RFP 27 through reusable operation-level audit/recovery evidence that preserves Canton privacy. Extend existing clients and test infrastructure where supported; do not build replacement indexing, wallet, consensus or monitoring systems. No CIP or protocol change is proposed.
+[RFP 27](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#security-assurance--incident-readiness) calls for reusable tools for security monitoring, audit trails and compliance evidence that preserve Canton's privacy model. It also asks proposals to identify the relevant threats, whether the scope is at the entity or network level, the required data sources, and how privacy, access controls and selective disclosure will be handled.
 
-Adjacent proposals reviewed include [canton-testkit #888](https://github.com/canton-foundation/canton-dev-fund/pull/888), [CantonGrid Invariants #1118](https://github.com/canton-foundation/canton-dev-fund/pull/1118), [Koschei Sentinel #786](https://github.com/canton-foundation/canton-dev-fund/pull/786), [refused actions #860](https://github.com/canton-foundation/canton-dev-fund/pull/860), [OS Ledger #866](https://github.com/canton-foundation/canton-dev-fund/pull/866), [Noves Subledger #970](https://github.com/canton-foundation/canton-dev-fund/pull/970) and [Canton Disclose #945](https://github.com/canton-foundation/canton-dev-fund/pull/945). Their scopes overlap in evidence, testing or reconciliation; this is not an uncontested greenfield claim. Our bounded focus is intent-to-attempt correlation, observation coverage and advisory recovery/current applicability. We do not fund test scaffolding already available, committed refusal contracts, accounting/period close, financial invariant engines or mediator-signature disclosure proofs. M1 includes a component/reuse review with the Champion; reduce overlapping scope before proceeding. No integration or funding status is inferred from an open PR. #786 was closed without merge at this review snapshot.
+This project addresses those requirements at the application level, focusing on the evidence needed to investigate interrupted business operations. It uses only the records that the application is authorized to access.
 
-Additional adjacent work includes [LedgerShield #788](https://github.com/canton-foundation/canton-dev-fund/pull/788) (API access proxy and request audit logs), [AnChain.AI #966](https://github.com/canton-foundation/canton-dev-fund/pull/966) (fraud/AML evidence), and [Sigli DAWE #400](https://github.com/canton-foundation/canton-dev-fund/pull/400) (Daml security scenarios and review evidence). This proposal does not build a new access proxy, fraud monitoring service or general security test suite. It focuses on correlating a business operation with its attempts and observed effects after interruption, and evaluating whether the available evidence supports a recovery decision. Existing suitable components will be reused.
+Command execution, ledger observation and deduplication remain the responsibility of Canton's existing infrastructure.
+
+I have reviewed several related Development Fund proposals. The closest areas of potential overlap are:
+
+- [canton-testkit #888](https://github.com/canton-foundation/canton-dev-fund/pull/888) proposes an end-to-end testing library for Canton dApps, including transaction submission and ledger-state checks. I intend to evaluate whether its test infrastructure could support the reference cases rather than implementing duplicate test scaffolding.
+- [Canton Disclose #945](https://github.com/canton-foundation/canton-dev-fund/pull/945) focuses on authorized disclosure of transaction evidence and offline verification by recipients outside the ledger. My proposal focuses on an application's investigation of its own interrupted operation and does not reproduce mediator-signature disclosure proofs.
+- [OS Ledger #866](https://github.com/canton-foundation/canton-dev-fund/pull/866) and [Noves Subledger #970](https://github.com/canton-foundation/canton-dev-fund/pull/970) address financial records, reconciliation, period close and audit evidence. The proposed LLORIX toolkit does not build accounting or period-close functionality.
+
+Other related proposals include:
+
+- [CantonGrid Invariants #1118](https://github.com/canton-foundation/canton-dev-fund/pull/1118)
+- [Koschei Sentinel #786](https://github.com/canton-foundation/canton-dev-fund/pull/786)
+- [Refused Actions #860](https://github.com/canton-foundation/canton-dev-fund/pull/860)
+- [LedgerShield #788](https://github.com/canton-foundation/canton-dev-fund/pull/788)
+- [AnChain.AI #966](https://github.com/canton-foundation/canton-dev-fund/pull/966)
+- [Sigli DAWE #400](https://github.com/canton-foundation/canton-dev-fund/pull/400)
+
+These are related proposals, not necessarily approved or delivered projects. I have not yet integrated with them.
+
+M1 includes a component reuse and overlap review with the Champion, once one has been confirmed. Where existing software provides a required capability, I will reuse it where suitable and reduce the corresponding funded scope.
+
+The project is not a replacement ledger client, general monitoring platform, accounting system or general-purpose security testing framework. No CIP or protocol change is proposed.
 
 ### 4. Backward Compatibility
 
-No backward compatibility impact is intended: opt-in application tooling over existing interfaces, with a separate optional reference Daml test contract. M1 must verify that assumption and pin the supported version. Unsupported capabilities fail explicitly; no participant behavior changes are proposed.
+The toolkit is intended to be an optional application-level component using existing Canton interfaces.
 
-## Starting Point and Scope Separation
+A separate synthetic Daml workflow will be provided for testing.
 
-Jingchen Zhao is the proposed responsible engineer and maintainer. LLORIX's existing non-production reference work covers bounded operation identity, execution-time authority, uncertain-result recovery and evidence applicability. Public reference entries are [execution assurance](https://www.llorix.com/execution-assurance), [lab](https://www.llorix.com/lab) and [verification](https://www.llorix.com/verification). They are prior-work references, not proof of completed Canton integration, paying customers, production deployments or secured adopters. The public checks distinguish recorded projections from native Runtime replay and unverifiable external facts.
+No changes to participant behavior are expected. M1 will verify this assumption against the selected Canton version and document unsupported interfaces and configurations.
 
-New grant-funded Canton software, fixtures and documentation are proposed as an independently buildable Apache-2.0 project, subject to the agreed grant terms. No private LLORIX Core or previously limited-license asset is required, transferred or relicensed. The public proposal document is submitted under the repository's CC0 proposal-document regime; this does not relicense linked assets.
+## Current Technical Progress
 
-This grant is separate from the Canton M2/M6 Security Audit RFQ and the applicant's Filecoin application: no customer audit work, confidential scope, Filecoin adapter, historical LLORIX development or shared effort invoice is charged here. Maintain separate work packages and time records; disclose and remove any subsequently identified overlap before claiming payment. No confidential partner material is included.
+Following the original submission of this proposal, I completed an initial native feasibility experiment on December 6, 2026, using Canton 3.7.5 Sandbox and a synthetic Daml workflow.
+
+I initially attempted to establish a full Splice LocalNet environment but was unable to complete the setup. I reduced the scope to a single-participant Sandbox to test the recovery mechanism separately from the larger deployment.
+
+In one experiment, the submission client received the Canton command response. Before it could persist that result, the test harness terminated the process.
+
+A separate observation process on the same host had already identified the corresponding ledger effect. A newly started recovery process then found the same contract through read-only ledger queries without repeating the business submission.
+
+In a separate deduplication test, an immediate repeated submission under the tested identity and participant conditions returned HTTP 409 with `DUPLICATE_COMMAND`.
+
+The experiment recorded four business submission attempts and three synthetic ledger effects. The recovery process reported zero additional business submissions.
+
+These were actual native Sandbox observations involving synthetic contracts, not real financial transactions. The incomplete-evidence and association-tampering cases used derived controls over recorded observations rather than additional native transactions.
+
+The experiment establishes preliminary feasibility for the proposed recovery method. It does not establish full LocalNet integration, recovery from a ledger crash, network-response-loss recovery or general business-level exactly-once execution.
+
+I have published a technical report and a minimized evidence package containing selected native records, the synthetic Daml model and a standalone offline verifier.
+
+The final package passed 417 offline checks, and the five negative controls recorded in its validation results were rejected as expected.
+
+The verifier checks the integrity, consistency and bounded semantics of the disclosed records. It does not independently authenticate live ledger facts or constitute a third-party security audit.
+
+The report and downloadable evidence package are available here:
+
+[Technical Feasibility Report and Reviewer Evidence — PR #1345](https://github.com/canton-foundation/canton-dev-fund/pull/1345#issuecomment-7455610330)
+
+Related prior LLORIX work is available at:
+
+- [Execution Assurance](https://www.llorix.com/execution-assurance)
+- [Execution Lab](https://www.llorix.com/lab)
+- [Verification](https://www.llorix.com/verification)
+
+These are references to prior technical work. I am not claiming an existing production Canton integration, paying customers, confirmed external adopters or completion of any proposed grant milestone.
 
 ## Milestones and Deliverables
 
-Start is an agreed date after written grant approval and payment/deliverable terms. Relative targets become agreed calendar dates before award; they are not submission-date commitments.
+Development will begin on an agreed date after written grant approval and confirmation of the deliverables and payment terms.
 
-| Milestone | Target | Deliverables / value | CC |
+| Milestone | Target | Deliverables | Funding |
 |---|---|---|---:|
-| M1 — Feasibility and evidence contract | Week 3 | A reviewer reproduces one actual authorized LocalNet operation and correlates intent, attempt, completion and expected effect. Publish source/permission/version matrix, privacy model, schema and reuse review. | 76,000 |
-| M2 — Recovery workflow | Week 8 | Collector/checkpoints and evaluator; six case families with actual-vs-fixture labels, negatives and reusable recovery reports. An application developer can diagnose the bounded interrupted operation without blind resubmission. | 152,000 |
-| M3 — Independent-use release | Week 12 | Standalone source/CLI, pinned build, minimized exports and an existing-client integration example. A designated reviewer can reproduce supported checks from a clean checkout without private Core. | 76,000 |
-| M4 — External use | Week 16 | Two unaffiliated Canton application/tooling teams execute the release on their own or agreed authorized non-production workflow and provide consented reproducibility evidence and feedback. | 76,000 |
-| **Total** | | | **380,000** |
+| M1 — LocalNet feasibility and evidence specification | Week 3 | Reproducible native operation, evidence schema, source and permission matrix, privacy model and component reuse review. | 76,000 CC |
+| M2 — Recovery workflow | Week 8 | Evidence collector, resumable checkpoints, recovery evaluator, six reference case families, negative tests and reusable investigation reports. | 152,000 CC |
+| M3 — Open-source release | Week 12 | Standalone source code and CLI, pinned dependencies, reproducible tests, minimized evidence exports and an existing-client integration example. | 76,000 CC |
+| M4.1 — First external adoption | Within three calendar months of M3 acceptance | Actual use by one independent Canton application or tooling team, with reproducible evidence and feedback. | 38,000 CC |
+| M4.2 — Second external adoption | Within three calendar months of M3 acceptance | Actual use by a second independent Canton application or tooling team from a different organization, with reproducible evidence and feedback. | 38,000 CC |
+| **Total** | | | **380,000 CC** |
+
+The M1–M3 targets are measured from the agreed grant start date. The two M4 adoption tranches share a single three-calendar-month window starting on M3 acceptance. Calendar deadlines will be agreed in the grant terms, with the M4 deadline determined by the actual M3 acceptance date. Each adoption tranche may be submitted for acceptance as soon as its own criteria are met, without waiting for the other tranche or the end of the adoption window.
 
 ## Acceptance Criteria
 
-- **M1:** Reproduction must use actual authorized LocalNet observations, document exact client/API/version and visibility, and expose unsupported cases. If required observations are unavailable, stop for committee-approved scope amendment; do not substitute synthetic success for this gate.
-- **M2:** Each case has fixed inputs, source coverage, expected/observed effects and reproducible results. For supported post-effect interruption/restart, recovery identifies the original effect without a new business submission. Missing/conflicting data, unsupported deduplication or material policy change cannot produce unconditional permission to execute. Fixture-only and native results remain separate.
-- **M3:** A reviewer builds and uses the release from instructions, evaluates the reference cases and integrates one existing-client example. Publish source, license, dependency pins, coverage/limitations and redacted exports. No export authentication secrets. This is independent usability, not a claim of an independent security audit.
-- **M4:** Each of two independent teams actually runs a supported non-production workflow. Record consented team/scenario/version/result/limitations through logs, an integration issue/PR or reviewer-confirmed redacted report. Internal reruns, downloads, stars, interest or letters alone do not count. If adoption is not achieved, do not claim the milestone; extensions require committee agreement.
+### M1 — LocalNet feasibility and evidence specification
 
-No adopters or Champion are confirmed. Recruitment through Security SIG and existing-client maintainers is planned, not completed. Four weeks for adoption is an aggressive target and a gating risk, not guaranteed demand. Discuss feasibility and expressions of interest before final grant terms. All payments require committee acceptance; no advance is assumed.
+A reviewer must be able to reproduce an actual authorized LocalNet operation and correlate its intent, submission attempt, completion and expected ledger effect.
+
+The supported Canton version, Ledger API interfaces, client library, permission scope and evidence visibility must be documented, including unsupported cases.
+
+If the necessary native observations cannot be obtained, I will stop the affected work and seek a committee-approved scope amendment. A synthetic result will not substitute for this milestone.
+
+### M2 — Recovery workflow
+
+Each of the six reference case families must have documented inputs, expected results, actual observations, source coverage and reproducible results.
+
+For the supported post-effect interruption and restart cases, the recovery component must identify the original ledger effect without a new business submission.
+
+Missing or contradictory evidence, unsupported deduplication conditions and material authorization changes must not produce unconditional permission to execute.
+
+Native LocalNet results and fixture-based results must be reported separately.
+
+### M3 — Open-source release
+
+A designated reviewer must be able to build and use the toolkit from a clean checkout without access to LLORIX's private Core.
+
+The reviewer must be able to reproduce the supported reference checks and integrate one existing-client example.
+
+Source code, license, pinned dependencies, documentation, evidence coverage, limitations and minimized evidence exports will be published. Reviewer packages must contain no authentication secrets.
+
+### M4 — External adoption (M4.1 and M4.2)
+
+The adoption target is two independent Canton application or tooling teams from different organizations. Neither organization may be affiliated with or under common control with the other or LLORIX. Two departments within the same organization do not count as separate adopters.
+
+Each team must use the released toolkit in its own or an agreed authorized non-production workflow during the adoption window.
+
+For each team, the adoption evidence must identify the participating organization and team, scenario, tested version, result and limitations, and include feedback. Evidence may be supplied through consented logs, an integration issue or pull request, or a reviewer-confirmed redacted report.
+
+Downloads, repository stars, expressions of interest, letters of intent and internal reruns do not count as adoption. Paid use or production deployment is not required. Repeated use by the same team cannot count as a second adoption.
+
+M4.1 and M4.2 are separately assessed and payable upon committee acceptance of the corresponding team's evidence. Each accepted adoption is worth 38,000 CC, up to a maximum of two adoptions and 76,000 CC in total. Acceptance of one adoption is not conditional on acceptance of the other.
+
+If only one adoption is accepted, only its 38,000 CC tranche is payable. If neither is accepted, no adoption funding is payable. I will not claim an unfulfilled tranche. Any extension or change to the acceptance criteria requires committee agreement.
+
+## Adoption Plan
+
+No Champion or external adoption team is confirmed at present.
+
+I intend to begin contacting potential users during M1, including Canton application developers and existing-client maintainers, with help from the Security SIG where available.
+
+I want to understand how these teams currently investigate uncertain transaction outcomes before completing the implementation.
+
+During external adoption, I will compare the manual steps, investigation time and available evidence in the team's existing process with a comparable investigation using the toolkit.
+
+The three-calendar-month window from M3 acceptance allows teams time to schedule and carry out their evaluations. I will begin recruitment before the release rather than wait for the adoption window to open. If I have not identified sufficient interest by the end of M1, I will report that risk to the committee and discuss the adoption plan.
+
+Each team's use and feedback will be recorded separately. Any adjustment will remain subject to committee agreement and will not automatically change the M4 acceptance or payment requirements.
 
 ## Funding
 
-**Request: 380,000 CC.** M1/M2/M3/M4 payments are 76,000 / 152,000 / 76,000 / 76,000 CC. Twenty percent depends on demonstrated external adoption. RFP 27 specifies no maximum amount or duration in the reviewed roadmap; that does not establish entitlement or budget availability.
+The total funding request is 380,000 CC.
 
-Planning effort is 400 founder hours: 80 / 160 / 80 / 80 across M1–M4. M1–M3 average approximately 27 hours/week; M4 includes 56 hours of adoption support and a 24-hour six-month maintenance reserve. The reserve is not counted twice. Costs and delivery capacity are planning estimates, not evidence of prior Canton expertise. The applicant bears funding/timing and token-value risk subject to agreed terms.
+My original December 5, 2026 budget draft estimated 400 hours of engineering, testing, documentation, integration support and bounded maintenance at an internal planning rate of USD 60 per hour, plus USD 700 for test infrastructure and release expenses.
 
-**Volatility:** If committee-requested scope changes extend the project beyond six months, remaining milestones must be renegotiated for significant USD/CC price volatility, following the template.
+This gives an estimated budget of USD 24,700.
+
+The original budget used USD 0.065 per CC as a planning conversion assumption, resulting in a request of 380,000 CC. That figure was a budgeting assumption, not a verified market quotation or guaranteed exchange rate.
+
+| Milestone | Estimated hours | Infrastructure and release allocation (USD) | Funding (CC) |
+|---|---:|---:|---:|
+| M1 | 80 | 140 | 76,000 |
+| M2 | 160 | 280 | 152,000 |
+| M3 | 80 | 140 | 76,000 |
+| M4.1 and M4.2 (combined, including maintenance reserve) | 80 | 140 | 76,000 |
+| **Total** | **400** | **700** | **380,000** |
+
+The combined M4 estimate includes 56 hours of adoption support and a 24-hour maintenance reserve. These maintenance hours are not counted again elsewhere in the budget. Extending the adoption window does not increase the estimated hours or funding request.
+
+If either adoption tranche is not paid, I will still carry out the agreed maintenance, up to the 24-hour reserve, at my own cost. No separate maintenance payment will be claimed.
+
+The requested funding is denominated in CC. This is not a separate request for USD payment.
+
+The final 76,000 CC, representing 20% of the total request, is conditional on demonstrated external adoption. It is divided into two separately payable tranches of 38,000 CC, one for each independently accepted adoption.
+
+All payments are subject to committee acceptance of the corresponding milestone or adoption tranche. No advance payment is assumed.
+
+The overall project period is expected to exceed six months from the agreed grant start because maintenance continues for six months after M3 acceptance. In accordance with the Development Fund's payment terms, remaining unpaid milestones may be re-evaluated to account for significant USD/CC price volatility. Any resulting adjustment will require agreement with the committee.
+
+If committee-requested scope changes extend the planned 12-week development period, the revised scope, timeline and funding terms will also be subject to committee agreement.
+
+## Licensing and Scope Separation
+
+The newly funded Canton-specific software, fixtures and documentation will be released as an independently buildable Apache-2.0 project, subject to the agreed grant terms.
+
+LLORIX's existing private Core and previously licensed assets are excluded from the grant. The new toolkit will not require access to the private Core or the transfer or relicensing of existing private assets.
+
+The proposal document is submitted under the repository's CC0 terms. This does not relicense existing assets or linked evidence packages.
+
+This application is separate from the Canton M2/M6 Security Audit RFQ and my Filecoin grant application.
+
+Historical LLORIX development, confidential customer work and work funded through other engagements will not be charged to this grant.
+
+I will maintain separate work scopes and effort records. Any subsequently identified overlap will be disclosed and removed before claiming payment.
 
 ## Maintenance and Co-Marketing
 
-Jingchen Zhao proposes to maintain the release for six months after M3, within a 24-hour reserve for triage, reproducible release-blocking defects and supported-version documentation. Major version ports or expanded scope need separate agreement; the standalone source remains independently maintainable. Publish contact and contribution instructions.
+I propose six months of maintenance following M3 acceptance, with a 24-hour reserve for defect triage, fixes for reproducible defects that block use of the release within its supported scope, and documentation updates.
 
-Coordinate an announcement and one reproducible technical example/article with the Foundation after release. External case studies require consent. No confidential evidence is used.
+Major version ports or substantial scope extensions would require a separate agreement.
 
-## Motivation
+The release will include maintainer contact information and contribution instructions so that other developers can maintain it independently.
 
-The initial beneficiaries are two independent teams evaluating a bounded operation each. The intended value is reusable, inspectable recovery/evidence interpretation rather than bespoke plumbing or unsafe retry assumptions. No ecosystem-wide adoption percentage, commercial pipeline or confirmed customer is asserted.
+After release, I would welcome the opportunity to publish a reproducible integration example with the Canton Foundation. External case studies and their supporting evidence will require the participating team's consent.
 
 ## Rationale
 
-Existing Ledger API clients and testing tools should supply submission and observations. This project adds a narrow interpretation layer, not another ledger client or proprietary orchestration dependency. M1 tests the Canton-specific feasibility and overlap assumptions before most payment; M4 gates the final payment on actual external use. If an existing component already supplies a proposed feature, reuse it and reduce funded scope rather than duplicate it.
+I have deliberately started with a single workflow. If Canton's existing interfaces cannot support a useful recovery decision in that scenario, I would rather establish that during M1 than discover it after completing the rest of the toolkit.
+
+The purpose of this grant is to establish whether the approach can solve a practical problem for Canton application teams before expanding its scope.
