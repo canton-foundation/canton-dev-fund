@@ -99,8 +99,8 @@ Project-specific conditions:
 Cost basis: about 38 days of work (20 development, 8 testing and documentation, 10 maintenance over 12 months) plus 12 months of hosting.
 
 ### Volatility Stipulation
-If the project duration is **under 6 months**:
-Should the project timeline extend beyond 6 months due to Committee-requested scope changes, any remaining milestones must be renegotiated to account for significant USD/CC price volatility.
+If the project duration is **under 9 months**:
+Should the project timeline extend beyond 9 months due to Committee-requested scope changes, any remaining milestones must be renegotiated to account for significant USD/CC price volatility.
 
 ---
 
