@@ -1,14 +1,13 @@
 # Governed Off-Ledger Data Exchange: Open Reference Stack for Canton
 
-
 | Field                  | Value                                                                                                                                                       |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Author                 | Quentin CLEMENT (CEO)                                                                                                                                       |
 | Org                    | Veilio                                                                                                                                                      |
 | Implementation partner | Avicenne Studio (Canton validator : DevNet / TestNet / MainNet)                                                                                             |
-| Status                 | Submitted                                                                                                                                 |
+| Status                 | Revised (CIP #204 dependency split — M1–M3 independent / M-CIP gated)                                                                                       |
 | Created                | 2026-08-12                                                                                                                                                  |
-| Updated                | 2026-09-21                                                                                                                                                  |
+| Updated                | 2026-12-07                                                                                                                                                  |
 | Proposal type          | **RFP-aligned** (not individual initiative)                                                                                                                 |
 | Primary RFP            | **#12.1** Identity, Credentials and KYC Standards for RWA Workflows                                                                                         |
 | Secondary RFPs         | **#12.2** Institutional RWA Workflow Standards · **#27** Security Monitoring, Auditability and Evidence                                                     |
@@ -17,12 +16,9 @@
 | Champion (proposed)    | Charles Desmonty / Kaiko ([SIG Directory](https://github.com/canton-foundation/canton-dev-fund/blob/main/sig-directory.md))                                 |
 | Primary SIGs           | Financial Workflows & Composability · Regulatory Compliance · Token Standards / Asset Standards                                                             |
 | Secondary SIGs         | Security · Identity & Metadata · dApp Integration                                                                                                           |
-| Contact                | [quentin@veilio.xyz](mailto:quentin@veilio.xyz)                                                                                                             |
-
+| Contact                | [quentin@veilio.fr](mailto:quentin@veilio.xyz)                                                                                                              |
 
 ---
-
-
 
 ## Abstract
 
@@ -37,6 +33,8 @@ IAM and API gateways excel at access control **inside one organisation's trust b
 Canton provides a **shared authoritative state** both parties (and an optional **Observer**) read from the ledger: propose → accept → consent → active → revoke/expire, each transition with a Canton transaction ID. Payloads stay off-ledger in existing S3, databases, vaults, and APIs; a thin **gateway** enforces the Canton passport state against that Web2 infrastructure. Institutions keep their stack; Canton governs **cross-organisational credential/package access rights**, not storage.
 
 The value is strongest when a **third party must verify governance without receiving the underlying personal or institutional data**: regulator, DPO, external auditor. That is the scenario IAM + signed logs cannot solve cleanly — and the scenario RFP #12.1 explicitly calls for.
+
+**CIP #204 note (revision):** Access Passport **complements** the draft Canton Network Credentials Standard; it does not fork it. **Milestones M1–M3 are CIP-independent** (opaque reference in the DAR; no credential schema locked). They already deliver RFP #12.1 value (governed evidence-package access) for the community. **M-CIP** (schema alignment to the approved CIP) starts only after CIP #204 approval.
 
 This proposal funds an **open reference stack** (not Veilio Exchange the product, not a proprietary identity/compliance SaaS):
 
@@ -57,11 +55,7 @@ A working PoC already exists (Daml frameworks, multi-node lifecycle, dashboard, 
 
 ---
 
-
-
 ## 1. Objective and scope
-
-
 
 ### Problem
 
@@ -88,7 +82,6 @@ All parties read the same contract. Observer verifies without the payload.
 
 The same engine applies to trade-document packages, collateral files, market-data payloads, breach evidence packs, and audit datasets. In each case Canton replaces **unilateral authorization truth** with **shared, ledger-enforced governance** plus **exportable multiparty evidence**.
 
-
 | Layer                   | Question                                          | IAM / API + signed logs (today)                      |
 | ----------------------- | ------------------------------------------------- | ---------------------------------------------------- |
 | **Governance**          | Who may access, why, until when, provable revoke? | Owner's IAM; counterparty and supervisor trust owner |
@@ -96,15 +89,12 @@ The same engine applies to trade-document packages, collateral files, market-dat
 | **Payload**             | Where is the file, how is it protected?           | S3, vault, API: unchanged by this proposal           |
 | **Evidence**            | Can a third party verify independently?           | Owner's signed logs only; not multiparty-verifiable  |
 
-
 Builders still lack:
 
 - reusable Daml contracts for **cross-org access lifecycle** with **Observer** support,
 - a **gateway** that enforces Canton passport state against existing Web2 storage (chain abstraction),
 - **multiparty compliance logs** correlated to Canton transaction IDs,
 - an **integrator layer** so apps do not reinvent propose/accept/consent/revoke.
-
-
 
 ### Why Canton, not API + IAM + signed audit logs
 
@@ -133,7 +123,6 @@ When Bank A shares data with Bank B:
 
 > **Canton doesn't replace IAM. It replaces unilateral authorization truth with multiparty, privacy-preserving shared governance.**
 
-
 | Dimension                     | IAM / API + signed logs   | Access Passport on Canton                 |
 | ----------------------------- | ------------------------- | ----------------------------------------- |
 | **Scope**                     | Inside one org's boundary | Cross-org: owner ↔ recipient (+ Observer) |
@@ -143,7 +132,6 @@ When Bank A shares data with Bank B:
 | **Supervisor (Observer)**     | Reports from owner        | Reads governance + logs; no payload       |
 | **Access history**            | Owner's SIEM export       | Multiparty log + Canton tx correlation    |
 | **PII on-ledger**             | N/A (off-system)          | None by design                            |
-
 
 Both Bank A and Bank B see the **same** passport: purpose, scope, expiry, status (active / revoked). Revocation is visible to both immediately via ledger state, not via an email that Bank B may dispute.
 
@@ -192,8 +180,6 @@ Canton is the right substrate because:
 - **Immutable audit trail:** every lifecycle action carries a Canton transaction ID queryable by authorized parties.
 - **No payload on-ledger:** governance and evidence only; Web2 storage unchanged.
 
-
-
 ### Intended outcome
 
 A versioned, documented, open-source reference stack that a Canton builder with **no prior Veilio exposure** can adopt to:
@@ -203,10 +189,7 @@ A versioned, documented, open-source reference stack that a Canton builder with 
 3. Wrap a domain asset using the integrator library and worked examples.
 4. Prove revocation and **multiparty logging**: after revoke/expiry, retrievals fail; every allow/deny is logged before response; Observer can reproduce the audit trail from docs.
 
-
-
 ### Success looks like (12 months post M3)
-
 
 | Metric                                                           | Target                        |
 | ---------------------------------------------------------------- | ----------------------------- |
@@ -216,15 +199,11 @@ A versioned, documented, open-source reference stack that a Canton builder with 
 | External projects qualifying for M4 adoption incentive           | ≥ 1                           |
 | Veilio production adapter (Veilio-funded, not grant deliverable) | 1                             |
 
-
 ---
-
-
 
 ## 2. Public-good framing
 
 Per the [Canton Development Fund guide](https://guide.canton.foundation/) and the [2026–2028 Strategic Roadmap](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md), this is an **RFP-aligned** public-good proposal (target submission path: `rfps/financial-markets-standards-verification/`), not a single-vendor commercial product and not an individual initiative outside the roadmap.
-
 
 | Grant-funded (open)                                       | Explicitly out of scope (Veilio commercial)               |
 | --------------------------------------------------------- | --------------------------------------------------------- |
@@ -235,14 +214,11 @@ Per the [Canton Development Fund guide](https://guide.canton.foundation/) and th
 | Adoption guide + KYC + regulator-observer templates       | MainNet production SLA / multi-region ops                 |
 | DevNet/TestNet public reference deployment                | Veilio Exchange marketplace product                       |
 
-
 **Shared benefit:** any bank, KYC provider, RWA issuer, trade-finance app, market-data vendor, or compliance tooling team on Canton can import the DAR and adapter contract. **Veilio Exchange is the first production consumer**, not the grant deliverable nor the only beneficiary. Work focuses on **open standards, interfaces, and reference implementations** — matching RFP #12.1's requirement to avoid proprietary identity/compliance services.
 
 **License:** Apache-2.0; copyright ownership stated at contract signature.
 
 ## 3. RFP and strategic roadmap alignment
-
-
 
 ### Primary : RFP #12.1 Identity, Credentials and KYC Standards for RWA Workflows
 
@@ -259,7 +235,6 @@ RFP #12.1 asks for provider-neutral standards to **issue, verify, reuse, update,
 
 Passport metadata carries a typed `credentialType` (and optional `purpose` / `jurisdiction` / `assetClass` fields) so apps can query governance state without reading the off-ledger package:
 
-
 | RFP #12.1 credential                        | Example Owner → Recipient                       | On-ledger (no PII)                                        | Off-ledger package (adapter)               |
 | ------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------- | ------------------------------------------ |
 | **KYC / KYB status**                        | Bank A → Bank B / RWA issuer                    | `credentialType=KYC`, status, expiry, parties             | Identity docs / verification report        |
@@ -268,7 +243,6 @@ Passport metadata carries a typed `credentialType` (and optional `purpose` / `ju
 | **Jurisdiction / residency**                | KYC provider → RWA app enforcing geo rules      | `credentialType=JURISDICTION`, region code, expiry        | Residency evidence (served only if needed) |
 | **Authority to act (mandate / PoA)**        | Institution → agent / broker / custodian        | `credentialType=AUTHORITY`, role, expiry                  | Board resolution / PoA documents           |
 | **Eligibility to hold / transact an asset** | Issuer → holder / transfer agent                | `credentialType=ELIGIBILITY`, assetClass, expiry          | Eligibility checklist / attestations       |
-
 
 Same DAR and lifecycle for all six. Apps differ only in metadata and which adapter-backed package they wrap.
 
@@ -295,12 +269,9 @@ KYC Provider / Bank A                Canton Access Passport              RWA App
 - **Optional deep evidence:** retrieve of the off-ledger package is gated; many workflows only need the **on-ledger status** (active / expired / revoked).
 - **Provider-neutral:** any KYC provider or bank can be Owner; any RWA / subscription / custody app can be Recipient by importing the same DAR.
 
-
-
 #### Prove a requirement without disclosing underlying data
 
 RFP #12.1: *support proving that a party satisfies a requirement without unnecessarily disclosing the underlying personal or institutional data.*
-
 
 | Layer                  | What is shared                                                    | What is not shared                       |
 | ---------------------- | ----------------------------------------------------------------- | ---------------------------------------- |
@@ -308,11 +279,9 @@ RFP #12.1: *support proving that a party satisfies a requirement without unneces
 | **Observer**           | Lifecycle + multiparty access logs                                | Payload bytes                            |
 | **Recipient retrieve** | Package content **only if** passport active and purpose allows    | N/A — fail closed otherwise              |
 
-
 An RWA issuance app can gate a subscription on *"active ELIGIBILITY passport exists"* without ever fetching residency or identity documents into its systems. That is the selective-disclosure pattern at the **governance** layer; cryptographic selective disclosure of payload fields remains out of scope (optional future adapter), consistent with open standards rather than a proprietary IdP.
 
 #### Issue → verify → reuse → **update** → revoke
-
 
 | Lifecycle verb (RFP) | Access Passport behaviour                                                                                                                                                                           |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -322,13 +291,9 @@ An RWA issuance app can gate a subscription on *"active ELIGIBILITY passport exi
 | **Update**           | Owner publishes a **new package version** (adapter) and **supersedes** the prior passport (archive old + issue new with lineage / `supersedesPassportId`); recipients re-consent if policy requires |
 | **Revoke**           | Owner (or expiry) archives governing contract; gateway denies retrieve; tx ID is multiparty proof                                                                                                   |
 
-
-
-
 #### Identity and Metadata SIG / CIP coordination, including draft Credentials Standard
 
-RFP #12.1 requires accounting for Identity and Metadata SIG work. The draft **[Canton Network Credentials Standard](https://github.com/canton-foundation/cips/pull/204)** (Simon Meier / Digital Asset, CIP early draft) is the key related artefact. A likely committee question is whether Access Passport duplicates that CIP. **It does not** the layers compose.
-
+RFP #12.1 requires accounting for Identity and Metadata SIG work. The draft **[Canton Network Credentials Standard](https://github.com/canton-foundation/cips/pull/204)** (Simon Meier / Digital Asset, CIP early draft) is the key related artefact. A likely committee question is whether Access Passport duplicates that CIP. **It does not** — the layers compose.
 
 | Layer          | Canton Network Credentials Standard (CIP draft #204)                                                        | Access Passport (this grant)                                                                 |
 | -------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -338,7 +303,6 @@ RFP #12.1 requires accounting for Identity and Metadata SIG work. The draft **[C
 | **Roles**      | Issuer, holder, registry admin, app provider                                                                | Owner, Recipient, Observer, Operator                                                         |
 | **Revocation** | Archive credential / holder archive                                                                         | Archive passport → gateway deny + shared proof                                               |
 | **Does not**   | Replace IAM for package delivery; not an evidence locker                                                    | Issue KYC decisions; not a credential registry / IdP                                         |
-
 
 **Composition for RFP #12.1 KYC reuse:**
 
@@ -352,17 +316,29 @@ CIP Credentials (claims)     Access Passport (access rights)     Web2 storage
 - Access Passport answers: *who may fetch the underlying evidence package, for what purpose, with multiparty revoke proof?*  
 - Apps that only need a boolean status may use credentials alone; apps that must share documents (KYC pack, PoA, eligibility file) need Access Passport (or reinvent it).
 
+##### Explicit scope split (committee revision)
+
+| Scope | Depends on CIP #204? | What is funded |
+| ----- | -------------------- | -------------- |
+| **M1–M3 (Phase 1)** | **No — CIP-independent** | Gateway, multiparty compliance logs, governance DAR with **opaque reference only** (no credential schema in DAR), integrator library, public DevNet/TestNet deploy, UAT, adoption guide |
+| **M-CIP** | **Yes — gated on CIP #204 approval** | Map opaque references to **approved** CIP #204 claim keys; credential-status examples against final schema; formal SIG boundary note |
+| **M4 adoption** | **No for Phase 1 paths** | External builders can qualify using M1–M3 artefacts alone (incl. non-KYC); CIP-aligned KYC/eligibility status examples wait for M-CIP |
+
+**Phase 1 / M1–M3 are CIP-independent by construction.** The Access Passport DAR does **not** embed a credential schema. It stores an **opaque reference** (plus purpose / expiry / roles / lifecycle). Whatever form credentials take under CIP #204 — or any other issuer format — Phase 1 remains valid: Access Passport governs *access to the evidence package*, not the shape of the claim.
+
+**M1–M3 already serve RFP #12.1 on their own.** Governed issue / reuse / revoke of off-ledger evidence packages (purpose-bound access, multiparty revoke proof, gateway enforcement, compliance logs) does **not** require the final CIP #204 schema. CIP Credentials improves *claim-status* composition later; it is not a prerequisite for the core RFP #12.1 delivery path.
+
 This grant will:
 
-- Map passport `credentialType` / opaque subject handles to CIP credential claim keys as the draft stabilizes.
-- Document the boundary in the adoption guide (WS4); invite Identity & Metadata SIG review before M2.
+- Deliver **M1–M3 without waiting** on CIP #204 approval.
+- Defer mapping of opaque references / metadata to **approved** CIP #204 claim keys to **M-CIP** (starts only after CIP approval).
+- Document the high-level boundary in the adoption guide (WS4); formal SIG boundary note against the frozen standard in M-CIP.
 - **Not** fork a competing credentials registry or claim schema.
 - Treat CIP #204 as complementary public good; Access Passport is the **governed off-ledger delivery / reuse** primitive CIP #204 intentionally leaves as use-case sketch.
-
-
+- Keep credential-format dependency behind an **abstraction** (opaque reference → mapper); track [CIP #204](https://github.com/canton-foundation/cips/pull/204).
+- Reconfirm M-CIP budget against the **final** CIP text before executing that tranche.
 
 #### Requirement mapping
-
 
 | RFP #12.1 requirement                     | How Access Passport delivers it                                    |
 | ----------------------------------------- | ------------------------------------------------------------------ |
@@ -374,7 +350,6 @@ This grant will:
 | Prove requirement without exposing data   | Status on-ledger; payload optional; Observer never gets payload    |
 | Provider-neutral open standard            | Apache-2.0 DAR + gateway interface; Veilio commercial out of scope |
 | Identity & Metadata SIG                   | Metadata alignment + documented boundary in adoption guide         |
-
 
 **Lead example (RFP #12.1):** Bank A completes KYC; RWA App / Bank B reuses verification via an active `credentialType=KYC` passport — querying status first, retrieving the package only if needed; compliance Observes access history without receiving identity documents.
 
@@ -402,10 +377,7 @@ The roadmap positions Canton as rails for institutional capital markets. RWA iss
 
 ## 4. What already exists vs. what is net-new
 
-
-
 ### Already exists (Veilio Exchange PoC, not grant-funded)
-
 
 | Artifact                                                            | Status         |
 | ------------------------------------------------------------------- | -------------- |
@@ -415,11 +387,7 @@ The roadmap positions Canton as rails for institutional capital markets. RWA iss
 | One-command local Canton deployer                                   | Shipped        |
 | SDK/protocol assessment and scope baseline                          | Pre-delivery   |
 
-
-
-
 ### Net-new (grant-funded)
-
 
 | Artifact                                                                                                                 | Why it is ecosystem-critical                                             |
 | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
@@ -432,12 +400,9 @@ The roadmap positions Canton as rails for institutional capital markets. RWA iss
 | **npm integrator library** + examples for **all six #12.1 credential types** (KYC lead) + regulator-observer             | Hours-to-integration; cross-app reuse without re-KYC                     |
 | **Public DevNet/TestNet** deployment + adoption guide + Identity/Metadata SIG alignment note                             | Visible common good; SIG/CIP boundary documented                         |
 
-
 Implementation partner **Avicenne Studio** operates approved validators on DevNet, TestNet, and MainNet.
 
 ## 5. Product definition, roles, and technical approach
-
-
 
 ### 5.1 Product definition
 
@@ -447,14 +412,12 @@ Veilio Exchange (marketplace UI) is **one consumer**. Any Canton Featured App th
 
 ### 5.2 Functional roles
 
-
 | Role          | Actor examples                    | On-ledger                         | Payload access                       |
 | ------------- | --------------------------------- | --------------------------------- | ------------------------------------ |
 | **Owner**     | Bank, exporter, data vendor       | Propose, issue, revoke, expire    | Full control via adapter             |
 | **Recipient** | KYC provider, financier, fund     | Accept, consent, retrieve         | Yes, bounded by purpose/scope/expiry |
 | **Observer**  | CNIL, ACPR, auditor, DPO, counsel | Read passport state + audit trail | **No** (governance visibility only)  |
 | **Operator**  | Participant ops / gateway ops     | Gateway authZ, not rights source  | Policy-driven; not data owner        |
-
 
 **Design principle:** Observer is **not** a disguised recipient. Supervisors verify *that access was governed and revoked*, not *the underlying personal data*.
 
@@ -485,7 +448,6 @@ Same Observer pattern generalizes to ACPR, AMF, internal audit, external auditor
 
 ### 5.4 Ecosystem use cases beyond Veilio Exchange
 
-
 | Vertical / builder type      | Owner → Recipient → Observer           | What the OSS brick enables                        |
 | ---------------------------- | -------------------------------------- | ------------------------------------------------- |
 | KYC inter-bank               | Bank A → Bank B / KYC → Compliance     | Reuse verification without email of identity docs |
@@ -497,11 +459,9 @@ Same Observer pattern generalizes to ACPR, AMF, internal audit, external auditor
 | Healthcare / clinical        | Sponsor → CRO → Authority              | Purpose-limited trial packages                    |
 | Hackathon / greenfield       | Any participant → Any → Any            | "Hello world" governed file share in hours        |
 
-
 Concrete integrator validation is encouraged via **M4 adoption incentive** and community comments on the Dev Fund PR. Named design-partner interest on the PR strengthens the public-good case (see Section 11).
 
 ### 5.5 Layers
-
 
 | Layer              | Responsibility                                                                                |
 | ------------------ | --------------------------------------------------------------------------------------------- |
@@ -509,9 +469,6 @@ Concrete integrator validation is encouraged via **M4 adoption incentive** and c
 | Off-ledger gateway | AuthZ against active passport; store/retrieve/revoke via adapter; write-ahead multiparty log. |
 | Adapter interface  | Storage-agnostic; reference file impl; production vaults plug in later.                       |
 | Canton / Daml      | Authoritative Access Passport state + audit trail. **No personal data on-ledger.**            |
-
-
-
 
 ### 5.6 Access Passport lifecycle
 
@@ -522,12 +479,9 @@ Owner proposes → recipient accepts & consents → passport active → retrieve
 - Every lifecycle action emits an audit record with Canton transaction ID (no PII).
 - **Multiple recipients** on the same dataset = independent passports (e.g. Recipient B until 30 Aug, Recipient C until 18 Aug), each with its own log chain.
 
-
-
 ### 5.7 Multiparty compliance logs
 
 Every retrieve attempt is **write-ahead logged before any payload release**:
-
 
 | Field (illustrative) | Purpose                      |
 | -------------------- | ---------------------------- |
@@ -537,7 +491,6 @@ Every retrieve attempt is **write-ahead logged before any payload release**:
 | `decision`           | `allow` or `deny`            |
 | `cantonTxId`         | Correlation to ledger event  |
 | `timestamp`          | Ordering for evidence export |
-
 
 Owner, Recipient, and Observer each read the **events relevant to their visibility scope** (Canton privacy preserved). Export format is SIEM-oriented JSON for GDPR / DORA / institutional audit packs.
 
@@ -559,24 +512,20 @@ Contracts scoped **per bilateral pair** (one owner, one recipient, one dataset) 
 - Semantic versioning + migration guide for breaking changes.
 - Auth V1: participant node identity + org-boundary auth to gateway; no standalone IdP/MFA in scope.
 
-
-
 ## 6. Workstreams and acceptance
 
-
-
-### WS1 : Daml contract hardening and publication
+### WS1 : Daml contract hardening and publication (**CIP-independent**)
 
 - Harden propose / accept / consent / revoke / expire with **Observer** party support.
-- Passport metadata: `credentialType` (KYC, KYB, ACCREDITATION, LICENSE, JURISDICTION, AUTHORITY, ELIGIBILITY), purpose, opaque subject handle (no PII), optional jurisdiction/assetClass.
+- Passport metadata: purpose, expiry, **opaque reference** (no PII; **no CIP credential schema in the DAR**), optional package-category label (`credentialType` as opaque category for KYC / KYB / ACCREDITATION / LICENSE / JURISDICTION / AUTHORITY / ELIGIBILITY — **not** locked to CIP #204 claim keys), optional jurisdiction/assetClass.
 - **Update / supersede** choice: archive prior passport, issue successor with `supersedesPassportId` lineage.
 - Immutable audit records with Canton tx IDs.
 - CI suite: full lifecycle, revoke-then-denied, expiry-then-denied, supersede lineage, multi-node, observer read-only checks, cross-layer role checks.
 - Publish versioned signed DAR + import instructions + key custody procedure.
 
-**Acceptance:** suite green in CI; reviewer imports DAR and reproduces lifecycle including Observer + supersede from docs alone.
+**Acceptance:** suite green in CI; reviewer imports DAR and reproduces lifecycle including Observer + supersede from docs alone; DAR contains **no** CIP credential schema — opaque reference only.
 
-### WS2 : Off-ledger governance gateway
+### WS2 : Off-ledger governance gateway (**CIP-independent**)
 
 - Documented adapter interface: store, retrieve, revoke (vendor-neutral).
 - Reference local-file adapter (full lifecycle without production storage).
@@ -586,22 +535,22 @@ Contracts scoped **per bilateral pair** (one owner, one recipient, one dataset) 
 
 **Acceptance:** revoked/expired passports unusable for new retrievals; every allow/deny logged before response; Observer audit export demonstrated.
 
-### WS3 : Integrator library
+### WS3 : Integrator library (**CIP-independent**)
 
 - npm package wrapping submit/query against Canton JSON Ledger API (version pinned in baseline).
-- Worked examples covering **RFP #12.1 credential types** (KYC lead + at least accreditation, authority, eligibility) plus trade-document / collateral and **regulator-observer**.
-- Query helpers: "active passport for credentialType + party pair?" (status-only path without retrieve).
+- Worked examples covering **RFP #12.1 package categories** (KYC lead + at least accreditation, authority, eligibility) plus trade-document / collateral and **regulator-observer** — examples that do **not** assume final CIP #204 claim keys.
+- Query helpers: "active passport for package category + party pair?" (status-only path without retrieve).
 - One-command E2E propose→revoke and update/supersede examples.
 - Semver + changelog.
 
-**Acceptance:** builder with no prior framework exposure reaches working KYC-reuse integration from package + guide alone.
+**Acceptance:** builder with no prior framework exposure reaches working package-reuse integration from package + guide alone.
 
-### WS4 : Public deployment and adoption
+### WS4 : Public deployment and adoption (**CIP-independent**)
 
 - Deploy reference stack to DevNet/TestNet via Avicenne (≥2 participant nodes).
 - Adoption guide: DAR install, adapter impl, library install, troubleshooting, Canton forum post.
 - KYC inter-bank template + regulator-observer template (technical reference, not legal advice).
-- Short appendix: **boundary vs CIP Credentials Standard (#204)** / Identity and Metadata SIG; metadata field mapping.
+- Short appendix: high-level **boundary vs CIP Credentials Standard (#204)** / Identity and Metadata SIG (composition sketch; formal claim-key mapping deferred to **M-CIP**).
 
 **Acceptance:** reviewer observes lifecycle across two independent participants and reproduces deployment from guide.
 
@@ -616,8 +565,6 @@ Contracts scoped **per bilateral pair** (one owner, one recipient, one dataset) 
 - Standalone identity / MFA service.
 - Post-delivery retainer for protocol drift (quoted separately if needed).
 
-
-
 ## 8. Architectural alignment with Canton
 
 - **Does not replace IAM:** internal access control stays in each institution; Canton coordinates **cross-org authorization truth**.
@@ -629,44 +576,68 @@ Contracts scoped **per bilateral pair** (one owner, one recipient, one dataset) 
 - **Institutional readiness:** multiparty logs + Canton tx correlation for AML, DORA, GDPR, MiFID narratives.
 - **Validator reality:** public reference deployment sponsored by Avicenne (DevNet/TestNet/MainNet operator).
 
-
-
 ## 9. Milestones, deliverables, funding
 
 Per champion guidance and Dev Fund practice for this class of grant: **~50% of the ask is tied to external adoption**, with a bounded maintenance tranche after delivery.
 
+**Committee revision (Amanda / champion):** development is split so **milestones 1–3 do not depend on the Canton Network Credentials Standard (CIP #204)**. Only **M-CIP** (credentials-schema alignment) is gated on CIP #204 approval. Same overall funding envelope. M1–M3 are useful to the Canton community **even without** the Credentials Standard.
+
 **Total funding envelope: 2,400,000 CC** (~USD 240,000 at illustrative ~USD 0.10 / CC).
 
+| Bucket | CC | Share | Notes |
+| ------ | -- | ----- | ----- |
+| **Development (M1–M3 + M-CIP)** | **1,000,000** | ~42% | **850,000 CIP-independent (M1–M3)** + **150,000 CIP-gated (M-CIP)** |
+| **Maintenance (M5)** | **200,000** | ~8% | 12-month post-M3 support window |
+| **Adoption (M4)** | **up to 1,200,000** | **50%** | External only; Phase 1 reachable without CIP #204 |
+| **Total** | **2,400,000** | 100% | |
 
-| Bucket                  | CC                  | Share   | Notes                                        |
-| ----------------------- | ------------------- | ------- | -------------------------------------------- |
-| **Development (M1–M3)** | **1,000,000**       | ~42%    | Hardened DAR, gateway, lib, public deploy    |
-| **Maintenance (M5)**    | **200,000**         | ~8%     | 12-month post-M3 support window              |
-| **Adoption (M4)**       | **up to 1,200,000** | **50%** | External integrators only; performance-based |
-| **Total**               | **2,400,000**       | 100%    |                                              |
+**CC/USD reference:** illustrative **USD 0.10 / CC** as of **23 Nov 2026**. USD columns are indicative only; **CC amounts are binding**. If the CC/USD rate moves by more than **±20%** versus this reference before milestone funding, CC amounts may be revised by mutual agreement with the committee while preserving the economic intent of the envelope.
 
+### Scope split at a glance (CIP-independent vs CIP-dependent)
 
+| | **CIP-independent (deliver now)** | **CIP-dependent (after CIP #204 approval)** |
+| - | -------------------------------- | ------------------------------------------- |
+| **Milestones** | **M1, M2, M3** | **M-CIP** |
+| **Funding** | **850,000 CC** | **150,000 CC** (estimate; reconfirm after CIP approval) |
+| **What** | Gateway + compliance logs; governance DAR with opaque reference only; integrator lib; public deploy; UAT | Map opaque refs → approved CIP claim keys; credential-status examples; formal SIG boundary note |
+| **Requires final CIP schema?** | **No** | **Yes** |
+| **Serves RFP #12.1 alone?** | **Yes** (governed evidence-package issue / reuse / revoke) | Improves claim-status composition on top of Phase 1 |
 
+### Development (M1–M3 CIP-independent + M-CIP gated)
 
-### Development (M1–M3)
+**Calendar (M1–M3): ~9 weeks.** Pre-delivery baseline (SDK pin, scope, concurrency targets) is complete before M1; not grant-funded. **M-CIP starts only after CIP #204 approval** (calendar independent of the M1–M3 window).
 
-**Calendar: 8 weeks.** Pre-delivery baseline (SDK pin, scope, concurrency targets) is complete before M1; not grant-funded.
+| Milestone | Content | CIP #204 | Calendar (indicative) | Funding (CC) | ≈ USD |
+| --------- | ------- | -------- | --------------------- | ------------ | ----- |
+| **M1 — Gateway + compliance logs** | Off-ledger gateway (store / retrieve / revoke via adapter); authZ against active passport state; write-ahead multiparty access logs correlated to Canton tx IDs; CI (WS2) | **Independent** | Weeks 1–4 | **350,000** | ~35,000 |
+| **M2 — Governance DAR (access rights)** | Hardened Access Passport DAR: Owner / Recipient / Observer; propose → accept → consent → revoke / expire; purpose, expiry; **opaque reference only** (no credential schema in DAR); supersede path; signed DAR + CI (WS1) | **Independent** | Weeks 3–6 | **300,000** | ~30,000 |
+| **M3 — Integrator + public deploy + UAT** | npm integrator library; #12.1 examples that do **not** assume final CIP claim keys; DevNet/TestNet deploy; adoption guide; multi-participant UAT / concurrency; forum post (WS3 + WS4) | **Independent** | Weeks 6–9 | **200,000** | ~20,000 |
+| **M-CIP — Credentials Standard alignment** | Map passport opaque references / metadata to **approved** CIP #204 claim keys; RFP #12.1 credential-status examples against final schema; SIG boundary note | **Gated on CIP #204 approval** | Starts after CIP approval | **150,000** | ~15,000 |
+| | | | **Development total** | **1,000,000** | **~100,000** |
 
+**Release rules for M-CIP**
 
-| Milestone                           | Content                                                                                               | Calendar (indicative) | Acceptance (summary)                    | Funding (CC)     | ≈ USD       |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------- | --------------------------------------- | ---------------- | ----------- |
-| **M1 — Contracts + gateway**        | Hardened DAR (Observer, credentialType, supersede) + CI; adapter + authZ + multiparty write-ahead log | Weeks 1–5             | WS1 + WS2 acceptance met; DAR published | **500,000 CC**   | ~50,000     |
-| **M2 — Integrator + public deploy** | npm library + #12.1 examples; CIP #204 boundary note; DevNet/TestNet; adoption guide                  | Weeks 6–8             | WS3 + WS4 acceptance met                | **450,000 CC**   | ~45,000     |
-| **M3 — UAT / stabilisation**        | Multi-participant validation, concurrency tests, doc fixes, forum post                                | Week 9                | Engagement-level acceptance table green | **50,000 CC**    | ~5,000      |
-|                                     |                                                                                                       |                       | **Development total**                   | **1,000,000 CC** | **100,000** |
+- Work and funding start **only after** CIP #204 is approved.
+- We align to the **final approved CIP text**; credential-format dependency stays behind an **abstraction** (opaque reference → mapper).
+- We will **not** ship a competing credentials registry or claim schema.
+- If CIP approval is delayed, **M1–M3 remain fully deliverable and reviewable** on their own acceptance criteria.
+- **M-CIP budget:** the **150,000 CC** tranche is an estimate based on the current CIP #204 draft. After CIP #204 is **approved**, we will reconfirm scope against the final text. If adaptation requires more (or less) than 150,000 CC, we will propose a **budget revision to the committee before executing M-CIP** — we will not start that tranche on an undersized envelope.
 
+### Community value of M1–M3 (independent of CIP #204)
 
+M1–M3 deliver a reusable **common good** for Canton builders **before** the Credentials Standard is approved. They do not wait on CIP #204.
 
+| Milestone | Community impact (without CIP #204) |
+| --------- | ----------------------------------- |
+| **M1 — Gateway + compliance logs** | Any app that must share an off-ledger package across orgs gets a storage-agnostic enforce path (store / retrieve / revoke) plus multiparty logs tied to Canton tx IDs — usable by banks, health, training platforms, or Featured Apps without inventing their own authZ bridge. |
+| **M2 — Governance DAR** | A published Access Passport lifecycle (Owner / Recipient / Observer, purpose, expiry, revoke) with **opaque references only** — a shared authorization primitive on Canton that works for KYC packs *and* non-KYC flows (training attestation, purpose-bound consumer data share, institutional evidence exchange). |
+| **M3 — Lib + public deploy + UAT** | An npm integrator library, DevNet/TestNet reference deployment, and adoption guide so external builders can integrate without reverse-engineering a private stack — lowers the cost of first integration and makes M4 claims reachable immediately. |
+
+**Why this matters for RFP #12.1 now:** the RFP needs provider-neutral **issue / reuse / revoke** of credential *evidence packages* without putting PII on-ledger. M1–M3 ship that governance + delivery layer. CIP #204 later improves *claim-status* composition; it is not required for builders to start sharing purpose-bound packages with multiparty revoke proof today.
 
 ### M4 — Ecosystem adoption incentive (~50% of ask, performance-based)
 
 **Critical for reviewers:** adoption funding is paid only for **independent external** use of the **open Access Passport** artefacts — **not** for Veilio Exchange (commercial) traffic, and **not** for Veilio-operated production apps. Veilio may still ship the first production *adapter*, but that usage **does not unlock M4**.
-
 
 | Parameter                  | Value                                                                                              |
 | -------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -675,30 +646,33 @@ Per champion guidance and Dev Fund practice for this class of grant: **~50% of t
 | **Window**                 | 18 months from M3 acceptance                                                                       |
 | **Exclusions**             | Veilio, Avicenne, affiliates; **Veilio Exchange** and any Featured App owned/controlled by grantee |
 
-
 **Acceptance (per claim)**
 
 - Independent Canton builder / Featured App (not excluded above) integrates published **Access Passport DAR** and/or **integrator library** on DevNet, TestNet, or MainNet.
-- Public evidence: repo link, import commit, or documented tx IDs for full lifecycle (propose → accept → consent → retrieve → revoke), ideally with a RFP #12 `credentialType`.
+- Public evidence: repo link, import commit, or documented tx IDs for full lifecycle (propose → accept → consent → retrieve → revoke), ideally with a RFP #12 package category.
 - One claim per distinct external product/team.
-- Canonical DAR / template-id manifest pinned at M1 (binding artifact).
+- Canonical DAR / template-id manifest pinned at M2 (binding artifact).
 - Usage by Veilio Exchange or Veilio commercial surfaces **does not count**, even if they exercise the same DAR.
+
+**Adoption reachable from Phase 1 (before CIP #204):** external builders can already qualify for M4 using the governance + gateway stack alone, including non-KYC flows already raised on this proposal thread, for example:
+
+- training / attestation packages (governed share + revoke)
+- consumer / public-facing data sharing with purpose-bound access
+- institutional evidence-package exchange where the credential *format* is still unsettled
+
+These do not require the final Credentials Standard schema. CIP-aligned KYC / eligibility status examples remain in **M-CIP**.
 
 **Deliverables**
 
-- Public adoption report per claim (project name, use case / credentialType, evidence links, tx IDs).
-
-
+- Public adoption report per claim (project name, use case / package category, evidence links, tx IDs).
 
 ### M5 — Maintenance (12 months post M3)
-
 
 | Parameter   | Value                                                                                                                                                                                                                         |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Funding** | **200,000 CC**                                                                                                                                                                                                                |
 | **Window**  | 12 months from M3 acceptance                                                                                                                                                                                                  |
-| **Scope**   | Bugfixes for published DAR/lib/gateway interface; Canton/SDK version drift patches; security patches for grant artefacts; community support on GitHub/forum; metadata remapping if CIP Credentials Standard (#204) stabilizes |
-
+| **Scope**   | Bugfixes for published DAR/lib/gateway interface; Canton/SDK version drift patches; security patches for grant artefacts; community support on GitHub/forum; metadata remapping if CIP Credentials Standard (#204) stabilizes or changes after M-CIP |
 
 **Acceptance:** maintenance plan published at M3; quarterly public changelog during the window; critical breakages from pinned protocol upgrades addressed within agreed SLA (documented at M3).
 
@@ -706,16 +680,13 @@ Per champion guidance and Dev Fund practice for this class of grant: **~50% of t
 
 **Notes for reviewers**
 
-- Structure follows champion guidance: **adoption ≈ 50%** of the ask; maintenance ring-fenced; development reduced vs prior draft.
-- CC amounts use illustrative ~USD 0.10 / CC; material CC/USD moves may be renegotiated per CIP-0100 while the economic envelope intent holds.
-- M4 is **performance-based**; unpaid if external adoption does not materialize.
+- Structure follows champion guidance: **adoption ≈ 50%** of the ask; maintenance ring-fenced; development split so **M1–M3 are useful to the community without CIP #204**.
+- CC amounts use illustrative ~USD 0.10 / CC (reference 23 Nov 2026); moves **>±20%** may be renegotiated while the economic envelope intent holds.
+- M4 is **performance-based**; unpaid if external adoption does not materialize; **Phase 1–reachable** without CIP approval.
 - Formal security audit remains out of scope (no treasury in this primitive).
-- **CIP Credentials Standard (#204):** complementary, not competing — see Section 3.
-
-
+- **CIP Credentials Standard (#204):** complementary, not competing — see Section 3. **M1–M3 = CIP-independent; M-CIP = CIP-gated** (budget reconfirmable against final text).
 
 ### Engagement-level acceptance (objective)
-
 
 | Requirement           | Evidence                                                              |
 | --------------------- | --------------------------------------------------------------------- |
@@ -727,17 +698,12 @@ Per champion guidance and Dev Fund practice for this class of grant: **~50% of t
 | Adoptability          | External builder integrates from published artefacts alone            |
 | Public deployment     | Lifecycle across ≥2 participants on DevNet/TestNet, docs-reproducible |
 
-
-
-
 ## 10. Team and delivery
-
 
 | Party               | Role                                                                                     |
 | ------------------- | ---------------------------------------------------------------------------------------- |
 | **Veilio**          | Proposer, product owner, first production adapter commitment, ecosystem GTM              |
 | **Avicenne Studio** | Delivery: Daml/Canton engineering, gateway, library, DevOps, docs; validator sponsorship |
-
 
 Avicenne track record: institutional digital-asset infrastructure; Canton validator DevNet/TestNet/MainNet; Usual/USD0, Zama confidential auction infra, ConsenSys/Linea infrastructure.
 
@@ -752,13 +718,14 @@ Delivery in two-week sprints with a demonstrable increment each boundary.
 1. Independent Canton builders / Featured Apps: KYC/AML reuse, RWA onboarding, trade finance, collateral, market-data delivery.
 2. Banks and data vendors needing **provable** cross-org access without bilateral IAM reconciliation.
 3. Compliance tooling needing **Observer**-grade audit trails.
-4. Apps composing **CIP Credentials Standard (#204) claims** with Access Passport for evidence-package delivery.
+4. Apps composing **CIP Credentials Standard (#204) claims** with Access Passport for evidence-package delivery (**after** CIP approval / M-CIP).
+5. Non-KYC builders (training attestation, purpose-bound consumer data share) using Phase 1 artefacts alone.
 
 **How we drive Access Passport adoption (not only Exchange GTM)**
 
-- Canton forum / AMA / workshops with KYC + regulator-observer templates.
+- Canton forum / AMA / workshops with KYC + regulator-observer templates **and** Phase 1 non-KYC examples.
 - Design-partner comments on the Dev Fund PR from non-Veilio builders.
-- Explicit CIP #204 composition guide so credential apps plug the gateway without forking.
+- High-level CIP #204 composition sketch in the adoption guide now; full claim-key composition guide in **M-CIP** once the CIP is approved.
 - Public DevNet/TestNet demo with published tx IDs.
 
 **Initial adoption definition (M4)**
@@ -766,10 +733,7 @@ Delivery in two-week sprints with a demonstrable increment each boundary.
 - Distinct external products integrating DAR/lib with public evidence.
 - Veilio Exchange usage excluded from claims.
 
-
-
 ## 12. Risks and mitigations
-
 
 | Risk                                | Mitigation                                                                                                            |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -779,10 +743,8 @@ Delivery in two-week sprints with a demonstrable increment each boundary.
 | SDK/protocol drift                  | Versions pinned in baseline; upgrade path in DAR manifest                                                             |
 | No formal audit in scope            | Governance + multi-node CI; audit optional before MainNet                                                             |
 | Node access delays                  | Avicenne provides validator access / sponsorship directly                                                             |
-| Low external adoption               | M4 = 50% of ask, gated on independent builders; workshops + CIP #204 composition guide + forum                        |
-
-
-
+| Low external adoption               | M4 = 50% of ask, gated on independent builders; Phase 1 non-KYC paths + workshops + forum; CIP composition in M-CIP |
+| CIP #204 delay or material rewrite  | M1–M3 CIP-independent; M-CIP gated; opaque-ref abstraction; budget reconfirm before M-CIP execution                  |
 
 ## 13. Security notes
 
@@ -792,8 +754,6 @@ Delivery in two-week sprints with a demonstrable increment each boundary.
 - Observer role cannot escalate to payload access via grant deliverables.
 - Formal external audit recommended before MainNet promotion of dependent financial apps; out of this funding request.
 
-
-
 ## 14. Co-marketing
 
 Upon each paid delivery milestone acceptance, Veilio (+ Avicenne as appropriate) will coordinate with the Canton Foundation and champion for technical notes, demo videos, and builder tutorials emphasizing **multipartite compliance** use cases.
@@ -802,30 +762,25 @@ Upon each paid delivery milestone acceptance, Veilio (+ Avicenne as appropriate)
 
 > **RFP #12.1:** Open Access Passport for KYC/credential reuse on Canton — shared multiparty governance (not IAM), off-ledger packages, revoke with ledger proof. Veilio ships the first production adapter.
 
-
-
 ## Appendix A — Related materials
 
 - [2026–2028 Strategic Roadmap & RFPs](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md) — primary RFP #12.1; secondary #12.2, #27.
 - [DRAFT: Canton Network Credentials Standard](https://github.com/canton-foundation/cips/pull/204) (CIP) — complementary claims/registry layer.
 - Veilio Exchange PoC repository and Daml frameworks (shared with champion on request).
 - Avicenne Studio technical proposal: *Veilio: Governed Off-Ledger Data Exchange for Canton* (August 2026).
-- Champion review call notes: `docs/Call Veilio Kaiko_Charles transcript.md`.
-
-
 
 ## Summary
 
-**RFP-aligned proposal for RFP #12.1** (Identity, Credentials and KYC Standards for RWA Workflows), with secondary alignment to **#12.2** and **#27**. Open reference stack for **multiparty shared governance** of KYC/credential and institutional package access on Canton. **Canton doesn't replace IAM; it replaces unilateral authorization truth.** Complements (does not fork) the draft [CIP Credentials Standard #204](https://github.com/canton-foundation/cips/pull/204). Hardened Access Passport Daml, gateway over Web2 storage, multiparty logs, integrator library. Public good; Veilio Exchange commercial out of scope for M4.
+**RFP-aligned proposal for RFP #12.1** (Identity, Credentials and KYC Standards for RWA Workflows), with secondary alignment to **#12.2** and **#27**. Open reference stack for **multiparty shared governance** of KYC/credential and institutional package access on Canton. **Canton doesn't replace IAM; it replaces unilateral authorization truth.** Complements (does not fork) the draft [CIP Credentials Standard #204](https://github.com/canton-foundation/cips/pull/204). **M1–M3 are CIP-independent** (gateway, opaque-ref DAR, logs, lib, public deploy) and already serve RFP #12.1 for the community; **M-CIP** aligns to the final Credentials Standard after approval. Public good; Veilio Exchange commercial out of scope for M4.
 
-**Funding:** **1,000,000 CC** development + **200,000 CC** maintenance + up to **1,200,000 CC** external adoption (**total 2,400,000 CC**, ~50% adoption).  
+**Funding:** **1,000,000 CC** development (**850,000** M1–M3 CIP-independent + **150,000** M-CIP gated) + **200,000 CC** maintenance + up to **1,200,000 CC** external adoption (**total 2,400,000 CC**, ~50% adoption).  
 **Champion:** Charles Desmonty (Kaiko). **Target path:** `rfps/financial-markets-standards-verification/`.
 
 ## Notes for Reviewers
 
 - **RFP (read first):** Primary **#12.1**; secondary **#12.2** / **#27**.
-- **CIP #204:** claims/registry vs Access Passport = governed off-ledger evidence access. Composes for RFP #12.1.
-- **Funding shape:** ~50% adoption (external only; **Veilio Exchange excluded**), 200k CC maintenance, 1M CC development.
+- **CIP #204 split (committee revision):** **M1–M3 do not depend on CIP approval** and are useful to the community without the Credentials Standard (see §9). **M-CIP** is gated on CIP #204 approval; DAR holds opaque references only — no claim schema before the CIP is final.
+- **Funding shape:** ~50% adoption (external only; **Veilio Exchange excluded**; Phase 1 reachable), 200k CC maintenance, 1M CC development with M-CIP gated.
 - **Why Canton:** cross-org authorization truth; IAM stays intra-org; signed logs ≠ shared state.
 - Complements Kaiko Data Standard.
 - Delivery partner Avicenne: validators DevNet/TestNet/MainNet.
