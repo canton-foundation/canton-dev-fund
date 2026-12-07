@@ -101,10 +101,10 @@ For example, a milestone of "10 dApps adopting this capability by August" shows 
 
 ### Volatility Stipulation
 If the project duration is **greater than 6 months**:
-The grant is denominated in fixed Canton Coin and will require a re-evaluation at the 6-month mark.
+The grant is denominated in fixed Canton Coin and will require a re-evaluation at the 9-month mark.
 
-If the project duration is **under 6 months**:
-Should the project timeline extend beyond 6 months due to Committee-requested scope changes, any remaining milestones must be renegotiated to account for significant USD/CC price volatility.
+If the project duration is **under 9 months**:
+Should the project timeline extend beyond 9 months due to Committee-requested scope changes, any remaining milestones must be renegotiated to account for significant USD/CC price volatility.
 
 ---
 
