@@ -7,7 +7,7 @@
 **Proposal Type:** RFP-aligned  
 **RFP / Roadmap Area:** Financial Markets, Standards & Verification. RFP 12 RWA Standards, sub-area "Daml and Institutional RWA Workflow Standards": item 4 (corporate actions and other asset lifecycle events), item 7 (repo, collateral, lending and servicing workflows), item 8 (interoperability between Canton applications), item 11 (conformance tests and reference implementations).  
 **Champion:** `Needs Champion`  
-**Total Funding Request:** 2,400,000 CC  
+**Total Funding Request:** 2,325,000 CC  
 **Project Duration:** 9 months (delivery in 28 weeks; adoption payments until month 9)  
 **Label:** token-asset-standards  
 
@@ -17,7 +17,7 @@
 
 We propose an open standard for servicing tokenized securities on Canton. Servicing covers announcing a coupon, dividend or redemption, then recording who is entitled to it as of a record time and how much has been paid. It also covers redirecting the payment to a pledgee when the security is pledged, and correcting it after money has moved. CIP-0056 and CIP-0112 define holdings and transfers but not servicing. As a result, every registry models servicing on its own, and every custodian, collateral application and wallet integrates with each registry separately.
 
-Version 1 covers cash distributions, full redemption, a pledge redirect and corrections. It adds five Daml interfaces on top of CIP-0112, pays over the existing transfer and allocation flows, and records each payment in the same transaction that makes it. We deliver the CIP, the interface package, a reference registry, a conformance suite that other registries run themselves, and a demonstration in which a registry and an independent custodian agree on every figure for a pledged bond. Half of the 2,400,000 CC is paid only for adoption by teams other than PixelPlex. Everything is Apache-2.0.
+Version 1 covers cash distributions, full redemption, a pledge redirect and corrections. It adds five Daml interfaces on top of CIP-0112, pays over the existing transfer and allocation flows, and records each payment in the same transaction that makes it. We deliver the CIP, the interface package, a reference registry, a conformance suite that other registries run themselves, and a demonstration in which a registry and an independent custodian agree on every figure for a pledged bond. Just over half of the 2,325,000 CC is paid only for adoption by teams other than PixelPlex. Everything is Apache-2.0.
 
 The companion implementation draft, [`2026-10-PixelPlex-canton-asset-servicing-implementation-draft.md`](./2026-10-PixelPlex-canton-asset-servicing-implementation-draft.md), has the interfaces in Daml, the derivation and settlement rules, the privacy analysis, the demonstration setup and the conformance scenarios. The prototype of both packages is at [pixelplex/canton-asset-servicing](https://github.com/pixelplex/canton-asset-servicing).
 
@@ -135,7 +135,7 @@ Our scope is the servicing record shared across applications, with its derivatio
 | DTCC Tokenization Service (live on Canton) | on-chain Treasury servicing, with equity and ETF corporate actions on its 2027 roadmap | servicing inside one platform. A standard lets counterparties read the same record from any registry |
 | Kaiko corporate-actions data on Canton ([offered](https://onchain.kaiko.com/reference-data-canton)) | announced corporate actions | a data feed, with no entitlement and no record of payment |
 | DA Registry (Digital Asset, shipped) | issuing and moving registry assets | its documented workflows define no servicing objects. A registry like it is what the standard is for |
-| Token Data Disclosure #878 (PixelPlex), canton-token-forge #889 (open) | default or reference tokens for CIP-0056 and CIP-0112 | holding layers. The Milestone 3 reference registry uses #878's token if it has shipped (see Funding). Servicing is funded only here |
+| Token Data Disclosure #878 (PixelPlex), canton-token-forge #889 (open); OpenZeppelin [canton-contracts](https://github.com/OpenZeppelin/canton-contracts) CIP-0112 token (audited) | reference tokens and holding layers for CIP-0056 and CIP-0112 | holding layers. The Milestone 3 reference registry is built on OpenZeppelin's packages (see Funding). Servicing is funded only here |
 | Daml Finance; `ex-asset-servicing` (Digital Asset; no longer developed, archived) | lifecycle effects inside one application, and holder-side processing | neither can be read by a second application or runs on Canton 3.x. We compare them in draft §3.1 |
 | Common Asset #232, Risk Engine #665, alphaPilot #758, Vault Infrastructure #796, regulated tokens #881, Zoniqx #19, SIT #918 (open); Tokenized Vault Standard #863 (approved) | locks and liquidation; risk; asset discovery; vaults; regulated tokens; issuance and distribution on DA Registry; a token with its own dividend templates | applications and token layers that can carry or consume events and entitlements. None defines a record that other vendors' applications read |
 
@@ -166,8 +166,8 @@ Weeks count from the proposal's approval.
 
 ### Milestone 3: Reference registry and conformance suite
 - **Estimated Delivery:** week 18
-- **Focus:** a reference bond registry that pays coupons and redeems at maturity, with pledge scenarios, and `cn-servicing-test` in the same form as the existing V1/V2 test packages. Before any servicing code runs, the reference registry needs a full token-standard V2 holding layer: holdings, a transfer factory, an allocation factory and a settlement factory. It uses #878's default token if that has shipped. Otherwise we build and cost the minimal layer in this milestone.
-- **Deliverables / Value Metrics:** the reference registry passes the twenty scenarios of draft §11. They include a coupon on a pledged holding with the pledgee at a different provider, a redirect built one party per command, settlement on retry and concurrently, redemption under a record-time freeze, and corrections after partial payment. Each scenario asserts field-by-field equality, not only totals. At least one Milestone 1 reviewer or Token Standards SIG member runs the suite from the public repository and confirms the result publicly. The views and bytes of each servicing transaction type, measured on the reference registry, are published with the suite. The TypeScript reading code (entitlements from the Ledger API, event terms from the entitlement or the registry's API, servicing payments recognized by the reference keys in `EventLog_HoldingsChange`) and the comparison CLI ship here. Pull requests are opened to `canton-network/wallet` with the reading code and to `canton-network/splice` with the package and the suite, and their review comments are addressed. Merging is the maintainers' decision and not a condition of payment. If a pull request is declined, the code stays in our repository and the decision is recorded publicly.
+- **Focus:** a reference bond registry that pays coupons and redeems at maturity, with pledge scenarios, and `cn-servicing-test` in the same form as the existing V1/V2 test packages. Before any servicing code runs, the reference registry needs a full token-standard V2 holding layer: holdings, a transfer factory, an allocation factory and a settlement factory. It is built on OpenZeppelin's CIP-0112 token packages ([canton-contracts](https://github.com/OpenZeppelin/canton-contracts), audited, MIT), pinned to their first tagged release. We own the four token templates on top of OpenZeppelin's utils, as in their custom token example, to add the instrument freeze before the record time. Breaking changes before that release are absorbed in this milestone.
+- **Deliverables / Value Metrics:** the reference registry passes the twenty scenarios of draft §11. They include a coupon on a pledged holding with the pledgee at a different provider, a redirect built one party per command, settlement on retry and concurrently, redemption under a record-time freeze, and corrections after partial payment. Each scenario asserts field-by-field equality, not only totals. At least one Milestone 1 reviewer or Token Standards SIG member runs the suite from the public repository and confirms the result publicly. The views and bytes of each servicing transaction type, measured on the reference registry over OpenZeppelin's holding layer, are published with the suite. The TypeScript reading code (entitlements from the Ledger API, event terms from the entitlement or the registry's API, servicing payments recognized by the reference keys in `EventLog_HoldingsChange`) and the comparison CLI ship here. Pull requests are opened to `canton-network/wallet` with the reading code and to `canton-network/splice` with the package and the suite, and their review comments are addressed. Merging is the maintainers' decision and not a condition of payment. If a pull request is declined, the code stays in our repository and the decision is recorded publicly.
 
 ### Milestone 4: Independent adoption
 - **Estimated Delivery:** claimable from the delivery of Milestone 3 (week 18) until 9 months after the proposal's approval, about five months after the conformance suite is published.
@@ -208,42 +208,42 @@ Project-specific conditions:
 
 ## Funding
 
-**Total Funding Request:** 2,400,000 CC
+**Total Funding Request:** 2,325,000 CC
 
 ### Payment Breakdown by Milestone
 - Milestone 1 (Standard draft and feasibility gate): 250,000 CC upon committee acceptance
 - Milestone 2 (Daml package and registry API): 300,000 CC upon committee acceptance
-- Milestone 3 (Reference registry and conformance suite): 450,000 CC upon committee acceptance
+- Milestone 3 (Reference registry and conformance suite): 375,000 CC upon committee acceptance
 - Milestone 4 (Independent adoption): up to 900,000 CC, paid per independent adopter as listed in Milestone 4
 - Milestone 5 (Cross-application demonstration and handover): 500,000 CC. Of this, 200,000 CC is paid when the demonstration and handover are accepted and the CIP is approved, and 300,000 CC is for the third-party portion as listed in Milestone 5
 
 | | Paid regardless of adoption | Paid only for independent adoption | of which only for MainNet production |
 | --- | --- | --- | --- |
-| Milestones 1–3 | 1,000,000 | | |
+| Milestones 1–3 | 925,000 | | |
 | Milestone 4 | | 900,000 | 750,000 |
 | Milestone 5 | 200,000 | 300,000 | 150,000 |
-| **Total** | **1,200,000 (50%)** | **1,200,000 (50%)** | **900,000 (37.5%)** |
+| **Total** | **1,125,000 (48%)** | **1,200,000 (52%)** | **900,000 (39%)** |
 
-The 300,000 CC of adoption money not tied to MainNet pays for independent implementations that pass the conformance suite and for an independent application in the demonstration. Both show that others can implement the standard. If nobody else adopts, PixelPlex delivers all of the work for half its price and carries that risk.
+The 300,000 CC of adoption money not tied to MainNet pays for independent implementations that pass the conformance suite and for an independent application in the demonstration. Both show that others can implement the standard. If nobody else adopts, PixelPlex delivers all of the work for under half its price and carries that risk.
 
 ### Effort basis
 
-The work is **75 engineer-weeks** over 28 weeks, roughly 17 person-months. The request is priced at 32,000 CC per engineer-week, which is the full 2,400,000 CC. The part paid regardless of adoption comes to about 16,000 CC per engineer-week.
+The work is **71 engineer-weeks** over 28 weeks, roughly 16 person-months. The request is priced at about 32,700 CC per engineer-week, which is the full 2,325,000 CC. The part paid regardless of adoption comes to about 16,000 CC per engineer-week.
 
 | Milestone | Engineer-weeks | Effort |
 | --- | --- | --- |
 | 1 | 13 | an architect throughout, a second Daml engineer, financial-domain review, the gate interviews and their write-up |
 | 2 | 14 | the interface package, the OpenAPI, the test vectors, CI against two Splice releases |
-| 3 | 24 | the reference registry (events, derivation, redirects and register, settlement, corrections), the twenty-scenario suite, the TypeScript reading code (proposed to the Wallet SDK) and the comparison CLI |
+| 3 | 20 | the reference registry (events, derivation, redirects and register, settlement, corrections) on OpenZeppelin's holding layer with our instrument freeze, the twenty-scenario suite, the TypeScript reading code (proposed to the Wallet SDK) and the comparison CLI |
 | 4 | 8 | integration support for independent registries and applications |
 | 5 | 8 | the DevNet or TestNet demonstration with a custodian application on its own participant, the guides and reference architecture |
 | across | 8 | project management and Token Standards SIG coordination |
 
 The reference registry is a reference and test implementation, not a production registry. It is not audited under this grant.
 
-**Funded once.** If #878's default token has shipped by Milestone 3, the reference registry uses it. Milestone 3 is then reduced by 75,000 CC, about four engineer-weeks at that milestone's rate. Adoption then makes up just over half of 2,325,000 CC.
+**Funded once.** The reference registry's V2 holding layer (holdings and the transfer, allocation and settlement factories) is OpenZeppelin's audited CIP-0112 token, which this grant does not pay for. Milestone 3 is priced without it, 75,000 CC and about four engineer-weeks less than building the layer ourselves. What we build on it, the instrument freeze and the wiring to the servicing contracts, is in Milestone 3.
 
-**If the Milestone 1 gate fails,** we publish the results and the Committee decides the scope and budget of the remaining milestones. Our proposed fallback restricts the redirect's beneficiary to a provider-owned account. It drops the cross-provider case from Milestone 5, which becomes 300,000 CC. Of this, 100,000 CC is for the demonstration and handover, and 200,000 CC for the third-party portion, split evenly between the demonstration and MainNet production. The total becomes 2,200,000 CC, and the share that depends on adoption stays at half.
+**If the Milestone 1 gate fails,** we publish the results and the Committee decides the scope and budget of the remaining milestones. Our proposed fallback restricts the redirect's beneficiary to a provider-owned account. It drops the cross-provider case from Milestone 5, which becomes 300,000 CC. Of this, 100,000 CC is for the demonstration and handover, and 200,000 CC for the third-party portion, split evenly between the demonstration and MainNet production. The total becomes 2,125,000 CC, and the share that depends on adoption is just over half.
 
 ### Volatility Stipulation
 The grant is denominated in fixed Canton Coin, with no repricing in USD. PixelPlex carries the price risk in both directions. The template lets the Committee re-evaluate at the 6-month mark. If the Committee uses that option, the re-evaluation applies only to milestones not yet delivered.
