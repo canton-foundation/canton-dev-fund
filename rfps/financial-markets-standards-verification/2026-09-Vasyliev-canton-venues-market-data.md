@@ -11,7 +11,7 @@ API behind it.
 **Updated:** 2026-11-24 (adoption share raised from 50% to 72%; data licensees count as adopters; impact reports for incentive campaigns added; see the revision note in the PR thread). Earlier: 2026-10-10, scope revised from "Canton Algorithmic Trading Toolkit".
 **Proposal Type:** RFP-aligned
 **RFP / Roadmap Area:** RFP 13, Payments and DeFi, under Financial Markets, Standards & Verification ([2026-2028 roadmap](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md)). Also serves RFP 11 (public verifiability, the "public aggregates of activity and value" tier) and RFP 20 (network-wide observability from public sources only).
-**Champion:** `Needs Champion`
+**Champion:** Luke Farrell, Cashen (@cashenLuke)
 **Total Funding Request:** 1,800,000 CC, of which 1,300,000 CC (72%) is payable only per verified independent adopter
 **Project Duration:** 3 months of development, plus an adoption window of up to 26 weeks after Milestone 3 acceptance
 **Label:** defi-liquidity (SIG: DeFi Protocols & Liquidity; also relevant: financial-workflows-composability)
