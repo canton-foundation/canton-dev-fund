@@ -8,7 +8,7 @@
 **Created:** 2026-11-24  
 **Proposal Type:** RFP-aligned  
 **RFP / Roadmap Area:** [15. Canton 3.x Training and Documentation](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md)  
-**Champion:** Needs Champion  
+**Champion:** Ali Abrar, Obsidian Systems  
 **Total Funding Request:** 4,460,000 CC  
 **Project Duration:** 24 weeks  
 **Label:** daml-tooling
