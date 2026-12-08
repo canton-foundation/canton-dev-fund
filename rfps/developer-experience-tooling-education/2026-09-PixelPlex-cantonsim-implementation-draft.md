@@ -412,9 +412,9 @@ Wallet integration moves ahead of the sandbox: it validates practical value earl
 | --- | --- | --- |
 | 1 to 5 | M1 preview core, explain, feasibility gate | 2 engineers, 1 Daml engineer |
 | 6 to 10 | M2 pre-flight assessment | 2 engineers, 1 Daml engineer, 1 Canton operations engineer for topology |
-| 11 to 14 | M3 integrations: wallet pre-sign checks, CI, library | 2 engineers, 1 front end part-time, wallet team for the Console Wallet integration |
+| 11 to 14 | M3 integrations: wallet pre-sign checks, CI, library | 2 engineers, 1 front end part-time, integration support for external wallet and dApp teams |
 | 15 to 20 | M4 scenario sandbox | 2 engineers, 1 Canton operations engineer |
-| 21 to 24 | M5 adoption, docs, handover | 1 engineer, DevRel |
+| 21 to 24 | M5 adoption, docs, handover | 1 engineer for integration support with external teams, DevRel |
 
 ## 13. Open questions for Canton maintainers
 

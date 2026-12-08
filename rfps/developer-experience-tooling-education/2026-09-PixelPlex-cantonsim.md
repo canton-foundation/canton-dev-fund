@@ -14,7 +14,7 @@
 
 **Champion:** `Needs Champion`
 
-**Total Funding Request:** 2,250,000 CC
+**Total Funding Request:** 4,060,000 CC
 
 **Project Duration:** 6 months (24 weeks)
 
@@ -138,6 +138,20 @@ Statuses on 2026-11-27: #109, #327, #617 and #752 merged; #297 closed on 2026-09
 
 No backward compatibility impact. cantonsim never submits in preview or pre-flight mode, never changes participant configuration, and adds no new protocol or API. Sandbox mode submits only to the ephemeral local environment it started. It tracks Ledger API v2 as shipped in Canton 3.3 and later, with tested patch releases pinned and behaviour asserted per release in CI. The APIs are not identical across that range — traffic cost estimation, for one, arrives in 3.5 — so the repository carries a feature-availability matrix rather than a single supported-version claim, and analyses degrade to `not_applicable` on releases that lack the underlying API.
 
+### 5. Adoption Plan
+
+Only teams independent of PixelPlex count as adopters. PixelPlex's own products use cantonsim from the first milestone, but they are reported separately and never count towards a metric. An external team counts once cantonsim runs on its real flows and this can be checked without relying on our word.
+
+| User type | Where cantonsim runs | Checks that matter most | What the team gets | Evidence of adoption |
+| --- | --- | --- | --- | --- |
+| Wallets | next to the signing screen, through `previewPrepared` on the transaction the wallet shows the user | recipients, required signers, execute compatibility, cost against traffic | the user sees who receives the transaction, whose signatures it needs and what it costs before signing; a transaction that execute would refuse is caught first | public release with release notes, or the dependency in a public repository |
+| dApps that submit through a wallet | before `prepareExecute`, through the dApp SDK hook, and in CI against a test participant | vetting and hosting for every party involved, including the dApp's own package; execute compatibility; routing-rejection attribution | a missing package or unhosted party is reported by party, package and participant, not as a raw `NO_SYNCHRONIZER_FOR_SUBMISSION` string | public repository or release, and the team's failing cases contributed to the public corpus |
+| Application teams and asset issuers | in CI on every release, and in the sandbox for multi-step flows | counterparty vetting and hosting, package version drift, required signers, sandbox replay of settlement flows | each release is checked against the counterparties' real setup before it ships | CI runs over at least four separate weeks, public or shared with the Committee, and a sandbox report on the team's own application |
+| Validator operators | in day-to-day operations, when a hosted party's command is rejected and before a counterparty is onboarded | routing-rejection attribution, hosting and vetting at a future time, traffic state | each rejection explained in structured form in place of an error string read by hand; an unready counterparty participant is visible before the first submission | written confirmation describing where cantonsim sits in the operator's runbook |
+| Wallet Gateway (#109) | next to the Write Review screen, passing the prepared transaction to `previewPrepared` | the same as for wallets | every wallet built on the gateway gets the checks without its own integration | a merged change in the gateway repository and a release that includes it |
+
+Written confirmation, wherever it is accepted, names the team, the date, the cantonsim version and how it is used. Every progress report lists confirmed adopters and teams still being approached separately. The milestones set targets by category, not by name, so a team that changes its plans can be replaced by another of the same kind without changing the scope.
+
 ---
 
 ## Milestones and Deliverables
@@ -150,7 +164,7 @@ No backward compatibility impact. cantonsim never submits in preview or pre-flig
   1. **The recipient oracle**, in two parts. Party-visible committed effects are validated against Ledger API updates. Participant receipt and internal Canton view structure are validated against an instrumented test participant or a Canton test hook — committed updates cannot establish what a participant received during rollback processing or for transactions that never commit, so an update stream alone is not an acceptable oracle for the participant-level claim. Establishing this oracle is a deliverable of Milestone 1, not an assumption of Milestone 2.
   2. **The minimum topology-read permission set** for a user on a hosted validator, documented, or the specified degraded mode.
   3. **The snapshot evidence package**: contract-id recomputation and import, contracts that reference other contracts, contract keys, and post-import execution, with the shapes that remain unproven named explicitly.
-- **Consequence of a failed gate.** A failed gate does not silently shrink the work. Within two weeks we publish the finding and submit a revised scope and a revised payment schedule for the affected milestone to the Committee. Should the recipient-analysis gate fail, Milestone 2 and its 500,000 CC are reopened for explicit reconsideration rather than narrowed by us.
+- **Consequence of a failed gate.** A failed gate does not silently shrink the work. Within two weeks we publish the finding and submit a revised scope and a revised payment schedule for the affected milestone to the Committee. Should the recipient-analysis gate fail, Milestone 2 and its 650,000 CC are reopened for explicit reconsideration rather than narrowed by us.
 
 ### Milestone 2: Pre-flight assessment
 - **Estimated Delivery:** week 10 from project start
@@ -163,20 +177,20 @@ No backward compatibility impact. cantonsim never submits in preview or pre-flig
   - Regression tests for multi-hosted parties, nested exercises, rollback, explicit disclosure, package upgrades across a view boundary, and `CreateAndExercise`.
   - Routing-rejection corpus: real `NO_SYNCHRONIZER_FOR_SUBMISSION` and `INVALID_PRESCRIBED_SYNCHRONIZER_ID` failures, with attribution accuracy measured **separately for party, package, participant and node**, each with explicit `unknown` and `not_applicable` outcomes. The target is at least 90% on the dimensions the underlying error actually carries; no rejection is required to yield every identifier, and node attribution is reported as unavailable where preparation failed before producing a transaction tree. Measured as attribution accuracy, since prepare already detects these.
 
-### Milestone 3: Integrations
+### Milestone 3: Integrations and first external adoption
 - **Estimated Delivery:** week 14 from project start
 - **Focus:** `@cantonsim/core` with `preview` and `previewPrepared`, dApp SDK hook for wallet pre-sign checks, node labels through Clear Signing descriptors where available, CI mode with assertions and GitHub Action, JSON Ledger API support, local web UI.
-- **Deliverables / Value Metrics:** at least 2 wallets show cantonsim's recipients, required signers, blocking issues and cost before signing, computed on the same prepared transaction the wallet presents for signing. At least 3 repositories run cantonsim assertions in CI. **Secured today:** Console Wallet and CC View are PixelPlex's own products and are committed. The second external wallet and the external CI repositories are intended partnerships, not signed commitments, and are reported as such until they are confirmed in writing.
+- **Deliverables / Value Metrics:** at least 2 external wallets show cantonsim's recipients, required signers, blocking issues and cost before signing in a public release, computed on the same prepared transaction the wallet presents for signing. A wallet built on the Wallet Gateway counts once the gateway integration is released. At least 3 external repositories, from dApps or application teams, run cantonsim assertions in CI over at least four separate weeks.
 
 ### Milestone 4: Scenario sandbox
 - **Estimated Delivery:** week 20 from project start
 - **Focus:** ACS snapshot export, snapshot completeness check, ephemeral local Canton, party and contract-id mapping, command sequences, time travel, state diff, assumption reporting.
-- **Deliverables / Value Metrics:** a developer replays a settlement flow of at least 5 commands from a snapshot of their own state and reads a state diff with its assumption list. Demonstrated on the Token Standard reference flows and on at least 2 ecosystem applications. Released only after the snapshot compatibility tests pass; shapes that fail the completeness check are documented as unsupported rather than shipped, and a partial run — available only on explicit selection — never satisfies a complete-scenario assertion.
+- **Deliverables / Value Metrics:** a developer replays a settlement flow of at least 5 commands from a snapshot of their own state and reads a state diff with its assumption list. Demonstrated on the Token Standard reference flows and on at least 2 external ecosystem applications, each with a published sandbox report and written confirmation from the team. Released only after the snapshot compatibility tests pass; shapes that fail the completeness check are documented as unsupported rather than shipped, and a partial run — available only on explicit selection — never satisfies a complete-scenario assertion.
 
 ### Milestone 5: Adoption and handover
 - **Estimated Delivery:** week 24 from project start
 - **Focus:** documentation, DPM component publication, training material, maintenance plan.
-- **Deliverables / Value Metrics:** at least 5 ecosystem teams, including at least 2 Featured Apps and 1 validator operator, use cantonsim in development or operations and confirm it in writing. Of these, PixelPlex's own Featured Applications and validator are committed; the remainder are intended adoption and are listed separately in every progress report, so the Committee can always see which commitments are secured and which are still being sought. Published getting-started guide, reference architecture, and a 12-month maintenance commitment from PixelPlex.
+- **Deliverables / Value Metrics:** at least 6 external teams use cantonsim in development or operations for at least four weeks and confirm it with the evidence listed in the Adoption Plan. They cover all four user types in that plan, with a Wallet Gateway integration counting as a wallet, and include at least 2 Featured Apps and 1 validator operator other than PixelPlex. A team already counted in Milestone 3 counts again only if it has extended its use, for example from CI into a released product. Published getting-started guide, reference architecture, and a 12-month maintenance commitment from PixelPlex.
 
 ---
 
@@ -191,7 +205,7 @@ The Tech & Ops Committee will evaluate completion based on:
 
 Project-specific conditions:
 
-- Adoption in Milestones 3 and 5 is evidenced by public repositories, wallet release notes or written confirmation from the adopting team. Teams that do not operate their own participant, and PixelPlex's own products, are counted and reported separately from independent adopters.
+- Adoption in Milestones 3, 4 and 5 is accepted only from teams independent of PixelPlex and only on the evidence listed in the Adoption Plan.
 - All code, corpora and documentation are public under Apache-2.0 for the whole project, not only at the end, so the ecosystem keeps the result whether or not the later milestones are funded.
 - The feasibility gate result at Milestone 1 is published whether it passes or fails, together with the revised scope and payment schedule proposed to the Committee within two weeks of the result.
 - Milestone 2 accuracy figures are measured on corpora published with the repository so any reviewer can rerun them, and are reported as separate coverage, false-warning and missed-problem figures rather than one aggregate. Attribution accuracy is reported per dimension — party, package, participant, node — never as a single number.
@@ -201,16 +215,18 @@ Project-specific conditions:
 
 ## Funding
 
-**Total Funding Request:** 2,250,000 CC
+**Total Funding Request:** 4,060,000 CC
 
 ### Payment Breakdown by Milestone
-- Milestone 1 (Preview core, explained failures, feasibility gate): 400,000 CC upon committee acceptance
-- Milestone 2 (Pre-flight assessment): 500,000 CC upon committee acceptance
-- Milestone 3 (Integrations): 300,000 CC upon committee acceptance
-- Milestone 4 (Scenario sandbox): 600,000 CC upon committee acceptance
-- Milestone 5 (Adoption and handover): 450,000 CC upon final release and acceptance
+- Milestone 1 (Preview core, explained failures, feasibility gate): 500,000 CC upon committee acceptance
+- Milestone 2 (Pre-flight assessment): 650,000 CC upon committee acceptance
+- Milestone 3 (Integrations and first external adoption): 800,000 CC upon committee acceptance of the external adoption evidence
+- Milestone 4 (Scenario sandbox): 650,000 CC upon committee acceptance
+- Milestone 5 (Adoption and handover): 1,460,000 CC upon final release and acceptance of the external adoption evidence
 
-**Basis of the request.** The milestone amounts follow the staffing in the implementation draft: roughly 71 person-weeks across five milestones (M1 15, M2 20, M3 10, M4 18, M5 8), which puts the request at approximately 32,000 CC per person-week, inclusive of infrastructure, test networks and the published corpora. The figure is an assumption stated openly so the Committee can test it, not a quoted rate.
+**Adoption weighting.** Milestones 3 and 5 are paid only against confirmed external adoption and together carry 2,260,000 CC, about 56% of the request. Milestone 3 is paid in two equal parts, one for the wallet target and one for the CI target, each in proportion to the confirmed count. Milestone 5 is paid one sixth per confirmed team, and the last sixth also requires the mix of user types, Featured Apps and validator operator. Any unpaid part either stays open for a later claim or returns to the fund, as the Committee decides. Milestones 1, 2 and 4 are paid below their delivery cost. The difference is recovered only through adoption.
+
+**Basis of the request.** The milestone amounts follow the staffing in the implementation draft: roughly 71 person-weeks across five milestones (M1 15, M2 20, M3 10, M4 18, M5 8), which puts the request at approximately 57,000 CC per person-week at a reference price of USD 0.07 per CC, inclusive of infrastructure, test networks and the published corpora. The figure is an assumption stated openly so the Committee can test it, not a quoted rate.
 
 **Risk ordering, stated accurately.** The wallet integration that proves practical value is funded before the sandbox rather than after it. The sandbox (M4) carries the largest delivery risk and is funded late. But the single largest *technical* risk — the view and recipient projection — sits in M2 and is funded second, which is deliberate: it is the proposal's differentiator, it is gated by the Milestone 1 feasibility work, and a failed gate reopens M2's scope and funding rather than proceeding on hope.
 
@@ -238,7 +254,7 @@ The Foundation's own data says this is the longest-standing unmet need. The road
 
 Every team that submits transactions is affected: application developers, Featured App operators, wallets, validator operators supporting hosted parties, and the institutional integrators the roadmap targets. Today the feedback loop is submit or sign, fail, read an error, guess. The Canton-specific failures are the worst, and not because the participant fails to detect them — it often does — but because what it returns is a single concatenated string listing discarded synchronizers. Identifiers are sometimes inside it and sometimes not, in an inconsistent free-text shape that no tool can rely on, never linked to the transaction node that caused the requirement, and never machine-readable. A `CreateAndExerciseCommand` is worse still: it prepares cleanly, gets signed, and is only then refused.
 
-Expected reach: the checks apply to any Daml application, so we expect the majority of active application teams to use at least the CLI or the CI mode within a year, and wallets that adopt the pre-sign preview to expose it to every one of their users.
+Expected reach: the checks apply to any Daml application. Within the project we target at least 6 external teams, and a released Wallet Gateway integration would show the pre-sign checks to the users of every wallet built on the gateway.
 
 Strategic importance: institutional participants will not sign what they cannot preview, and will not accept a preview that cannot say who else receives the information. Clear signing shows a signer what a transaction says. cantonsim adds which participants receive it, whose signatures it needs, whether it will pass, what it costs, and what has *not* been established. The institutional workflows in RFP 12 need both before signing.
 
