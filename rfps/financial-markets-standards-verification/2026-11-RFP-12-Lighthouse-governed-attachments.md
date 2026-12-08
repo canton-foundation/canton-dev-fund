@@ -25,7 +25,7 @@ Institutional applications on Canton, such as repo, private credit, tokenized bo
 
 Governed Attachments fixes this by giving Canton a shared Daml standard for attaching files to contracts. Think of it as a shared index card for each document: which exact file, where it lives, who may see it, how long it must be kept, and what has happened to it. Canton holds the card. The file stays where the institution keeps it today. The standard is defined in [CIP #245](https://github.com/canton-foundation/cips/pull/245), and this proposal funds its reference implementation.
 
-This is not a theoretical proposal. We have built a working prototype of the flow with a live UI at [enterprise.lighthouse.storage](https://enterprise.lighthouse.storage/), and Lighthouse has run storage, encryption and access control in production since 2021 for 35K+ developers and teams.
+This is not a theoretical proposal. We have built a working prototype of the flow with a live UI at [enterprise.lighthouse.storage](https://enterprise.lighthouse.storage/), and Lighthouse has run storage, encryption and access control in production since 2021 for 35K+ developers and teams, and today holds 10M+ data objects.
 
 The grant ships the Daml packages, a TypeScript SDK with adapters for the storage institutions already use, **a reference UI**, two reference flows on TestNet, and a conformance suite, all open source under Apache-2.0. Half of the funding (50%) is paid only when external teams adopt the standard.
 
@@ -49,13 +49,17 @@ Figure 1 shows where this gap sits in a typical institutional deal. Tokenization
 
 ![Figure 1. Where the gap sits in an institutional deal on Canton](2026-11-RFP-12-Lighthouse-governed-attachments-figure-1.png)
 
-**Intended outcome:** An open, published Daml standard that any Canton application can use to attach files to contracts. A team registers a document class once, with its retention period and disposal rule. It then attaches files to any contract by fingerprint and pointer, records access, legal holds and disposal as on-ledger events an auditor can verify, and receives a private notice if the same file is attached to a second live contract. Institutions keep their files and their document systems as they are.
+**Intended outcome:** An open, published Daml standard that any Canton application can use to attach files to contracts. Institutions keep their files and their document systems as they are. The standard delivers three objectives:
 
-This is one objective. Asset registries, credentials and data-access products are out of scope (see Non-duplication).
+1. **Document integrity verification.** Every party to a contract can verify, against the ledger, that it holds the exact file the contract references, using a canonical fingerprint per document class (2.1, 2.3).
+2. **Document lifecycle governance.** A team registers a document class once, with its retention period and disposal rule. Access, legal holds, retention and disposal, including disposal in the off-ledger store, are recorded as on-ledger events an auditor can verify without seeing the file (2.1, 2.1a, 2.4).
+3. **Reuse detection.** A party receives a private notice if the same file is attached to a second live contract, without any deal terms being disclosed (2.2).
+
+Asset registries, credentials and data-access products are out of scope (see Non-duplication).
 
 ### 2. Implementation Mechanics
 
-We build this in five parts. Parts 2.1, 2.3 and 2.4 can be used as an opt-in Daml library before CIP #245 is approved. Part 2.5, freezing the interface as a network standard, starts only once the CIP is approved.
+We build this in five parts, implementing the interface and behaviour specified in CIP #245. Parts 2.1, 2.1a, 2.3 and 2.4 are usable as an opt-in Daml library from the first release. Part 2.5 freezes the interface as v1.0 and ships the conformance suite.
 
 The design keeps the ledger footprint minimal. Figure 2 shows the boundary: Canton holds a small record per file, and everything else stays where it is today.
 
@@ -67,15 +71,28 @@ The design keeps the ledger footprint minimal. Figure 2 shows the boundary: Cant
 
 * GovernedAttachment interface and reference template. Fields: fingerprint, DataLocation (institution-managed, content-addressed, custom), contract reference, custodian, parties, observers, retention end, optional legal hold, link to a superseded attachment.
 
-* Choices: Register, RecordAccess, ApplyHold, LiftHold, Dispose.
+* Choices: Register, RecordAccess, ApplyHold, LiftHold, Dispose, ConfirmDisposal.
 
 * Rules enforced in Daml:
 
-  * A legal hold blocks disposal whatever the retention date.
+  * A legal hold blocks both Dispose and ConfirmDisposal, whatever the retention date.
 
   * Where two retention periods apply, the later one governs.
 
+  * Dispose moves the attachment to DisposalPending. ConfirmDisposal marks it Disposed only after a deletion receipt is recorded (2.1a).
+
   * A disposed attachment keeps its record, because proof of destruction is what an auditor asks for.
+
+#### 2.1a Off-ledger disposal
+
+The Dispose choice records that a file was disposed of. The standard also covers the bytes themselves, because an auditor needs to know the file is actually gone from external storage, not just marked as gone on the ledger.
+
+* **Disposal is a two-step flow.** Dispose moves the attachment to a DisposalPending state. The custodian's storage adapter then deletes the object and the custodian exercises ConfirmDisposal with a deletion receipt (adapter type, object reference, timestamp, and the storage provider's response or version ID, hashed). Only then is the attachment marked Disposed.
+* **Lost responses stay pending.** If the adapter response is lost, the attachment stays DisposalPending. It is never assumed disposed or failed. Adapters must be idempotent and must re-check the object's status before confirming.
+* **Deadlines are visible.** Each schema sets a maximum time between Dispose and ConfirmDisposal. A missed deadline shows as an overdue disposal to parties and the auditor role, rather than being assumed done.
+* **Every party's copy is covered.** Observers who hold copies confirm their own deletion with the same choice, so the record shows which parties have confirmed and which have not.
+* **Storage that can't delete.** Content-addressed and replicated networks (IPFS, Filecoin, Walrus) cannot guarantee that every copy is removed. For these, the reference adapter requires the file to be encrypted before upload, and disposal means destroying the decryption key (crypto-shredding), with the key-destruction event as the receipt. Schemas that need hard deletion can disallow these backends.
+* **Legal hold still wins.** A legal hold blocks both Dispose and ConfirmDisposal.
 
 #### 2.2 Cross-contract reuse check
 
@@ -97,17 +114,26 @@ The design keeps the ledger footprint minimal. Figure 2 shows the boundary: Cant
 
 * Location adapters: S3-compatible stores (AWS S3, Cloudflare R2, MinIO), pointers into the document management system of an institution, and content-addressed storage (IPFS, Filecoin, Walrus). File bytes never pass through Lighthouse unless an institution picks a Lighthouse backend.
 
+**Order of storage support.** Adapters ship in this order, based on what institutions in our design-partner conversations run today:
+
+| Order | Storage | Milestone | Why this order |
+| :---- | :---- | :---- | :---- |
+| 1 | S3-compatible stores (AWS S3, Cloudflare R2, MinIO) | M1 | Most common institutional object store; one adapter covers three backends and gives the LocalNet quickstart a real backend |
+| 2 | Lighthouse backends (IPFS, Filecoin, Walrus, encrypted) | M1 | Already running in the prototype, so it costs little to open-source |
+| 3 | Pointers into institutions' document management systems, with the first system chosen with a design partner at the start of M2 | M2 | Where loan packs and KYC files actually live at banks |
+| 4 | Other backends via the published adapter interface | M2 onward, community | Third parties can add backends that pass the conformance suite |
+
 #### 2.4 Reference flows on TestNet
 
 * **Repo collateral pack:** a loan pack is registered under one repo deal. Registering the same pack under a second deal raises a reuse notice to both registering parties. Figure 3 walks through this flow.
 
-* **KYC pack lifecycle:** register, log access, apply a legal hold, lift it, dispose at retention end, and verify the disposal as an auditor without seeing the file.
+* **KYC pack lifecycle:** register, log access, apply a legal hold, lift it, dispose at retention end (Dispose, then ConfirmDisposal with a deletion receipt), and verify the disposal as an auditor without seeing the file.
 
 ![Figure 3. How a reused file surfaces](2026-11-RFP-12-Lighthouse-governed-attachments-figure-3.png)
 
 #### 2.5 Standard v1.0 and conformance suite
 
-Once CIP #245 is approved, the interface is frozen as v1.0 to match the accepted text. A conformance suite ships alongside it, so any other implementation can prove it follows the standard. If review changes the CIP, this step aligns the package to the final text.
+The interface is frozen as v1.0, implementing CIP #245 as specified. A conformance suite ships alongside it, so any other implementation can prove it follows the standard. The suite covers interrupted operations and conflicting evidence for every adapter, for example a deletion that completed but whose response was lost, or a receipt that conflicts with storage state. As CIP review progresses, the package tracks the CIP text and v1.0 aligns to it.
 
 #### What Already Exists vs. What Is Net-New
 
@@ -116,12 +142,12 @@ Once CIP #245 is approved, the interface is frozen as v1.0 to match the accepted
 | Daml model | Illustrative interface in CIP #245 and a working prototype of the flow | Production package with interfaces, reference templates and Daml Script tests |
 | Storage | Lighthouse backends (IPFS, Filecoin, Walrus) | Adapters for the storage institutions already run (S3-compatible, DMS pointers) |
 | Reuse check | Specified in CIP #245; a community prototype of the registry exists on the CIP PR | Privacy-scoped registry with a pluggable operator and a published disclosure table |
-| Lifecycle evidence | Lifecycle tracking in the prototype | Legal holds, disposal records and an auditor verification path |
+| Lifecycle evidence | Lifecycle tracking in the prototype | Legal holds, two-step disposal with deletion receipts, and an auditor verification path |
 | Openness | Closed prototype, demo access on request | Apache-2.0 code, public DARs, docs, conformance suite |
 
 ### 3. Architectural Alignment
 
-* **CIP #245.** CIP-0000 requires a reference implementation, with tests and documentation, before a Standards Track CIP can be Final. This grant delivers that implementation. The roadmap notes that CIPs needing implementation may be treated as Foundation RFPs once SVs approve them.
+* **CIP #245.** CIP-0000 requires a reference implementation, with tests and documentation, before a Standards Track CIP can be Final. This grant delivers that implementation. The roadmap notes that CIPs needing implementation may be treated as Foundation RFPs.
 
 * **RFP 12, RWA Standards.** A reusable Daml standard for the documentation behind repo, collateral, lending and servicing workflows. It maps onto the storage systems institutions already run, and it supports many issuers and applications, not one vendor.
 
@@ -152,7 +178,7 @@ Once CIP #245 is approved, the interface is frozen as v1.0 to match the accepted
 
 We are not starting from zero. The grant funds new open-source work on top of infrastructure Lighthouse already runs and a prototype we have already built.
 
-**Production infrastructure since 2021.** [Lighthouse](https://www.lighthouse.storage/) runs decentralized storage with client-side threshold encryption (Kavach) and permission-gated access control. It serves about 31,650 developers and teams, holds over 9 million files, and stores 15.6 TiB. Storage backends span IPFS, Filecoin and Walrus, with routing and encryption above them. That is the same storage-neutral position this standard takes. Lighthouse provides storage for Ocean Protocol, SingularityNET, Nuklai, Eternal AI, TopAI Network, Open Bagel and Blockfrost.
+**Production infrastructure since 2021.** [Lighthouse](https://www.lighthouse.storage/) runs decentralized storage with client-side threshold encryption (Kavach) and permission-gated access control. It serves 35K+ developers and teams, holds 10M+ data objects, and stores 15.6 TiB. Storage backends span IPFS, Filecoin and Walrus, with routing and encryption above them. That is the same storage-neutral position this standard takes. Lighthouse provides storage for Ocean Protocol, SingularityNET, Nuklai, Eternal AI, TopAI Network, Open Bagel and Blockfrost.
 
 **Working prototype.** Lighthouse has built a prototype of the CIP #245 flow. Institutions sharing a Canton contract can verify they reference the same document and track its lifecycle, while the file stays in their own systems. The prototype UI is live at [**enterprise.lighthouse.storage**](https://enterprise.lighthouse.storage/); reviewers can get access on request. The Daml and SDK code of the prototype will be published under Apache-2.0 as part of Milestone 1. This grant does not pay for the prototype, which already exists, or for any hosted Lighthouse service.
 
@@ -176,7 +202,7 @@ We are not starting from zero. The grant funds new open-source work on top of in
 
 ## Milestones and Deliverables
 
-All dates count from grant approval. M1 and M2 do not depend on CIP #245. M3 starts only once the CIP is approved, so no CC is paid for standardising text the SVs have not accepted.
+All dates count from grant approval. Milestones M1 to M3 are build milestones on fixed dates, and each implements CIP #245 as specified. Their acceptance rests on criteria Lighthouse controls: tests passing, public releases, TestNet deployments and published documentation. External adoption is measured only in M4.
 
 ### Milestone 1: Core lifecycle package and open prototype
 
@@ -186,7 +212,9 @@ All dates count from grant approval. M1 and M2 do not depend on CIP #245. M3 sta
 
 * **Deliverables / Value Metrics:**
 
-  * Core Daml package (2.1): schema registry, attachment interface and reference template, all five lifecycle choices, hold and retention rules, Daml Script tests
+  * Core Daml package (2.1, 2.1a): schema registry, attachment interface and reference template, lifecycle choices including Dispose and ConfirmDisposal (with the DisposalPending state), deletion-receipt format, hold and retention rules, Daml Script tests
+
+  * Adapters for S3-compatible stores (AWS S3, Cloudflare R2, MinIO) and Lighthouse backends (IPFS, Filecoin, Walrus, encrypted), for the LocalNet quickstart
 
   * LocalNet quickstart and developer guide
 
@@ -194,7 +222,7 @@ All dates count from grant approval. M1 and M2 do not depend on CIP #245. M3 sta
 
   * Prototype code public under Apache-2.0
 
-  * Review session with the Identity & Metadata SIG
+  * Recorded walkthrough session with the Identity & Metadata SIG
 
 ### Milestone 2: SDK/API, reference UI, storage adapters and reference flows on TestNet
 
@@ -206,29 +234,29 @@ All dates count from grant approval. M1 and M2 do not depend on CIP #245. M3 sta
 
   * TypeScript SDK/API on npm: fingerprinting, register, verify, lifecycle calls
 
-  * Adapters for S3-compatible stores, DMS pointers and content-addressed storage
+  * Adapters for pointers into institutions' document management systems, with the first system chosen with a design partner at the start of M2
+
+  * Deletion support in each storage adapter, including key destruction for content-addressed backends
 
   * Reuse-check registry (2.2) with both operator options
 
   * Lifecycle flows running on TestNet, with public walkthroughs
 
-  * At least one external design partner running a reference flow on TestNet against its own storage
-
   * Open-source reference UI (register, attach, lifecycle view, auditor view) running the reference flows on TestNet
 
-### Milestone 3: Standard v1.0 and conformance suite (CIP-gated)
+### Milestone 3: Standard v1.0 and conformance suite
 
-* **Committed Date:** the later of approval + 24 weeks, or 8 weeks after CIP #245 is approved
+* **Committed Date:** approval + 24 weeks
 
-* **Focus:** Freeze the network standard to match the accepted CIP
+* **Focus:** Freeze the v1.0 interface, implementing CIP #245 as specified
 
 * **Deliverables / Value Metrics:**
 
-  * Interface v1.0 aligned to the approved CIP #245 text, with public DARs
+  * Interface v1.0 implementing CIP #245 as specified, with public DARs, and aligned to the CIP text as review progresses
 
-  * Conformance suite any implementation can run
+  * Conformance suite any implementation can run, covering interrupted operations and conflicting evidence for every adapter
 
-  * At least one integration not built by Lighthouse passing the suite
+  * Conformance suite run against all reference adapters (S3-compatible, Lighthouse backends, document management system pointers), with results published
 
   * CIP #245 updated to cite the reference implementation
 
@@ -244,7 +272,9 @@ All dates count from grant approval. M1 and M2 do not depend on CIP #245. M3 sta
 
   * The adopter confirms its use publicly on the proposal PR or in writing to the Tech & Ops Committee
 
-  * Products run by Lighthouse, its affiliates, and the design partner from M2 do not count
+  * Teams that build their own integration or storage adapter run it against the M3 conformance suite and publish the result
+
+  * Products run by Lighthouse, its affiliates, and the design partner consulted for the M2 adapter do not count
 
 ### Milestone 5: Maintenance
 
@@ -268,13 +298,13 @@ The Tech & Ops Committee evaluates each milestone on ecosystem value, not just o
 
 | Milestone | Accepted when |
 | :---- | :---- |
-| M1 | The Identity & Metadata SIG has reviewed the package and disclosure table, and 2 external teams have run the quickstart and filed public feedback |
-| M2 | At least 1 external design partner runs a reference flow on TestNet against its own storage, and the SDK is published |
-| M3 | CIP #245 is approved, interface v1.0 matches it, and at least 1 non-Lighthouse integration passes the conformance suite |
-| M4 | Per adopter: public confirmation from the adopting team of live use, pilot or production, checkable on TestNet or MainNet |
+| M1 | Core Daml package and Daml Script tests pass in CI; S3-compatible and Lighthouse adapters pass their tests on LocalNet; LocalNet quickstart, developer guide, disclosure table and canonicalisation spec are published; code is public under Apache-2.0 |
+| M2 | SDK published on npm; document management system adapter and deletion support pass their tests; reuse-check registry with both operator options, lifecycle flows and the reference UI run on TestNet; public walkthroughs and docs are published |
+| M3 | Interface v1.0 and public DARs are released, implementing CIP #245 as specified; the conformance suite is published and passes against all reference adapters |
+| M4 | Per adopter: public confirmation from the adopting team of live use, pilot or production, checkable on TestNet or MainNet; where the adopter built its own integration, it passes the conformance suite |
 | M5 | Quarterly report showing release compatibility, security response times and adoption |
 
-Every milestone also requires public documentation, open-source code, and a recorded demo session with the champion and the Identity & Metadata SIG before acceptance. Milestone reviews are run with the champion, Zhi Zhang (Edge & Node), and the Identity & Metadata SIG.
+Every milestone also requires public documentation, open-source code, and a recorded demo session, offered to the champion and the Identity & Metadata SIG, before acceptance. Milestone reviews are run with the champion, Zhi Zhang (Edge & Node), and the Identity & Metadata SIG.
 
 ---
 
@@ -288,7 +318,7 @@ Every milestone also requires public documentation, open-source code, and a reco
 | :---- | ----: | :---- |
 | M1 Core lifecycle package and open prototype | 350,000 | upon committee acceptance |
 | M2 SDK/API, reference UI, adapters, reference flows on TestNet | 500,000 | upon committee acceptance |
-| M3 Standard v1.0 and conformance suite (CIP-gated) | 400,000 | upon committee acceptance |
+| M3 Standard v1.0 and conformance suite | 400,000 | upon committee acceptance |
 | M4 External adoption | up to 1,400,000 | 100,000 per pilot adopter, 200,000 per production adopter (a pilot that moves to production is paid the difference) |
 | M5 Maintenance, 12 months | 150,000 | 37,500 per quarter against the quarterly report |
 | **Total** | **up to 2,800,000** |  |
@@ -388,4 +418,4 @@ A shared standard helps four groups. Application teams integrate once instead of
 
 * It helps only once the governing contract is on Canton. It does not fix deals that stay off-ledger.
 
-* Lifecycle events are attestations, not enforcement. Canton cannot delete a file inside a bank system. It records that the accountable party asserts the deletion happened. That is more than a covenant in a PDF, but it is not proof of deletion.
+* Lifecycle events are attestations, not enforcement. Canton cannot itself delete a file inside a bank system. Dispose and ConfirmDisposal record that the accountable party asserted the deletion and supplied a deletion receipt from the storage adapter. That is more than a covenant in a PDF, but a receipt is not independent proof that every copy is gone.
