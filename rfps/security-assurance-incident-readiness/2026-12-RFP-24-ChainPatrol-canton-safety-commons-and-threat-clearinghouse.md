@@ -20,8 +20,6 @@
 | **PR** | TBD |
 | **Created** | 2026-12-08 |
 
----
-
 
 ## Abstract
 
@@ -35,8 +33,6 @@ Both are served through a free public API and a public dashboard, with open-sour
 This proposal does not fund a commercial service. Data is published under an open license, code under an open-source license, and no part of the registry, feed, API, or dashboard is gated behind a ChainPatrol account or contract.
 
 Over six months, ChainPatrol commits to allowlisting at least 500 verified official assets and checking up to 2,000 assets across at least 10 ecosystem organizations. We will publish the clearinghouse feed and API and work with ecosystem front-ends to put it to use. The work is staffed by two dedicated customer success team members and a dedicated engineer who works with Canton ecosystem wallets to add the ChainPatrol blocklist.
-
----
 
 ## Specification
 
@@ -172,8 +168,6 @@ The work maps to two 2026-2027 RFP priorities:
 
 No backward compatibility impact. The registry, clearinghouse, API, and integrations are off-ledger services and open-source client code. None modifies the Canton protocol, Daml models, SDK, or node software. Wallets and front-ends opt in by consuming the feed.
 
----
-
 ## Milestones and Deliverables
 
 ### Milestone 1: Registry Foundation and Clearinghouse Intake
@@ -209,8 +203,6 @@ No backward compatibility impact. The registry, clearinghouse, API, and integrat
   - Ecosystem Safety Report published, covering threats detected, threats removed, median time to removal, and disputes received, upheld, and resolved, with median resolution time (reported openly, not set as thresholds)
   - Integration guide and documentation published so ecosystem organizations and front-ends can integrate with the feed and API
 
----
-
 ## Acceptance Criteria
 The Tech & Ops Committee will evaluate completion based on:
 
@@ -229,8 +221,6 @@ Additional project-specific acceptance conditions:
 
 Acceptance is based on value to the ecosystem (assets verified, threats cataloged and removed, front-ends integrated), not on delivery of an artifact.
 
----
-
 ## Funding
 
 **Total Funding Request: 1,497,000 CC**
@@ -246,8 +236,6 @@ Acceptance is based on value to the ecosystem (assets verified, threats cataloge
 ### Volatility Stipulation
 The project duration is 6 months. Should the project timeline extend beyond 6 months due to Committee-requested scope changes, any remaining milestones must be renegotiated to account for significant USD/CC price volatility.
 
----
-
 ## Co-Marketing
 Upon release, ChainPatrol will collaborate with the Foundation on factual ecosystem communications only:
 
@@ -256,8 +244,6 @@ Upon release, ChainPatrol will collaborate with the Foundation on factual ecosys
 - A recurring Ecosystem Safety Report shared with the community
 
 These are not a funded deliverable and do not promote any ChainPatrol commercial service.
-
----
 
 ## Go-to-Market Strategy
 
@@ -283,8 +269,6 @@ Each additional integration and community report strengthens the shared dataset,
 
 The primary success metric is adoption: ecosystem front-ends consuming the feed in production, which leads every milestone. Counts of verified items and organizations are supporting measures. The Month 6 report will state verified coverage as a share of the published application and validator population.
 
----
-
 ## Motivation
 
 Users of any network gain from being able to tell official assets from malicious ones. As Canton adoption and Canton Coin usage grow, so does the incentive to impersonate Canton applications, validators, wallets, and the Foundation itself. A shared registry of verified players plus a shared clearinghouse of known threats protects users at the point of attack and strengthens trust in the ecosystem.
@@ -296,8 +280,6 @@ Users of any network gain from being able to tell official assets from malicious
 - **Estimated share of the ecosystem that benefits:** all Canton users of an integrating front-end are protected, and the Month 6 report will state verified coverage as a share of the published application and validator population.
 
 **Precedent.** ChainPatrol has run comparable ecosystem programs, including a Stellar grant to protect ecosystem projects and a role in the Sui Foundation's Security Expansion Initiative, which covers more than 30 ecosystem projects and reports 3,023 impersonation and phishing threats removed. This proposal differs in that its funded output is the open, ecosystem-wide dataset and tooling rather than protection for individual organizations.
-
----
 
 ## Rationale
 
@@ -320,8 +302,6 @@ Users of any network gain from being able to tell official assets from malicious
 
 **Disclosure.** ChainPatrol is a commercial provider of brand protection services. That is relevant to how the Committee should assess this proposal, so we state it plainly. The funded scope is limited to the open datasets, API, dashboard, reports, and open-source tooling described above. ChainPatrol's commercial offerings are separate and are not funded by this grant. Any ecosystem organization that separately wants a managed commercial service is outside the scope of this grant.
 
----
-
 ## Appendix A: Team and Track Record
 
 ### Core Team
@@ -338,8 +318,6 @@ Users of any network gain from being able to tell official assets from malicious
 - 250,000+ reports of malicious assets processed and 150,000+ threats blocked across the customer base.
 - Security partnerships with Immunefi, Spearbit, and Hypernative.
 - Live public example: ChainPatrol protection metrics for the Stellar network.
-
----
 
 ## Appendix B: Definitions
 
