@@ -1,4 +1,5 @@
-# Canton DevStudio — A Browser-Based Development Platform for Canton
+# Canton DevStudio — Hosted Sandbox / LocalNet Environments for Developers
+
 
 ## Development Fund Proposal
 
