@@ -75,6 +75,8 @@ The remaining reports had the following outcomes:
 
 The reports show recovery conditions becoming visible only during or after an incident.
 
+The November 2026 MainNet Logical Synchronizer Upgrade showed the same thing with a deadline attached. Validators running Splice below 0.8.3 did not follow the upgrade on 7 November and stayed on the old physical synchronizer. The Foundation [reported](https://forum.canton.network/t/mainnet-lsu-validator-recovery-progress-update/9527) "a small percentage of active Validator nodes" out of consensus, [published](https://forum.canton.network/t/validator-recovery-runbook-published-november-2026-lsu/9554) a recovery runbook on 23 November, and on 27 November [set the deadline](https://forum.canton.network/t/mainnet-lsu-recovery-deadline-december-4-2026/9588): the runbook "can be used to recover affected participants only within 30 days of the 2026-11-07 LSU event". That is 4 December. The 30 days come from the [upgrade documentation](https://docs.canton.network/global-synchronizer/production-operations/logical-synchronizer-upgrade): "After 30 days, the super validators remove the old physical synchronizer node deployment." A node that is behind has a runway. The only place it was stated was a forum post three weeks in.
+
 ### Where the recovery conditions live
 
 The recovery conditions are documented in prose; they are not currently evaluated against live node state.
@@ -83,6 +85,7 @@ The recovery conditions are documented in prose; they are not currently evaluate
 | :--- | :--- | :--- |
 | Backup conditions: identities and every Postgres instance, four-hour cadence, snapshot ordering, spacing against pruning retention, retention across logical synchronizer upgrades | [validator backups](https://docs.canton.network/global-synchronizer/production-operations/validator-backups) | Yes, as prose read once at install |
 | Recovery routes, and what re-onboarding does not migrate: users, multi-hosted parties, external parties | [validator disaster recovery](https://docs.canton.network/global-synchronizer/production-operations/validator-disaster-recovery) | Yes, except the Kubernetes restore step itself, which the page states is "not documented here" |
+| The 30-day removal of the old physical synchronizer after a logical synchronizer upgrade | [logical synchronizer upgrades](https://docs.canton.network/global-synchronizer/production-operations/logical-synchronizer-upgrade) | Yes, as one sentence |
 | The trigger that enforces the deadline | [`SequencerPruningTrigger`](https://github.com/canton-network/splice/blob/main/apps/sv/src/main/scala/org/lfdecentralizedtrust/splice/sv/automation/singlesv/SequencerPruningTrigger.scala) | No. Behaviour of SV-side automation |
 | `retentionPeriod` itself | Per-SV Helm configuration, authoritative on the sequencer administration API | No. Not modelled in Daml, so not DSO-governed and not readable through Scan |
 
@@ -191,7 +194,7 @@ Every field except `consequence` is machine-evaluable, so `reentry.yaml` is a ca
 | `historical_spacing` | Artifacts, against the participant's effective pruning retention | documented |
 | `lsu_retention` | Artifacts, and the dump's migration id against the node's current migration | documented |
 | `restore_point_within_retained_history` | The dump's restore point, against the retention input | documented |
-| `old_synchronizer_reachable` | Where a backup predates a logical synchronizer upgrade, the migration id and network state | documented |
+| `on_current_synchronizer` | The participant's connected physical synchronizer, against the scheduled upgrade in [`DsoRules`](https://github.com/canton-network/splice/blob/main/daml/splice-dso-governance/daml/Splice/DsoRules.daml) through Scan. A node still on the old synchronizer gets a runway. The Super Validators remove the old synchronizer 30 days after the upgrade time | documented |
 | `pruning_schedule_configured` | Participant admin API `GetParticipantSchedule` | documented |
 | `recovery_route_available` | Artifacts and KMS reachability, since an identities dump holding only `KmsKeyId` references needs the KMS | documented |
 | `users_since_backup` | Node user list against dump contents | documented |
@@ -203,7 +206,7 @@ Each condition is reported on one line, with the observed value, reference, and 
 | Verdict | When |
 | :--- | :--- |
 | `holds` | The observed state satisfies `holds_when`. Where the condition carries a `runway`, the time printed is the soonest across every SV, naming that SV and the provenance of the retention input |
-| `violated` | It does not. The `consequence` is printed alongside |
+| `violated` | It does not. The `consequence` is printed alongside, and the `runway` where the condition carries one |
 | `not determined` | An `input` is `unknown`, or the node and artifacts do not carry the value. The report names which |
 
 ```
@@ -214,6 +217,7 @@ identities_backed_up                  2026-08-24 03:11  fresher than node  holds
 postgres_cadence                      no timestamp      within 4h          not determined: plain-SQL dumps carry no timestamp
 snapshot_ordering                     no timestamp      strict ordering    not determined: plain-SQL dumps carry no timestamp
 pruning_schedule_configured           retention 48h     configured         holds
+on_current_synchronizer               ::36-7            ::36-7             holds
 users_since_backup                    3 users           0                  violated: 3 users need manual re-onboarding
 acknowledgement_age_within_retention  42s               30d (declared)     holds: 29d 23h 59m runway before sv-1 disables this node
 ```
@@ -236,7 +240,7 @@ Both modes run where the operator runs them and transmit nothing.
 
 | Concern | How `canton-reliability reentry` handles it |
 | :--- | :--- |
-| What it reads | `preflight`: the validator and participant admin APIs, `SequencerConfig` through Scan, and the operator's own backup location. `restore-test`: the operator's dumps, loaded into a throwaway instance it creates and destroys |
+| What it reads | `preflight`: the validator and participant admin APIs, `SequencerConfig` and the upgrade schedule through Scan, and the operator's own backup location. `restore-test`: the operator's dumps, loaded into a throwaway instance it creates and destroys |
 | What it writes | Nothing. Neither mode mutates node state, and neither connects a second node to the network |
 | Key material | The identities dump holds either private keys or `KmsKeyId` references. Only the dump's `id` and key set are compared against live node identity, to establish freshness and which recovery route exists. Key material is never copied, printed, or transmitted |
 | Backup artifacts | Left where the operator put them. Read for their archive headers, their restore points, and the users the validator-app dump records |
@@ -270,7 +274,7 @@ All four modules share a common frame:
 
 The common frame ships with whichever module the Foundation funds first, as that proposal's Milestone 0. Each of the four proposals carries one quarter of its cost in its Milestone 1. If fewer than four are funded, Equilibrium absorbs the rest.
 
-The modules cover different aspects of validator reliability. Canton Drift asks whether the node's configuration matches the reference Splice ships, and Canton Vitals asks what its metrics say right now. Canton Drift and Canton Reentry read two of the same values off the node: the participant's pruning schedule and the migration id. Drift checks those two values against that reference. Reentry checks whether the operator's backups fall inside the window they define. Nothing else is shared between the two modules.
+The modules cover different aspects of validator reliability. Canton Drift asks whether the node's configuration matches the reference Splice ships, and Canton Vitals asks what its metrics say right now. Canton Drift and Canton Reentry read three of the same values: the participant's pruning schedule, the migration id and the scheduled logical synchronizer upgrade. Drift checks the node's configuration against them. Reentry checks whether the operator's backups and the node's own position fall inside the window they define. Nothing else is shared between the two modules.
 
 Anyone in the ecosystem can add a check to the Suite. Most checks can be added as a YAML entry: what to read, when the condition holds, and what happens when it does not. Checks that need code land as modules through the same repository.
 
