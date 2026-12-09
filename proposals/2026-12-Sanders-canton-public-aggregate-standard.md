@@ -9,7 +9,8 @@
 | **Champion** | Needs Champion |
 | **Total Funding Request** | 450,000 CC |
 | **Project Duration** | 9 months |
-| **Status** | Draft — not yet submitted |
+| **Status** | Submitted — awaiting review |
+| **PR** | [#1360](https://github.com/canton-foundation/canton-dev-fund/pull/1360) |
 | **Created** | 2026-12-09 |
 
 ---
