@@ -5,7 +5,7 @@
 | **Author** | Leo Sanders (leohoudinisanders-byte) |
 | **Organization** | Individual |
 | **RFP** | RFP 11 — Public verifiability (Financial Markets, Standards & Verification) |
-| **Related approved work** | Ligero ZK Supply Cap Prover (PR #517, RFP-11, approved 2026-10-29) — complementary, see "Not a duplicate" below |
+| **Related work** | Ligero ZK Supply Cap Prover (PR #517, approved) and Fairmint Canton Asset Data Feed (submitted, IntellectEU Champion) — both complementary, see "Not a duplicate" below |
 | **Champion** | Needs Champion |
 | **Total Funding Request** | 450,000 CC |
 | **Project Duration** | 9 months |
@@ -152,11 +152,17 @@ A dashboard answers the question for one asset, today. A standard answers it for
 
 ### Not a duplicate
 
-RFP 11 was already funded once: the Ligero ZK Supply Cap Prover (PR #517, approved 2026-10-29, up to 10,000,000 CC) builds zero-knowledge proofs that an issuer's aggregate circulation sits under an advertised supply cap. That is the third rung of the RFP's ladder, and this proposal is the first rung, not a restatement of it.
+Two RFP 11 proposals already exist and this one has to be honest about both.
 
-The distinction is concrete. Ligero proves a *bound* is respected. This proposal defines and makes reproducible the *aggregate value* itself: what "total supply," "burned to date," "transfer count," and "holder concentration" mean on Canton, computed by a published algorithm from a stated source, with a derivation record a third party can replay. A ZK prover still needs an agreed definition of the quantity being proved; today no such definition exists on Canton, so each implementation chooses its own and the numbers are not comparable. This work supplies the definitions and the reproducible derivation that a prover, an indexer, or a plain dashboard can all build on.
+**Fairmint's Canton Asset Data Feed (CADF)** is the close one: an open pull-based feed format for asset-level metrics, Merkle-root anchored on Canton, with an open-source publisher, consumer and conformance validator, 2,400,000 CC, submitted with IntellectEU as Champion. It is a good proposal and it covers most of what I originally wrote here. I found it after drafting this, and I would rather say so than let a reviewer find it.
 
-The two are therefore sequential rather than competing: this delivers the metric definitions and verifiable publication layer, and explicitly leaves TEE-backed and ZK-attested publication as the extension point that work like Ligero's fills in. I would rather the Foundation fund both than have a prover for a quantity nobody has agreed how to measure.
+The difference is who is trusted. CADF is *issuer-declared*: the publisher decides what it discloses, and the Canton anchor proves that what it declared was declared, not that it is true. This proposal is the other half. It derives aggregates *independently* from publicly observable data and publishes a derivation record precise enough that any third party can replay it and get the same number, then compares the result against what an issuer declared. Anchoring a claim and recomputing a claim are different jobs, and a market needs both before a number is worth anything.
+
+It also covers metrics CADF explicitly scopes out: holder concentration, transfer counts, and cross-issuer comparability under one definition set. CADF fixes a vocabulary per asset class; this fixes the measurement.
+
+**Ligero's ZK Supply Cap Prover** (PR #517, approved, up to 10,000,000 CC) proves a supply *bound* cryptographically. This proposal supplies the agreed definition and reproducible derivation of the aggregate a prover would prove. Complementary in the same way.
+
+So the honest framing is: RFP 11 now has a declaration layer funded (Ligero's proof, Fairmint's feed). What is still missing is the independent recomputation layer that makes a declared number checkable. That is what this asks to fund, and it is deliberately the smallest piece of the three.
 
 ### Risks, dependencies and operational impact
 
