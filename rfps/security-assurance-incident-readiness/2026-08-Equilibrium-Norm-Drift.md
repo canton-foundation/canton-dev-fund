@@ -37,14 +37,14 @@ Canton's ambition is to grow to 10,000 validators while making each one secure, 
 
 The **Canton Validator Reliability Suite** turns that knowledge into something an operator can run: one command, `canton-reliability`, that checks a running validator against explicit, versioned references and reports each departure with its consequence. It is read-only and safe to run against a production node. Its four modules cover configuration (Canton Norm + Canton Drift), runtime health (Canton Vitals), recoverability (Canton Reentry) and traffic and Canton Coin runway (Canton Horizon), each proposed separately.
 
-**This proposal delivers the configuration module, Canton Norm + Canton Drift.** Canton Norm states what a validator's configuration should be: thirteen items keyed by Splice release and deployment shape, most read straight out of the artifacts Splice ships, the rest documented or derived with the reasoning stated. Canton Drift reads a running node and reports, item by item, where its effective configuration has departed and what that departure costs. Where an input it needs is missing, the report says so instead of assuming a value.
+**This proposal delivers the configuration module, Canton Norm + Canton Drift.** Canton Norm states what a validator's configuration should be: fourteen items keyed by Splice release and deployment shape, most read straight out of the artifacts Splice ships, the rest documented or derived with the reasoning stated. Canton Drift reads a running node and reports, item by item, where its effective configuration has departed and what that departure costs. Where an input it needs is missing, the report says so instead of assuming a value.
 
 The work is delivered as two Apache-2.0 artifacts, with support for both Kubernetes and Docker Compose deployments:
 
 | Deliverable | What it is | An operator adopts it by |
 | :--- | :--- | :--- |
 | `canton-reliability drift` | A read-only check. One line per item: the observed value, the reference value, where the observation came from, and a verdict | Running it against a node |
-| `norm.yaml` | Canton Norm itself: the module's thirteen items, declared so anyone can add one. Per item: what to observe, the reference value, the comparison, where the reference comes from, and what departing from it costs | Reading it, extending it, or consuming it in their own tooling |
+| `norm.yaml` | Canton Norm itself: the module's fourteen items, declared so anyone can add one. Per item: what to observe, the reference value, the comparison, where the reference comes from, and what departing from it costs | Reading it, extending it, or consuming it in their own tooling |
 
 Engineering is scoped at five months; adoption pays per qualified organisation until month 12, and quarterly maintenance follows. The base grant assigns 60 percent to engineering and 40 percent to adoption; the amounts are set under [Funding](#funding).
 
@@ -74,6 +74,14 @@ Both answers are facts about a validator's correct configuration: the two-thirds
 
 We searched for symptoms and procedures rather than for settings, so the forum probably holds more configuration failures than the six we found. And six threads say nothing about how many validators are misconfigured today. That number comes from the fleet measurement in Milestone 4.
 
+### The November 2026 LSU repeated the version failure across MainNet
+
+On 7 November 2026 at 14:00 UTC, MainNet moved to protocol version 36 in a Logical Synchronizer Upgrade. Digital Asset's [recovery runbook](https://docs.canton.network/global-synchronizer/production-operations/validator-recovery-november-2026-lsu) states the floor: "Your validator is stuck if it was running a Splice version before 0.8.3 (Canton 3.5.18)". Those releases dropped the upgrade announcement, kept processing the old synchronizer past the upgrade time, and could not switch afterwards. One operator [reported it on the forum](https://forum.canton.network/t/failed-upgrade-to-0-9-x/9474) from Splice 0.6.7, with the same `TOPOLOGY_TOO_MANY_PENDING_TOPOLOGY_TRANSACTIONS` crash loop as the June threads above. The Canton maintainer's reply names the bug and the only clean fix, a database backup from before the topology freeze. The Foundation [reported](https://forum.canton.network/t/mainnet-lsu-validator-recovery-progress-update/9527) "a small percentage of active Validator nodes" out of consensus, [published](https://forum.canton.network/t/validator-recovery-runbook-published-november-2026-lsu/9554) a seventeen-step export-and-rebuild runbook on 23 November, and set a [deadline](https://forum.canton.network/t/mainnet-lsu-recovery-deadline-december-4-2026/9588) of 4 December. The Super Validators remove the old physical synchronizer 30 days after an upgrade.
+
+The floor was public for weeks. The Foundation's [SV operations schedule](https://sv-cal.canton.foundation/) listed "MainNet: Validators must upgrade to 0.8.x" for 5 October and "Topology Freeze (0.9.x Required)" for 6 November, and serves the same events as a [JSON feed](https://sv-cal.canton.foundation/schedule.json) with a minimum validator Splice version per event. The second signal is on the node. The participant's admin API reports the protocol versions it supports. The scheduled upgrade, with its protocol version, is in `DsoRules` on-ledger from the day the Super Validators vote it in. Two items cover this: `node.version`, read against the schedule feed, and `participant.protocol_versions.next_lsu`, read against the scheduled upgrade.
+
+The maintainer's reply also states that the bug is fixed. A node on 0.8.3 or later that misses an upgrade completes it on its next minor upgrade. The floor remains. A participant that does not support the next protocol version stops following the network at the upgrade time. The schedule has set a floor for every upgrade since: 0.10.5 for 12 December and 0.10.6 for 19 December.
+
 ### The reference is spread across existing artifacts
 
 The reference is spread across the chart defaults, a shared profile library, a JSON schema, the Compose bundle and two documentation pages, with no page that joins them.
@@ -96,7 +104,7 @@ A comment in the chart values points to a related hardening opportunity: "add st
 
 **Trust configuration is set in two mechanisms at once.** `synchronizer.connectionType` and `scanClient.scanType` each take `trust-single`, `bft` or `bft-custom` in the [chart schema](https://github.com/canton-network/splice/blob/main/cluster/helm/splice-validator/values.schema.json). On `trust-single` the validator depends on one Super Validator, and on `bft` that dependence is spread across a quorum. The [chart template](https://github.com/canton-network/splice/blob/main/cluster/helm/splice-validator/templates/validator.yaml) still honours the older booleans `nonSvValidatorTrustSingleScan` and `useSequencerConnectionsFromScan` alongside them, resolved by branch precedence, so an operator cannot read their own trust configuration off their own values file.
 
-The example values file warned at 0.5.10 that "you depend on that single SV and if it is broken or malicious you will be unable to use the network". By 0.7.3 the warning is gone and the capability remains.
+The example values file warned at 0.5.10 that "you depend on that single SV and if it is broken or malicious you will be unable to use the network". By 0.7.3 the warning is gone and the capability remains. In November 2026 the Splice maintainers [opened an issue](https://github.com/canton-network/splice/issues/8730) to remove `trust-single`. Hardcoded sequencer URLs "don't work well with LSUs". The option is deprecated in 0.11.0 and removed in 0.12.0. The replacement is `bft-custom` with one SV name and a threshold of 1.
 
 ### Every validator operator benefits
 
@@ -116,7 +124,7 @@ The same software runs with two different container security postures. Docker Co
 
 **`canton-reliability drift`.** Reports, item by item, how a running node's effective configuration differs from the reference for its Splice release and deployment shape, and what each difference costs. It resolves the reference, makes the observation, applies the comparison, and prints one line per item. It reads the running deployment rather than a values file. It writes nothing, which is what makes it safe to point at a production validator on the first try.
 
-**`norm.yaml`.** Thirteen items, keyed by Splice release and by deployment shape. An item enters only where departing from it has a consequence traceable to a source. Two of the thirteen, as declared:
+**`norm.yaml`.** Fourteen items, keyed by Splice release and by deployment shape. An item enters only where departing from it has a consequence traceable to a source. Two of the fourteen, as declared:
 
 ```yaml
 # `reference` resolves per Splice release and per deployment shape. `provenance`
@@ -149,7 +157,7 @@ The same software runs with two different container security postures. Docker Co
     alike.
 ```
 
-Every field except `consequence` is machine-evaluable, so `norm.yaml` is a catalogue `canton-reliability drift` consumes rather than a checklist a person walks. An item whose reference the node cannot carry declares the input it needs and `on_unknown_input: not_determined`, which is how `node.version` reaches the report as `not determined` rather than as a guess.
+Every field except `consequence` is machine-evaluable, so `norm.yaml` is a catalogue `canton-reliability drift` consumes rather than a checklist a person walks. An item whose reference the node cannot carry declares the input it needs and `on_unknown_input: not_determined`, which is how `deployment.credentials_changed` reaches the report as `not determined` rather than as a guess when no deployment inputs are supplied.
 
 | Item | Class | Reference | A departure means |
 | :--- | :--- | :--- | :--- |
@@ -161,13 +169,14 @@ Every field except `consequence` is machine-evaluable, so `norm.yaml` is a catal
 | `validator.auth.enabled` | **security** | `disableAuth: false` | An unauthenticated ledger and admin API. A `compose-disable-auth.yaml` override ships in the bundle |
 | `deployment.declared_exposure` | **security** | The documented ingress requirement, which is none | A declared admin surface, where the documentation states that no ingress is required |
 | `deployment.container_security_context` | **security** | Capabilities dropped, privilege escalation disabled, seccomp profile set | The same software runs with a weaker posture on one of its two documented paths |
-| `node.version` | availability | A supplied schedule of dated obligations | Missing a required upgrade before an LSU leaves the node unable to complete initialization; the forum threads show that lasting weeks |
+| `node.version` | availability | The minimum validator Splice version for the next event on the node's network, from the Foundation's [schedule feed](https://sv-cal.canton.foundation/schedule.json) | A node below the floor cannot follow the next logical synchronizer upgrade. After the November 2026 upgrade that meant a seventeen-step rebuild against a 30-day deadline |
+| `participant.protocol_versions.next_lsu` | availability | The protocol version of the scheduled upgrade in [`DsoRules`](https://github.com/canton-network/splice/blob/main/daml/splice-dso-governance/daml/Splice/DsoRules.daml), against the versions the participant reports through its [status API](https://docs.canton.network/reference/admin-api/protobuf/operations/com-digitalasset-canton-admin-participant-v30/participantstatusservice/participantstatus) | The participant stops following the network at the upgrade time. The report prints the topology freeze as the date by which the node must be upgraded |
 | `images.digests_pinned` | **security** | The release's published digests | The version string is a label nothing ties to an artifact, and components split across releases are invisible. Helm supports pinning and ships it unset; Compose has no mechanism |
 | `validator.synchronizer.migration_id` | availability | The migration id [`DsoRules`](https://github.com/canton-network/splice/blob/main/daml/splice-dso-governance/daml/Splice/DSO/DecentralizedSynchronizer.daml) currently publishes | Querying a retired migration, which presents as sequencer endpoints timing out |
 | `participant.pruning.schedule` | availability | A configured schedule | Unbounded participant database growth |
 | `deployment.credentials_changed` | **security** | Anything other than the Compose `.env` default | A known database credential |
 
-Seven of the thirteen are security-class.
+Seven of the fourteen are security-class.
 
 **Each item gets one line in the report.** Each line carries the observed value, the reference it was compared against, where the observation came from, and one of three verdicts:
 
@@ -185,13 +194,14 @@ participant.jvm.heap_options            none          4 options          process
 deployment.limits_within_host_capacity  28g declared  host 16g           supplied          departs: heap is sized from a limit the host cannot back
 validator.synchronizer.connection_type  bft           bft                effective_config  matches
 validator.scan_client.scan_type         trust-single  bft                effective_config  departs: one SV for liveness and integrity
-node.version                            0.7.3         not supplied       image tag         not determined: no required-version schedule supplied
+node.version                            0.7.3         0.8.x (2026-10-05) schedule feed     departs: below the floor MainNet set for 2026-10-05
+participant.protocol_versions.next_lsu  34, 35        36 (2026-11-06)    DsoRules via Scan departs: will not follow the upgrade on 2026-11-07
 images.digests_pinned                   by tag        published digests  image ids         departs: no digest mechanism on this path
 ```
 
 The report follows two rules:
 
-- **Never report an item as `matches` on the strength of a value it had to assume.** Where the required-version schedule is unavailable, `node.version` reads `not determined`, and the installed version is still reported, since the image tag carries it.
+- **Never report an item as `matches` on the strength of a value it had to assume.** Where the schedule feed is unreachable and no floor is supplied, `node.version` reads `not determined`, and the installed version is still reported, since the image tag carries it.
 - **Never produce a composite score, or a pass/fail for the node.** A single figure lets a node read as broadly healthy while it depends on one Super Validator for scan. The report separates the seven security-class items instead of totalling them.
 
 We will submit the following changes upstream. None is a precondition for delivery: if all are declined, `norm.yaml` still ships and the check still works.
@@ -200,9 +210,7 @@ We will submit the following changes upstream. None is a precondition for delive
 - **Add policy constraints to the chart schema.** It validates shape but not policy: require container resources whenever the JVM options set a RAM percentage, and give `imageDigests` a real per-component shape instead of the untyped object it carries. It reaches Helm at install time only, never a Compose deployment or a running node.
 - **Resolve two documentation contradictions.** The hardware-requirements table contradicts the shipped defaults. Our reading is that the table has fallen behind, and we will confirm that with the maintainers before submitting. The trust guidance present at 0.5.10 is absent by 0.7.3, and we propose restoring it.
 
-Two missing ecosystem inputs affect what the check can verify. One is a machine-readable statement of which version the network requires, by date. None exists today: the long-term schedule is a Google Doc per network, while dated obligations arrive as forum announcements. `node.version` therefore compares the installed version against a schedule the operator supplies, and reads `not determined` when they have none. Each such result also provides evidence for publishing the schedule in machine-readable form.
-
-The other is signed build provenance. Every [image in the 0.7.3 release](https://github.com/orgs/digital-asset/packages?repo_name=decentralized-canton-sync) already carries a provenance statement, and it cannot currently be verified because the statement is unsigned and names no builder. `canton-reliability drift` therefore compares image digests instead. That establishes that the running artifact matches the published one, but not that the published artifact itself is trustworthy.
+One missing ecosystem input affects what the check can verify: signed build provenance. Every [image in the 0.7.3 release](https://github.com/orgs/digital-asset/packages?repo_name=decentralized-canton-sync) already carries a provenance statement, and it cannot currently be verified because the statement is unsigned and names no builder. `canton-reliability drift` therefore compares image digests instead. That establishes that the running artifact matches the published one, but not that the published artifact itself is trustworthy.
 
 #### Data and privacy
 
@@ -210,10 +218,10 @@ The other is signed build provenance. Every [image in the 0.7.3 release](https:/
 
 | Concern | How `canton-reliability drift` handles it |
 | :--- | :--- |
-| What it reads | A Kubernetes context or the Docker socket, for resolved configuration, process arguments and cgroup limits. The participant and validator admin APIs. The registry, for the digests published for the installed release |
-| What the operator supplies | The host's real capacity, which a cgroup limit does not carry. The required-version schedule, where they have one. Their deployment inputs, where they want the credentials item checked |
+| What it reads | A Kubernetes context or the Docker socket, for resolved configuration, process arguments and cgroup limits. The participant and validator admin APIs, and `DsoRules` through Scan. The registry, for the digests published for the installed release. The Foundation's schedule feed, for the version floor |
+| What the operator supplies | The host's real capacity, which a cgroup limit does not carry. The version floor, where egress to the schedule feed is forbidden. Their deployment inputs, where they want the credentials item checked |
 | What it writes | Nothing. It mutates nothing on the node and never rewrites an operator's configuration |
-| Egress | The registry read is anonymous and egress-only, which suits a deployment whose documented ingress requirement is none and which already requires egress on 443 to every SV. Where an environment forbids it, the published digests are supplied as an input and the item is reported as declared |
+| Egress | The registry and schedule-feed reads are anonymous and egress-only, which suits a deployment whose documented ingress requirement is none and which already requires egress on 443 to every SV. Where an environment forbids them, the published digests and the version floor are supplied as inputs and the items are reported as declared |
 | Credentials | Never extracted from a running node, never tested against a live service. Canton's own dump excludes them (*"we do not want to serialize the password to JSON, e.g., as part of a config dump"*) and the same discipline applies. The credentials item runs only against deployment inputs the operator points `canton-reliability drift` at, and reads `not determined` otherwise |
 | Reachability | Declared exposure is read from the deployment: Kubernetes `Service` and `Ingress` objects, or Compose port publications and their bind addresses. Reachability from outside the network is not tested, and the report says so rather than reporting the weaker check as the stronger one |
 | What leaves the node | Nothing. The aggregate figures in the milestones come only from operators who choose to send us a result |
@@ -229,6 +237,7 @@ The module uses and extends existing Canton and Splice components where possible
 - **The chart schema** is extended rather than duplicated, and its `imageDigests` map is populated rather than replaced
 - **`health.dump()`** is consumed where it fits, and its secret-redaction discipline is adopted rather than worked around
 - **The validator and participant admin APIs, and `DsoRules` through Scan**, are consumed as they are
+- **The Foundation's SV operations schedule feed** is read as published
 
 **Canton Drift is designed to work alongside existing infrastructure and security tooling:**
 
@@ -257,7 +266,7 @@ All four modules share a common frame:
 
 The common frame ships with whichever module the Foundation funds first, as that proposal's Milestone 0. Each of the four proposals carries one quarter of its cost in its Milestone 1. If fewer than four are funded, Equilibrium absorbs the rest.
 
-The modules cover different aspects of validator reliability. Canton Drift asks whether the node's configuration matches the reference Splice ships, and Canton Vitals asks what its metrics say right now. Canton Drift and Canton Reentry both read two of the same values off the node: the participant's pruning schedule and the migration id. Drift asks whether they match the reference; Reentry asks whether the backups fit inside them. That is the whole overlap between the two modules.
+The modules cover different aspects of validator reliability. Canton Drift asks whether the node's configuration matches the reference Splice ships, and Canton Vitals asks what its metrics say right now. Canton Drift and Canton Reentry read three of the same values: the participant's pruning schedule, the migration id and the scheduled logical synchronizer upgrade. Drift asks whether the node's configuration matches them; Reentry asks whether the backups and the node's own position fit inside them. That is the whole overlap between the two modules.
 
 Anyone in the ecosystem can add a check to the Suite. Most checks can be added as a YAML entry: what to read, when the condition holds, and what happens when it does not. Checks that need code land as modules through the same repository.
 
@@ -283,9 +292,9 @@ The Suite's repository moves to a neutral ecosystem home, such as the Node Deplo
 ### Milestone 1: The configuration module shipped, covering the field failures
 
 - **Estimated Delivery:** ~2 months from grant start
-- **Focus:** `norm.yaml` for the current Splice release, and `canton-reliability drift` shipped Apache-2.0. Seven items: the three resourcing items, the two trust types, the migration id and the required-version check. Between them they cover every configuration incident in the forum sweep above.
+- **Focus:** `norm.yaml` for the current Splice release, and `canton-reliability drift` shipped Apache-2.0. Eight items: the three resourcing items, the two trust types, the migration id, the version floor and the protocol-version check. Between them they cover every configuration incident above.
 - **Deliverables / Value Metrics:**
-  - `canton-reliability drift` published Apache-2.0, reporting the three resourcing items, both trust types, the migration id and version currency, at reporting parity on Kubernetes and Docker Compose
+  - `canton-reliability drift` published Apache-2.0, reporting the three resourcing items, both trust types, the migration id, the version floor and the protocol-version check, at reporting parity on Kubernetes and Docker Compose
   - `norm.yaml` published for the current Splice release, with each item's reference traced to the artifact it was read from
 
 ### Milestone 2: Full item coverage and the upstream contributions
@@ -318,7 +327,7 @@ The Suite's repository moves to a neutral ecosystem home, such as the Node Deplo
 | :--- | :--- | :--- |
 | Super Validator adoption | One Super Validator running `canton-reliability drift` on its own nodes. Evidence: a public statement by the Super Validator, or its attestation to the Foundation, naming the Splice release checked | 150,000 CC |
 | Organisation adoption | Each further qualified organisation: a further Super Validator running it on its own nodes, a Node-as-a-Service provider running it across the validators it operates, or a consumer of `norm.yaml` other than `canton-reliability drift` itself (a node-management platform, a provider's internal tooling, or Splice itself). Evidence: for an open-source consumer, the public code consuming `norm.yaml`; otherwise the organisation's public statement or attestation to the Foundation, naming what it runs and across how many validators | 50,000 CC per organisation, up to 200,000 CC |
-| Milestone completion | All of: `canton-reliability drift` in use by 10 distinct validator operators across both deployment shapes; 5 of those running it on a schedule rather than ad hoc; 3 operators having supplied the required-version schedule after a `not determined` report; a published count of departures found and corrected out of the shared results it is drawn from, with at least 3 corrected, 2 of them on heap options; 3 Compose-based operators having brought container posture to parity with the Helm reference; 10 operators choosing to share a result, with the published figure for the share departing on at least one item and the share running below the BFT threshold for scan or sequencer connections; and 2 checks contributed from outside Equilibrium, merged. Evidence: operator attestations to the Foundation for usage, scheduled runs and corrections; the shared results themselves for the published figures; the merged pull requests for the contributed checks | 45,000 CC |
+| Milestone completion | All of: `canton-reliability drift` in use by 10 distinct validator operators across both deployment shapes; 5 of those running it on a schedule rather than ad hoc; 3 operators having upgraded past a version floor or protocol-version departure before the freeze the report named; a published count of departures found and corrected out of the shared results it is drawn from, with at least 3 corrected, 2 of them on heap options; 3 Compose-based operators having brought container posture to parity with the Helm reference; 10 operators choosing to share a result, with the published figure for the share departing on at least one item and the share running below the BFT threshold for scan or sequencer connections; and 2 checks contributed from outside Equilibrium, merged. Evidence: operator attestations to the Foundation for usage, scheduled runs and corrections; the shared results themselves for the published figures; the merged pull requests for the contributed checks | 45,000 CC |
 | **Milestone 4 maximum** | | **395,000 CC** (40% of the base) |
 
 - **Verification:** attestations go to the Foundation directly rather than through Equilibrium, and shared results identify a node only as far as the Milestone 0 anonymisation rule allows.
@@ -386,9 +395,9 @@ Upon release, Equilibrium will collaborate with the Foundation on:
 
 Canton Drift reads the running deployment instead of the files used to deploy the node. Those files do not always describe the configuration that is in force. Helm combines chart defaults with operator values, Compose applies override files, and environment variables can change the result again. In the forum crash loops, the important fact was that no heap flags were active on the running participant. Documentation, or a check on the values file, would not have shown that. Canton's `health.dump()` does not include the JVM arguments or the container limits, so it cannot answer the resourcing items either.
 
-The reference value for each of the thirteen items lives in `norm.yaml` rather than inside the checker, so the reference is not tied to one implementation. Most of those values are currently spread across chart defaults, shared security profiles, the Compose bundle and two documentation pages. Collecting them in one file gives Canton Drift a single reference to compare against, and other tooling can read the same file. The file is keyed by Splice release, so the reference can change with each release without changing the checker.
+The reference value for each of the fourteen items lives in `norm.yaml` rather than inside the checker, so the reference is not tied to one implementation. Most of those values are currently spread across chart defaults, shared security profiles, the Compose bundle and two documentation pages. Collecting them in one file gives Canton Drift a single reference to compare against, and other tooling can read the same file. The file is keyed by Splice release, so the reference can change with each release without changing the checker.
 
-Most of the thirteen reference values are read from artifacts Splice ships; the rest are documented or derived, with the reasoning stated per item. When Splice releases a new version, we update the reference by reading those sources again for that release.
+Most of the fourteen reference values are read from artifacts Splice ships; the rest are documented or derived, with the reasoning stated per item. When Splice releases a new version, we update the reference by reading those sources again for that release.
 
 Canton Drift also avoids duplicating checks Canton already performs. The startup memory check is the exception: Canton includes the check, but Splice disables it in its container image because the heap is set to 75 percent of container memory, which means the check can never pass. As a result, the condition that check is meant to catch goes unreported on every node. Canton Drift checks it for that reason.
 
