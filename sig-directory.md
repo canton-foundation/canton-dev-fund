@@ -212,6 +212,7 @@ SIG members provide technical or domain expertise and recommendations. Formal De
 | Jesse Farese | Blockdaemon | Binxx35 |
 | Wayne Collier | Digital Asset | waynecollier-da |
 | Yiannis Varelis | Five North | zeroknowledger |
+| Leo Sanders | Individual | leohoudinisanders-byte |
 
 
 ---
