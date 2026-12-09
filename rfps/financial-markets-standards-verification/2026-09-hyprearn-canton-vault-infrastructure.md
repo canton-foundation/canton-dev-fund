@@ -4,13 +4,13 @@
 **Author / Primary Contact:** Abhay ([github.com/abhayait](https://github.com/abhayait)), Rohit ([github.com/web3cook](https://github.com/web3cook)) \
 **Status:** Submitted \
 **Created:** 2026-09-16 \
-**Updated:** 2026-12-01 \
+**Updated:** 2026-12-09 \
 **Proposal Type:** RFP-aligned \
 **RFP / Roadmap Area:** RFP 13, Payments and DeFi, under Financial Markets, Standards & Verification ([2026-2028 roadmap](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md))
 
-**Champion:** Luke Farrell, Cashen (@cashenLuke) \
+**Champion:** Luke Farrell, Cashen (@CashenLuke) \
 **Total Funding Request:** 3,000,000 CC \
-**Project Duration:** 4 to 5 months build, plus 6 months adoption window \
+**Project Duration:** 4 months to complete the independent audit and 5 months to the MainNet reference launch. Adoption is estimated at 4–6 months after the reference launch, with a committed date 12 calendar months after grant approval. \
 **Label:** defi-liquidity
 
 ## Abstract
@@ -29,7 +29,7 @@ The grant will deliver open-source Daml interfaces, operator tooling and a confo
 | Standards and composability | Implement the extension against pinned Mystic packages. Publish compatibility results and contribute a narrowly defined upstream change wherever a required control cannot be enforced on the canonical path. |
 | Settlement and liquidity | Trace a strategy transfer from custody to its approved destination and a withdrawal from a Mystic request through confirmed reserve receipt to settlement. |
 | Real economic activity | Demonstrate a MainNet vault sourcing at least one partner application’s Featured App locking requirement, with its share token tradeable on a Canton DEX. |
-| Ecosystem adoption | Six independently operated vaults run by teams other than HyprEarn and at least one third-party Strategy Integration Module. |
+| Ecosystem adoption | Five teams other than HyprEarn launch independently operated MainNet vaults. Verify aggregate assets under management (AUM) at USD 1 million, USD 3 million and USD 5 million, and demonstrate at least one third-party Strategy Integration Module. |
 
 ## Specification
 
@@ -145,7 +145,7 @@ A vault configured for instant redemptions uses Mystic’s withdraw or redeem pa
 
 #### 2.5 Team-managed integrations
 
-**Cashen CC locking.** Cashen owns, operates and licenses its locking mechanism and concrete Strategy Integration Module. Its integration will identify who holds the locked principal, the beneficiary of the return, what evidence establishes the position and when CC actually becomes withdrawable. TestNet acceptance requires agreement with Cashen on those mechanics and a trace from unlock through receipt in the custodian reserve. A slow or partial release must remain visible to the process funding queued requests.
+**Cashen CC locking.** Cashen owns, operates and licenses its locking mechanism and concrete Strategy Integration Module. Its integration will identify who holds the locked principal, the beneficiary of the return, what evidence establishes the position and when CC actually becomes withdrawable. The MainNet reference vault demonstration will trace a Mystic redemption request through initiation of the Cashen unlock. The release remains pending until the custodian confirms receipt, and a slow or partial release must remain visible to the process funding queued requests.
 
 **HyprEarn delta-neutral funding-rate strategy.** HyprEarn owns, operates and licenses the concrete integration and works with Canborsa on its markets. The integration will record market and instrument limits, leverage and notional, whether the hedge legs use identical or correlated instruments, and how balances and liabilities are attributed to the vault. Canton-native positions can supply contract evidence. External venues require authenticated account evidence and reconciliation through deployment, valuation and unwind. Both teams retain control of their strategy implementations. The grant ships a synthetic strategy against the same public interfaces for adopters to test.
 
@@ -183,7 +183,7 @@ These are working relationships agreed between the teams rather than executed co
 
 **[Avicenne Studio](https://www.avicenne.studio/)** is a Web3 development studio based in Paris and Dubai that takes products from specification and design through full-stack delivery, with prior work including Usual and Linea Hub.
 
-*How we collaborate:* partner on feature finalisation and ecosystem adoption. They work with us on specifying the extension interfaces and on the integration path other teams follow when adopting a single component, which is the deliverable Milestone 1 is judged on and the precondition for the third-party adoption Milestone 4 requires.
+Avicenne Studio works with us to specify the extension interfaces and the integration path for teams adopting a single component. That work supports the TestNet release in Milestone 1 and MainNet adoption in Milestone 4.
 
 ### Protocols building on the layer
 
@@ -207,48 +207,41 @@ HyprEarn (a product of dapplooker) currently has 4,000+ signed-up users and appr
 
 ## Milestones and Deliverables
 
-### Milestone 0: Proposal acceptance and mobilisation
+Mobilisation begins at grant approval with audit scheduling and the integration kick-off with Mystic Finance and Cashen.
 
-- **Estimated Delivery:** On execution of the grant agreement
-- **Focus:** Mobilisation. This milestone releases the initial tranche to secure the audit engagement with QuillAudits and other auditors and to begin integration work with Mystic Finance and Cashen, so that Milestone 1 starts with the audit slot and partner interfaces committed.
-- **Deliverables / Value Metrics:** Grant agreement executed; audit engagement letter signed with QuillAudits; integration kick-off with Mystic Finance and Cashen confirmed on the PR.
+### Milestone 1 (TestNet launch)
 
-### Milestone 1: Safety layer core
+- The **estimated delivery** is 2 months after grant approval. The **committed date** is 3 calendar months after grant approval.
+- Deploy the Governance and Strategy Manager modules on Canton TestNet. Demonstrate the full path from policy approval to strategy allocation, audited price publication and funding a Mystic redemption with a synthetic strategy.
+- Publish the design and threat model, MIT-licensed core and public API packages, generated TypeScript bindings, synthetic strategy, conformance tests, reference automation and integration guide. Supply clean-checkout setup instructions, a package and environment manifest, and results for the wallet, authority, accounting and liquidity tests below. A vault builder can run the same scenario with independent parties and see which contracts, permissions and evidence its own strategy must supply.
 
-- **Estimated Delivery:** 1.5 months from approval
-- **Focus:** Demonstrate the full path from policy approval to deployment, audited price publication and funding a Mystic redemption on DevNet with a synthetic strategy.
-- **Deliverables / Value Metrics:** Publish the design and threat model, MIT-licensed core and public API packages, generated TypeScript bindings, synthetic strategy, conformance tests, reference automation and integration guide. Supply clean-checkout setup instructions, a package and environment manifest, and results for the wallet, authority, accounting and liquidity tests below.
-- **Ecosystem value:** A vault builder can run the same scenario with independent parties and see which contracts, permissions and evidence its own strategy must supply.
+### Milestone 2 (Independent audit)
 
-### Milestone 2: Team-managed strategy integrations and audit
+- The **estimated delivery** is 4 months after grant approval. The **committed date** is 5 calendar months after grant approval.
+- Complete an independent audit of the shared extension and its integration boundaries. Publish the audit report, remediation and retest results before opening the Mystic reference vault using Cashen’s integration to real deposits on Canton MainNet. QuillAudits is engaged, and additional quotes are in progress. [QuillAudits](https://www.quillaudits.com/)
 
-- **Estimated Delivery:** 1 to 2 months from Milestone 1, on close of the audit engagement
-- **Focus:** Integrate Cashen’s CC-locking strategy and HyprEarn’s delta-neutral funding-rate strategy on TestNet. Have the shared extension and its integration boundaries independently reviewed and remediate findings.
-- **Deliverables / Value Metrics:** Demonstrate both integrations against a pinned canonical Mystic implementation. Publish the deployment manifest, workflow evidence and audit report with remediation. Each strategy team retains its source and operating tooling. If a required control needs an upstream change, demonstrate the working behavior on the adopted canonical revision.
-- **Auditors:** [QuillAudits](https://www.quillaudits.com/) engaged; additional quotes in progress
-- **Ecosystem value:** Adopters can inspect how the same extension handles two strategies with different custody, evidence and withdrawal requirements.
+### Milestone 3 (MainNet reference launch)
 
-### Milestone 3: MainNet reference deployment
+- The **estimated delivery** is 5 months after grant approval. The **committed date** is 6 calendar months after grant approval.
+- Launch the audited Mystic reference vault on Canton MainNet using the Cashen integration and submit operating evidence that includes initiation of a Cashen unlock for a Mystic redemption.
+- Demonstrate the HyprEarn delta-neutral funding-rate strategy using the audited extension.
 
-- **Estimated Delivery:** 2 months from Milestone 2, on partner onboarding
-- **Focus:** Reference PR #863 vault live on MainNet using the Cashen Strategy Integration, demonstrating the lifecycle from authorised deployment through valuation and an exit against a position with non-zero unwind time.
-- **Deliverables / Value Metrics:** Vault live with real capital; **at least one partner application's Featured App locking requirement sourced through the pooled vault**; **at least one vault-related asset (the vault share token) tradeable on a Canton DEX**; public dashboard of vault state, valuation history and pause events.
+### Milestone 4 (Ecosystem adoption and AUM)
 
-### Milestone 4: Ecosystem adoption
-
-- **Estimated Delivery:** 6 months from Milestone 3
-- **Focus:** Onboarding other teams onto the framework; Strategy Integration Module authoring documentation and support; contributing components upstream where the ecosystem standard is the better home.
-- **Deliverables / Value Metrics:** **6 independently-operated vaults, run by teams other than HyprEarn, using at least one component of this layer**, and **at least one Strategy Integration Module authored by a third party** against the extension interfaces. Cashen and Tempora Labs are committed candidates for the first two; the remaining four are to be sourced from teams building on the PR #863 standard and from Featured Apps with CIP-0116 locking obligations. Payment for this milestone is per verified adopting team, so an unfilled slot costs the Fund nothing.
+- The **estimated delivery** is 4–6 months after the MainNet reference launch in M3. The **committed date** is 12 calendar months after grant approval.
+- Help five teams other than HyprEarn launch a live Canton MainNet vault using at least one component of the extension. Cashen and Tempora Labs are candidates for the first two launches. The other three teams will be recruited from builders on the PR #863 standard and Featured Apps with CIP-0116 locking obligations.
+- Verify aggregate AUM of USD 1 million, USD 3 million and USD 5 million across live Canton MainNet vaults using the extension.
+- Document and support Strategy Integration Module development, demonstrate a module authored by a third party, and contribute components upstream where appropriate.
 
 ---
 
 ## Acceptance Criteria
 
-The Tech & Ops Committee can verify each milestone using the evidence below. For technical demonstrations, publish the tested package IDs, network, party and hosting arrangement, transaction or test references, outcomes and outstanding limitations.
+Submit evidence to the Tech & Ops Committee. Evidence not submitted by the committed date forfeits that milestone's payment. Evidence submitted by the committed date remains eligible even if the committee reviews it later. For M4, forfeiture applies separately to each payment.
 
-**M0: Mobilisation.** Execute the grant agreement, sign the QuillAudits engagement letter and confirm the Mystic Finance and Cashen integration kick-off on the PR.
+For technical demonstrations, publish the tested package IDs, network, party and hosting arrangement, transaction or test references, outcomes and outstanding limitations.
 
-**M1: DevNet core.** Publish the artifacts above and a reproducible report covering these cases.
+**M1 (TestNet launch).** Publish the TestNet deployment and a transaction trace from policy approval through allocation, audited price publication and settlement of a Mystic redemption using the synthetic strategy. Publish the artifacts above and a reproducible conformance report covering these cases, including the DevNet wallet compatibility test.
 
 | Test | Evidence for acceptance |
 |---|---|
@@ -259,11 +252,15 @@ The Tech & Ops Committee can verify each milestone using the evidence below. For
 | Queue settlement and recovery | Fund and bind a Mystic request, return liquidity, confirm reserve receipt and settle through the canonical queue. Test a large request over multiple periods, same-period proportional fills, older eligible periods, minimum payout, rejection, expiry and reclaim. Show that an unwind which finishes after reclaim leaves the receipt correctly accounted for. |
 | Automation | Restart after an uncertain submission and retry a contended task from current ledger state. Show one movement, report or settlement for one completed obligation. Repeat at a ledger-time boundary and after authority expires. Record the recovery procedure for an external operation whose outcome is unknown. |
 
-**M2: TestNet integrations and audit.** For Cashen, demonstrate the agreed holding and locking arrangement, the evidence used to value the position, and the actual path back to spendable underlying. For the delta-neutral strategy, show a bounded direct deployment, hedge composition, authenticated position and liability reporting, and reconciled unwind or recovery. Verify authority, pricing and settlement on the canonical implementation for each applicable flow. Publish the audit report, remediation and retest evidence.
+**M2 (Independent audit).** Publish the independent audit report covering the shared extension and its integration boundaries, along with the remediation and retest results.
 
-**M3: MainNet reference deployment.** Verify a live vault with real capital using the Cashen integration, at least one partner application’s Featured App locking requirement sourced through the vault, the share token tradeable on a Canton DEX and the public dashboard. Trace at least one long-unwind redemption from the holder’s Mystic request through strategy release, receipt by the custodian and final payout.
+**M3 (MainNet reference launch).** By the committed date, demonstrate the reference vault operating with real capital using the Cashen integration and sourcing at least one partner application’s Featured App locking requirement. Verify that the share token is tradeable on a Canton DEX and make the vault dashboard public. For at least one Mystic redemption that requires a Cashen unwind, submit a transaction reference or other verifiable record linking the redemption request and the strategy position to the initiated unlock. Show how the vault records the pending release.
 
-**M4: Ecosystem adoption.** Verify six independently operated vaults run by teams other than HyprEarn using the layer and at least one third-party-authored Strategy Integration Module. Payment follows the per-team schedule below.
+For the HyprEarn delta-neutral funding-rate integration, demonstrate an allocation within approved limits using the audited extension. Provide evidence of how the hedge legs are constructed and how positions and liabilities are reconciled.
+
+**M4 (Ecosystem adoption and AUM).** For each team launch, provide the operator’s identity, the MainNet vault ID, the extension component in use and a MainNet transaction demonstrating live operation. Count one launch per independently operating team other than HyprEarn. Provide evidence of at least one Strategy Integration Module built by a third party against the extension interfaces.
+
+For each AUM threshold, report aggregate net assets across the reference vault and other live Canton MainNet vaults using the extension. Reconcile assets and liabilities at a common valuation timestamp, count underlying assets once across vaults and convert the result to USD using documented price sources. Provide the vault IDs, valuation timestamp, calculations and supporting ledger or reconciliation records for committee verification.
 
 ---
 
@@ -272,23 +269,31 @@ The Tech & Ops Committee can verify each milestone using the evidence below. For
 **Total Funding Request:** **3,000,000 CC**
 
 ### Payment Breakdown by Milestone
-- Milestone 0 (Proposal acceptance and mobilisation): **300,000 CC** upon grant agreement execution, covering the audit engagement deposit with QuillAudits and partner integration kick-off
-- Milestone 1 (Safety layer core): **600,000 CC** upon committee acceptance
-- Milestone 2 (Reference strategies and audit): **600,000 CC** upon committee acceptance
-- Milestone 3 (MainNet reference deployment): **600,000 CC** upon committee acceptance
-- Milestone 4 (Ecosystem adoption): **900,000 CC** 150,000 for each vault deployment for different teams, capped at 6 teams.
 
-Adoption-directed work (Milestone 4 in full, plus the integration-support and documentation components of Milestones 1 and 3) accounts for approximately **30%** of the total which will be used for ecosystem adoption and partnership.
+| Milestone | Grant payment | Committed date after grant approval | Acceptance criteria |
+|---|---:|---|---|
+| M1 (TestNet launch) | 600,000 CC | 3 calendar months | Committee acceptance of the TestNet launch. |
+| M2 (Independent audit) | 300,000 CC | 5 calendar months | Committee acceptance of the published independent audit report, remediation and retest results. |
+| M3 (MainNet reference launch) | 600,000 CC | 6 calendar months | Committee acceptance of the MainNet reference launch, evidence of Cashen unlock initiation and the HyprEarn delta-neutral integration demonstration listed above. |
+| M4 (Five team launches) | Up to 750,000 CC | 12 calendar months | 150,000 CC at each verified team’s MainNet launch, payable upon committee acceptance. Up to five teams qualify. |
+| M4 (USD 1 million AUM) | 250,000 CC | 12 calendar months | Committee verification of the USD 1 million AUM threshold. |
+| M4 (USD 3 million AUM) | 250,000 CC | 12 calendar months | Committee verification of the USD 3 million AUM threshold. |
+| M4 (USD 5 million AUM) | 250,000 CC | 12 calendar months | Committee verification of the USD 5 million AUM threshold. |
+| **Total** | **3,000,000 CC** | | |
+
+HyprEarn covers any audit costs above 300,000 CC.
+
+M4 accounts for **1,500,000 CC**, or **50%** of the grant. Each qualifying team launch and each AUM threshold earns its payment independently, once, with supporting evidence due by the M4 committed date.
 
 ### Volatility Stipulation
 
-The project duration exceeds 6 months. The grant is denominated in fixed Canton Coin and will require a re-evaluation at the 6-month mark, per Development Fund policy.
+All milestone payments are fixed in Canton Coin for the full grant term. HyprEarn bears the risk of changes in the CC price. USD valuations apply only to the M4 AUM thresholds. [CIP-0100 funding and milestone policy](https://github.com/canton-foundation/cips/blob/main/cip-0100/cip-0100.md#funding-milestone-assessment-and-continuation)
 
 ---
 
 ## Maintenance & Ownership
 
-Namas Labs Private Ltd will publish and maintain the governance and strategy-management contracts, the public integration APIs and generated bindings, reference automation, conformance suite and synthetic strategy under MIT. Maintenance covers bug fixes, dependency updates and compatibility with Mystic and the Canton token standards for at least **12 months after Milestone 2 acceptance**, funded from protocol operations with no additional maintenance grant.
+Namas Labs Private Ltd will publish and maintain the governance and strategy-management contracts, the public integration APIs and generated bindings, reference automation, conformance suite and synthetic strategy under MIT. Maintenance covers bug fixes, dependency updates and compatibility with Mystic and the Canton token standards for at least **12 months after M2 audit acceptance**, funded from protocol operations with no additional maintenance grant.
 
 Mystic maintains the upstream vault, pricing and queue packages under its Apache-2.0 licence. Cashen and HyprEarn each own, operate and license their concrete strategy and Strategy Integration Module. Distributed third-party DARs retain their original licences and notices in `THIRD_PARTY_NOTICES`. The excluded AGPL-3.0 `canton-token-template` is outside the distribution.
 
@@ -310,6 +315,6 @@ Each partner named in §Partners and Users has agreed to support co-marketing of
 
 A team operating a vault needs to answer two different questions about a withdrawal. What does the holder own at the published rate? How much underlying can the custodian pay today? The distinction matters for a CC-locking strategy whose capital can come back over time, and for a trading strategy whose venue balance needs independent reconciliation. Mystic answers the first question and provides the queue and settlement rules. HyprEarn equips operators to verify the strategy’s contribution to that rate and to source the underlying for the second.
 
-Cashen and HyprEarn can use the same Strategy Manager because each strategy defines its own evidence, custody terms and withdrawal mechanics through the integration interface. A new venue can implement the typed position interface, run the synthetic conformance cases, and test its actual registry’s transfer and return behavior. Private strategy logic can remain with its operator while adopters and auditors can inspect the common controls. M4 measures that reuse through independently operated vaults.
+Cashen and HyprEarn can use the same Strategy Manager because each strategy defines its own evidence, custody terms and withdrawal mechanics through the integration interface. A new venue can implement the typed position interface, run the synthetic conformance cases, and test its actual registry’s transfer and return behavior. Private strategy logic can remain with its operator while adopters and auditors can inspect the common controls. M4 measures that reuse through independently operated MainNet vaults and their AUM.
 
-Coordination with Mystic belongs at the points where its canonical choices must enforce a property, such as registrar authority, stale-rate restrictions or settlement under a partial fill. The review of PR #863 explicitly identified HyprEarn as a downstream extension. Our M2 acceptance test follows that relationship through to a working integration on TestNet. [Mystic’s proposal and review](https://github.com/canton-foundation/canton-dev-fund/pull/863)
+Coordination with Mystic belongs at the points where its canonical choices must enforce a property, such as registrar authority, stale-rate restrictions or settlement under a partial fill. The review of PR #863 explicitly identified HyprEarn as a downstream extension. The milestones follow that relationship from the M1 TestNet launch through the M2 independent audit to the M3 MainNet reference launch. [Mystic’s proposal and review](https://github.com/canton-foundation/canton-dev-fund/pull/863)
