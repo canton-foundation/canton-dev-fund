@@ -12,7 +12,7 @@
 | RFP / Roadmap Area | RFP 12, RWA Standards: Daml and Institutional RWA Workflow Standards (asset metadata; repo, collateral, lending and servicing workflows; integration mappings for existing institutional systems). Also supports RFP 27, Security Monitoring, Auditability and Evidence |
 | Related CIP | [CIP #245: File Governance for Multi-Party Contracts](https://github.com/canton-foundation/cips/pull/245) |
 | Champion | [Zhi Zhang](https://github.com/canton-foundation/canton-dev-fund/blob/main/sig-directory.md#identity--metadata), Edge & Node (Identity & Metadata SIG) |
-| Total Funding Request | Up to 2,800,000 CC: 1,250,000 CC build (M1 to M3), 150,000 CC maintenance (M5), up to 1,400,000 CC paid only per external adopter (M4, 50% of the total) |
+| Total Funding Request | Up to 3,200,000 CC: 1,425,000 CC build (M1 to M3), 175,000 CC maintenance (M5), up to 1,600,000 CC paid only per external adopter (M4, 50% of the total) |
 | Project Duration | Build: 6 months from approval. Adoption window: to approval + 18 months. Maintenance: 12 months after M3 |
 | Maximum Amount / Duration | N/A (RFP 12 sets no maximum) |
 | Label | regulatory-compliance |
@@ -310,18 +310,18 @@ Every milestone also requires public documentation, open-source code, and a reco
 
 ## Funding
 
-**Total Funding Request:** up to 2,800,000 CC. Of that, **1,400,000** CC (50%) is paid only for external adoption.
+**Total Funding Request:** up to 3,200,000 CC. Of that, **1,600,000** CC (50%) is paid only for external adoption.
 
 ### Payment Breakdown by Milestone
 
 | Milestone | CC | Paid |
 | :---- | ----: | :---- |
-| M1 Core lifecycle package and open prototype | 350,000 | upon committee acceptance |
-| M2 SDK/API, reference UI, adapters, reference flows on TestNet | 500,000 | upon committee acceptance |
-| M3 Standard v1.0 and conformance suite | 400,000 | upon committee acceptance |
-| M4 External adoption | up to 1,400,000 | 100,000 per pilot adopter, 200,000 per production adopter (a pilot that moves to production is paid the difference) |
-| M5 Maintenance, 12 months | 150,000 | 37,500 per quarter against the quarterly report |
-| **Total** | **up to 2,800,000** |  |
+| M1 Core lifecycle package and open prototype | 450,000 | upon committee acceptance |
+| M2 SDK/API, reference UI, adapters, reference flows on TestNet | 550,000 | upon committee acceptance |
+| M3 Standard v1.0 and conformance suite | 425,000 | upon committee acceptance |
+| M4 External adoption | up to 1,600,000 | 100,000 per pilot adopter, 200,000 per production adopter (a pilot that moves to production is paid the difference) |
+| M5 Maintenance, 12 months | 175,000 | 43,750 per quarter against the quarterly report |
+| **Total** | **up to 3,200,000** |  |
 
 ### Cost Basis
 
