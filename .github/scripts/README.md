@@ -15,9 +15,18 @@ Each check folder has the same layout: `index.js` (the steps), `config.js`
 
 ## Run locally
 
-Needs Node 18 or newer. No install step.
+Needs Node 18 or newer. No install step: the repo's `package.json` has no
+dependencies, only these shortcuts. They work from any folder in the repo.
 
 ```
-node --test .github/scripts/*/test/*.test.js
-node .github/scripts/intake-check/cli.js proposals/<file>.md
+npm test                    # tests for both checks
+npm run check               # dry run on every proposal
+npm run check:fails         # only proposals with a failing check
+npm run check -- <path>     # one proposal, or a folder of them
+npm run check:json          # same as check, as JSON
 ```
+
+The dry run covers the proposal-file checks. PR title and description checks,
+and the RFP check's labels and comments, need a real PR. It exits with 1 when
+any proposal fails a check; that's expected for older proposals written before
+the current template.
