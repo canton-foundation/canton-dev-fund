@@ -10,6 +10,8 @@ from the base branch and calls the script's `run()` through
 | `rfp-category-check/` | `workflows/rfp-category-check.yml` | Adds the RFP label; asks for the RFP if none is found |
 | `shared/` | | GitHub calls used by both, and the beta notice (`beta.js`) on every bot comment |
 
+For flowcharts of how it all fits together, see [ARCHITECTURE.md](ARCHITECTURE.md).
+
 Each check folder has the same layout: `index.js` (the steps), `config.js`
 (settings), `lib/` (helpers) and `test/`.
 
