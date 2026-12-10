@@ -1,18 +1,19 @@
 # Canton C++ SDK
 
-| Field | Value |
+| Field | Details |
 | :---- | :---- |
-| Organization | Equilibrium ([equilibrium.co](https://equilibrium.co)) |
-| Author / Primary Contact | Olli Tiainen <olli@equilibrium.co> |
-| Status | Submitted |
-| Created | 2026-08-31 |
-| Proposal Type | RFP-aligned |
-| RFP / Roadmap Area | RFP #17: SDKs in different languages |
-| Champion | Heslin Kim, Zenith ([@heslin-zenith](https://github.com/heslin-zenith)) |
-| Total Funding Request | Up to 3,967,000 CC plus the separate security-review pass-through |
-| License | Apache-2.0, all deliverables (see 2.14) |
-| Project Duration | ~4 months engineering (6-month hard deadline); production adoption open to month 14, retention and expansion to month 20 |
-| Label | canton-apis |
+| **Author** | Olli Tiainen <olli@equilibrium.co> |
+| **Organization** | Equilibrium ([equilibrium.co](https://equilibrium.co)) |
+| **RFP** | RFP #17: SDKs in different languages |
+| **Champion** | Heslin Kim, Zenith ([@heslin-zenith](https://github.com/heslin-zenith)) |
+| **Total Funding Request** | Up to 4,958,750 CC plus the separate security-review pass-through |
+| **Project Duration** | ~4 months engineering (6-month hard deadline); production adoption open to month 14, retention and expansion to month 20 |
+| **Status** | Submitted |
+| **PR** | [#751](https://github.com/canton-foundation/canton-dev-fund/pull/751) |
+| **Created** | 2026-08-31 |
+| **Approved** | Pending |
+| **Label** | `canton-apis` |
+| **License** | Apache-2.0, all deliverables (see 2.14) |
 
 ---
 
@@ -77,8 +78,8 @@ drivers remain outside v1.
 ### Why C++ now
 
 Digital Asset maintains Java and TypeScript SDKs. The Fund has approved Rust (#407),
-Go and Python DAZL (#38) and C#/.NET (#46), and a Swift/Kotlin mobile SDK (#574) is
-currently in voting. Its SDK request leaves C++ and Scala without a fully featured SDK. We found no C++ SDK or
+Go and Python DAZL (#38), C#/.NET (#46) and a Swift/Kotlin mobile SDK (#574).
+Its SDK request leaves C++ and Scala without a fully featured SDK. We found no C++ SDK or
 open C++ proposal in the Fund repository.
 
 Scala applications can use the maintained Java SDK on the JVM. C++ applications
@@ -111,7 +112,7 @@ without adding a JVM or sidecar to the application runtime.**
 
 The Canton C++ SDK gives C++ applications typed access to commands, ledger state,
 update streams, token workflows and external signing. Milestone 1 will publish the
-conformance matrix in 2.15, mapped to the supplied Ledger Client Standard.
+conformance matrix in 2.15, mapped to the public Ledger Client Standard.
 
 **Named release outputs:**
 
@@ -133,7 +134,7 @@ conformance matrix in 2.15, mapped to the supplied Ledger Client Standard.
 - **Core libraries.** A modular family (`canton::core`, `canton::ledger`,
   `canton::admin`, `canton::auth`, `canton::token`, `canton::pqs`) for the transaction,
   state, update and admin services listed below, with JWT/OIDC authentication and
-  TLS/mTLS on every transport.
+  TLS/mTLS (TLS 1.2 or later) on every transport.
 - **Code generation.** `canton-codegen-cpp` generates typed C++ from `.dar` files
   (all serializable Daml types, templates, choices, interfaces, contract keys and
   dependencies, see 2.4), with both gRPC and
@@ -200,11 +201,12 @@ vendors and pins both:
   separately housed value protos; and
 - `community/base/src/main/protobuf/com/digitalasset/canton/topology/admin/v30/**`,
   including `TopologyManagerReadService`, together with the Canton protobufs that
-  tree imports.
+  tree imports, among them the `v31` topology format that Canton 3.7 introduced
+  next to `v30`.
 
 Both roots and their imports are pinned to the same Canton release. The initial
-implementation target is Canton 3.5.15, the latest published release checked on
-2026-08-28. Supporting a new Canton range triggers re-vendoring in an SDK minor
+implementation target is Canton 3.8.0, the latest minor release, checked on
+2026-12-10. Supporting a new Canton range triggers re-vendoring in an SDK minor
 release and an architecture decision record. The approved Rust SDK uses the same
 model.
 
@@ -232,11 +234,15 @@ The six libraries are layered so dependencies point downwards:
 
 - `canton::core`: values, offsets, errors, retry policy, configuration.
 - `canton::ledger`: command submission (sync, async and coroutines), update service, state
-  service, event and contract queries, version service.
+  service, event and contract queries, version service. Lookups by contract ID use
+  the update service's contract-ID filter, because Canton 3.8 deprecates the
+  `EventQueryService`.
 - `canton::admin`: party and user management, identity provider
   configuration, pruning, topology read.
 - `canton::auth`: token providers (static bearer, OIDC client-credentials with
-  caching and refresh), designed so custom providers plug in.
+  caching and refresh), designed so custom providers plug in. The OIDC provider
+  requests audience-bearing tokens, because Canton 3.8 rejects scope-only JWTs by
+  default.
 - `canton::token`: token standard workflows over generated interface types.
 - `canton::pqs`: typed read-side queries against a Participant Query Store.
 
@@ -267,8 +273,9 @@ and emits typed C++ for all serializable Daml types, templates, choices, interfa
 views and contract keys. It also emits the Ledger API's exercise-by-key and
 key-prefetch paths. Because platform
 support for contract keys varies by Canton release, `COMPATIBILITY.md` records the
-semantics of each exact release pair. For the initial Canton 3.5.15 target, that means
-non-unique keys and no validation of negative key lookups. A `tested` label therefore
+semantics of each exact release pair. For the initial Canton 3.8.0 target, that means
+non-unique keys. Validation of negative key lookups, absent on Canton 3.5.15, is
+re-checked on 3.8.0 at Milestone 1. A `tested` label therefore
 does not imply key uniqueness. Platform key support does not gate a milestone.
 
 Daml-LF decoding happens at code-generation time through a project-owned thin JVM
@@ -297,7 +304,7 @@ v4 rollout as follows:
   conversion happens in the client; the raw event does not contain the v4 field.
   A v3 binding can read downgrade-compatible v4 data. These are the consuming-client
   responsibilities described in Digital Asset's
-  [Smart Contract Upgrade documentation](https://archived.docs.digitalasset.com/build/3.5/sdlc-howtos/smart-contracts/upgrade/smart-contract-upgrades.html).
+  [Smart Contract Upgrade documentation](https://docs.canton.network/appdev/deep-dives/smart-contract-upgrade).
 - **Explicit cutover.** Commands use by-package-name references and expose
   `package_id_selection_preference`. The application keeps v3 explicitly selected
   after v4 is uploaded and vetted, then switches its generated choice API and
@@ -340,16 +347,23 @@ SDK scopes, subject to the conformance reconciliation in 2.15:
 - **Command recovery.** The completion service is checked after a client or participant
   crash, lost connection or timeout. Participant-crash recovery reconnects to the
   same Participant after restart with its ledger state retained. The SDK does not
-  resubmit a command before checking completions for it.
+  resubmit a command before checking completions for it. For externally signed
+  submissions it can also look the completion up by transaction hash
+  (`GetCompletionByHash`, Canton 3.6 and later).
 - **Resumable streams.** Update and completion subscriptions resume from a persisted
   offset, and active-contract reads compose with update streams at a consistent
-  ledger offset. gRPC subscriptions support party, template and interface filters
+  ledger offset. Active-contract reads set `include_incomplete_reassignments`
+  explicitly, because Canton 3.7 excludes incomplete reassignments by default.
+  gRPC subscriptions support party, template and interface filters
   and decode interface views into generated C++ types.
 - **Multi-synchronizer events.** Reassignments are surfaced as their two constituent
   events (unassigned on the source synchronizer, assigned on the target), never
   collapsed. `COMPATIBILITY.md` mirrors the upstream maturity level for each pinned
-  release, starting with the initial Canton 3.5.15 target.
+  release, starting with the initial Canton 3.8.0 target. The SDK does not expose
+  the `reassignment_counter` fields that Canton 3.8 deprecates.
 - **Retries.** Retriable errors use bounded retries and configurable timeouts.
+  `UNAVAILABLE` is retried like `ABORTED`, following the Canton 3.8 change to
+  shutdown error codes.
 
 V1 recovery reconnects to the same Participant and resumes from its persisted
 offsets. Automatic selection of another node and recovery across Participants
@@ -385,9 +399,10 @@ receives only that recomputed hash, not the value from the prepare response. For
 externally signed transactions, the hash also covers the synchronizer ID.
 
 The hashing scheme is versioned and changes between Canton releases, so the SDK pins
-a scheme version to each Canton release. The SDK's v1 release pins scheme V2/V3, the
-stable scheme on the 3.5.x line after Canton 3.3 dropped V1, and excludes V4, which
-is still Dev-protocol only. `COMPATIBILITY.md` lists the hash-scheme version next to
+a scheme version to each Canton release. The SDK's v1 release pins schemes V2 and V3;
+Canton 3.3 dropped V1. V4, which Canton 3.6 added so that the signed hash covers
+external-call results and which requires protocol version 36 or later, is outside
+v1. `COMPATIBILITY.md` lists the hash-scheme version next to
 contract-key semantics for every release pair, because `buf` breaking-change
 detection does not flag a scheme change. The exact per-release set is settled at
 Milestone 1.
@@ -397,7 +412,7 @@ Milestone 1.
 Digital Asset's Participant Query Store (PQS) is a separate component that ingests
 participant ledger data into PostgreSQL and exposes it through a SQL API.
 `canton::pqs` is a C++ client for an existing PQS database. It wraps the
-[PQS SQL API](https://archived.docs.digitalasset.com/build/3.5/component-howtos/pqs/references/sql-api.html)
+[PQS SQL API](https://docs.canton.network/appdev/reference/pqs-sql-reference)
 for active contracts, creates, archives, exercises and offset handling in typed
 query builders, and uses the generated JSON codecs to decode contract payloads into
 the same C++ types used by the rest of the SDK. PQS is Apache-2.0
@@ -423,8 +438,8 @@ responsibility.
 #### 2.10 Canton C++ SDK Observability
 
 Canton already provides node-side OpenTelemetry support and
-[W3C trace-context propagation](https://archived.docs.digitalasset.com/build/3.5/sdlc-howtos/applications/observe/open-tracing.html),
-and [PQS preserves the ledger trace context](https://archived.docs.digitalasset.com/build/3.5/component-howtos/pqs/observe.html).
+[trace-context propagation through the Ledger API](https://docs.canton.network/appdev/deep-dives/open-tracing),
+and [PQS preserves the ledger trace context](https://docs.canton.network/appdev/reference/pqs-sql-reference).
 A C++ application can instrument itself directly with `opentelemetry-cpp`.
 The missing part is SDK-level client instrumentation: each application would
 otherwise have to instrument Ledger API calls and context propagation itself,
@@ -475,12 +490,12 @@ V1 uses C++20 and accepts against this initial matrix:
 
 | Runner | Architecture | Compiler | Support tier |
 |---|---|---|---|
-| Ubuntu 22.04 | x86-64 | GCC 11 | Tier 1: production |
-| Ubuntu 22.04 | x86-64 | Clang 14 | Tier 1: production |
+| Ubuntu 24.04 | x86-64 | GCC 13 | Tier 1: production |
+| Ubuntu 24.04 | x86-64 | Clang 18 | Tier 1: production |
 | Ubuntu 24.04 | arm64 | GCC 13 | Tier 1: production |
 | Ubuntu 24.04 | arm64 | Clang 18 | Tier 1: production |
 | Windows Server 2022 | x86-64 | MSVC 19.40 (Visual Studio 2022 17.10) | Tier 2: development only |
-| macOS 14 | arm64 | Apple Clang 15 | Tier 2: development only |
+| macOS 15 | arm64 | Apple Clang 17 (Xcode 16.4) | Tier 2: development only |
 
 Tier 1 Linux targets receive full integration and acceptance coverage. Tier 2
 Windows and macOS targets receive build, codegen and unit-test coverage in CI so
@@ -527,7 +542,8 @@ repository to the Foundation if adoption warrants it.
 
 Digital Asset's "Ledger Client Standard" is the conformance target cited in the
 funded [Rust SDK proposal (#407)](https://github.com/canton-foundation/canton-dev-fund/pull/407).
-The supplied copy (date/version not specified) is the baseline for this mapping.
+The [public Standard](https://docs.canton.network/sdks-tools/language-bindings/client-standard), which states
+that it reflects Canton 3.5 (checked 2026-12-10), is the baseline for this mapping.
 V1 is a phased implementation of the Standard, with the current scope in 2.1
 and the deviations below subject to explicit Foundation agreement at Milestone 1.
 
@@ -540,18 +556,19 @@ and the deviations below subject to explicit Foundation agreement at Milestone 1
 | Parties | Party management through the included admin services (2.3). | External-party onboarding and topology modifications remain outside v1 (2.1, 2.8). |
 | Packages | Command package preference and internal package metadata/resolution (2.1, 2.4). | DAR upload, validation and vetting are deferred; a full public package-management surface is not committed in v1. |
 | Topology | Topology reads through `TopologyManagerReadService` (2.2–2.3). | Topology construction, signing, submission and write-based mapping management are deferred. |
-| User | User management through the included admin services (2.3). | Traffic computation is not committed in v1. |
+| User | User management through the included admin services (2.3). | Limited to the user-management operations of those services. |
+| Traffic | Not covered in v1. | Traffic computation, traffic-account listing and inspection, and top-up are not committed in v1. |
 | Multi-synchronizer | Separate assign/unassign events (2.6). | Listing, per-synchronizer vetting and target selection are deferred; automatic event reordering and current-state reconstruction are not committed in v1. |
 | Token Standard | CIP-0056 and CIP-0112 workflows, transfers including one-step settlement, allocations, pre-approvals, choice context and disclosures (2.7, Milestone 3). | Coverage is limited to the stated workflows; instrument inspection is not committed in v1. |
 | Documentation | Versioned guides, API reference and executable examples (2.16). | Documentation covers the delivered v1 scope. |
 
 The Standard's upcoming rows—command HA, stream HA, topology through the Ledger
-API, and traffic-account listing/inspection, selection and top-up—are not v1
+API and traffic-account selection—are not v1
 commitments. Existing-functionality deviations remain distinct from these upcoming
 rows. Mapping a domain above does not claim every row or subrequirement in that
 domain; coverage remains bounded by the referenced scope and acceptance checks.
 
-`canton-conformance-cpp` uses a matrix mapped to the supplied Standard and the
+`canton-conformance-cpp` uses a matrix mapped to the public Standard and the
 agreed v1 scope. It covers codegen, transport,
 authentication, errors, retries, command recovery, signing, streams,
 admin operations, read-side queries and token workflows. Each claimed capability
@@ -565,7 +582,7 @@ Milestone 3, with results published per release. Capability rows use this form:
 
 `canton-conformance-cpp` is this SDK's own acceptance gate. It aligns to the Rust
 SDK's capability mapping (#407) and consumes the transaction-hashing test vectors
-proposed in #617 rather than defining a competing standard. Its capability
+of the approved #617 rather than defining a competing standard. Its capability
 definitions and vectors are kept separate from the C++ driver, so the SDK can be
 re-verified independently of any one release.
 
@@ -825,17 +842,17 @@ remain part of the existing delivery and support obligations.
   PostgreSQL read model through PQS on DevNet or MainNet. The versioned documentation
   site, `docs/support.md` and `docs/upgrade-playbook.md` remain live and current
   through Milestones 4–5. These are delivery requirements, not adoption metrics.
-- **Payment structure:** The MainNet application pool is 500,000 CC, paid as
-  100,000 CC per qualified application for up to five applications. The completion
-  tranche is 260,000 CC. It is payable only after at least one production application
+- **Payment structure:** The MainNet application pool is 625,000 CC, paid as
+  125,000 CC per qualified application for up to five applications. The completion
+  tranche is 325,000 CC. It is payable only after at least one production application
   qualifies and both completion criteria below are met.
 
 | Deliverable | Acceptance criteria | Tranche payout |
 |---|---|---|
-| Production application on MainNet | Each independent application meets one of the production-use criteria below during one declared 30-day window. Evidence names the organisation, application, SDK version, observation window and relevant party IDs, supported by an on-chain query for submitted transactions or dated activity records for read-only applications, plus adopter confirmation, publicly or by private attestation to the Foundation under an agreed confidentiality arrangement. | 100,000 CC per app, up to five apps |
+| Production application on MainNet | Each independent application meets one of the production-use criteria below during one declared 30-day window. Evidence names the organisation, application, SDK version, observation window and relevant party IDs, supported by an on-chain query for submitted transactions or dated activity records for read-only applications, plus adopter confirmation, publicly or by private attestation to the Foundation under an agreed confidentiality arrangement. | 125,000 CC per app, up to five apps |
 | Organisation adoption | 3 distinct external organisations each provide a public integration reference or private attestation naming the SDK version and the integration activity performed. | condition of completion tranche |
 | Adopter-requested extensions | Every reusable extension requested by an M4 adopter and selected under the rules above is released in the shared SDK with tests and documentation, and the requesting adopter confirms its use in an actual integration or production application. Evidence links the request, SDK release, tests and documentation. If no extension was selected, the qualified adopters confirm that the core SDK covered their workflows. The same extension may serve several adopters. | condition of completion tranche |
-| **Milestone 4 maximum** | | 760,000 CC |
+| **Milestone 4 maximum** | | 950,000 CC |
 
 - **Extension record:** Selected and declined requests are recorded with reasons.
   The completion claim identifies the selected extensions it covers; changes to
@@ -896,18 +913,18 @@ new capability.
   Each milestone closes when all its targets are accepted or its deadline is
   reached: month 14 for M4 and month 20 for M5. Early M5 completion does not end
   maintenance while M4 remains open. Any extension requires separate agreement.
-- **Payment structure:** Each of the four metrics below receives 355,500 CC of
-  the 1,422,000 CC milestone. Each qualifying application or adopter earns an equal
+- **Payment structure:** Each of the four metrics below receives 444,375 CC of
+  the 1,777,500 CC milestone. Each qualifying application or adopter earns an equal
   share of its metric's pool, up to that metric's target. The four pools pay
   independently; full Milestone 4 completion is not required for any M5 payment.
 
 | Metric | Acceptance criteria | Tranche payout |
 |---|---|---|
-| Retained production applications | 3 M4-qualified applications each meet the applicable production-use criterion in a new 30-day window ending 3–6 months after the end of their original qualifying window. The adopter confirms the application remained in production between the two windows. | 118,500 CC per app |
-| Successful upgrades | 3 distinct external adopter organisations each move a production-qualified application to a newer Canton release or a newer SDK minor or major release; an SDK patch release alone does not qualify. Evidence records the old and new versions, the tested SDK/Canton pair in `COMPATIBILITY.md`, and a 30-day window after the upgrade meeting the applicable production-use criterion. | 118,500 CC per organisation |
-| Expanded production use | 3 distinct external adopter organisations each put a materially new SDK capability or workflow into production in a production-qualified application. Evidence identifies the previous use, the added capability and its actual use during a new 30-day window in which the application meets the applicable production-use criterion. Enabling a module or changing a version alone does not qualify. | 118,500 CC per organisation |
-| Additional production applications | 2 new independent MainNet applications meet the production-use and evidence requirements after the five M4 application slots are filled or the M4 deadline is reached. After that deadline, eligibility does not depend on the final M4 application count. | 177,750 CC per app |
-| **Milestone 5 maximum** | | 1,422,000 CC |
+| Retained production applications | 3 M4-qualified applications each meet the applicable production-use criterion in a new 30-day window ending 3–6 months after the end of their original qualifying window. The adopter confirms the application remained in production between the two windows. | 148,125 CC per app |
+| Successful upgrades | 3 distinct external adopter organisations each move a production-qualified application to a newer Canton release or a newer SDK minor or major release; an SDK patch release alone does not qualify. Evidence records the old and new versions, the tested SDK/Canton pair in `COMPATIBILITY.md`, and a 30-day window after the upgrade meeting the applicable production-use criterion. | 148,125 CC per organisation |
+| Expanded production use | 3 distinct external adopter organisations each put a materially new SDK capability or workflow into production in a production-qualified application. Evidence identifies the previous use, the added capability and its actual use during a new 30-day window in which the application meets the applicable production-use criterion. Enabling a module or changing a version alone does not qualify. | 148,125 CC per organisation |
+| Additional production applications | 2 new independent MainNet applications meet the production-use and evidence requirements after the five M4 application slots are filled or the M4 deadline is reached. After that deadline, eligibility does not depend on the final M4 application count. | 222,187.5 CC per app |
+| **Milestone 5 maximum** | | 1,777,500 CC |
 
 - **Application allocation:** While M4 is open, qualifying new applications fill
   its application pool first. The M5 additional-application pool is used once those
@@ -952,25 +969,25 @@ acceptance covers the v1 mapping and explicitly agreed deviations in 2.15.
 
 ## Funding
 
-Total Funding Request: Up to **3,967,000 CC** plus the separate security-review pass-through.
+Total Funding Request: Up to **4,958,750 CC** plus the separate security-review pass-through.
 
 The request has an engineering and
 adoption base and a security-review pass-through.
 
 The base assigns 45 percent to engineering and 55 percent to adoption outcomes.
-Milestones 1–3 retain their combined 1,785,000 CC allocation;
-Milestone 4 retains 760,000 CC. Milestone 5 adds 1,422,000 CC. Engineering is estimated
+Milestones 1–3 carry a combined 2,231,250 CC allocation;
+Milestone 4 carries up to 950,000 CC and Milestone 5 up to 1,777,500 CC. Engineering is estimated
 at about 180 person-days across the first three milestones. Work on adopter-requested
 extensions and production improvements is selected within the Milestone 4–5 funding;
 payment depends on the adoption outcomes in those milestones, not on days worked.
 
 ### Payment breakdown by milestone
 
-- Milestone 1 (Core client, auth, proof of concept): **400,000 CC** upon committee acceptance
-- Milestone 2 (Codegen, JSON codecs, packaging, dpm component): **660,000 CC** upon committee acceptance
-- Milestone 3 (Token standard, external signing, PQS, conformance): **725,000 CC** upon committee acceptance
-- Milestone 4 (Production adoption): up to **760,000 CC**, paid by accepted tranche
-- Milestone 5 (Retention and expansion): up to **1,422,000 CC**, paid by accepted tranche
+- Milestone 1 (Core client, auth, proof of concept): **500,000 CC** upon committee acceptance
+- Milestone 2 (Codegen, JSON codecs, packaging, dpm component): **825,000 CC** upon committee acceptance
+- Milestone 3 (Token standard, external signing, PQS, conformance): **906,250 CC** upon committee acceptance
+- Milestone 4 (Production adoption): up to **950,000 CC**, paid by accepted tranche
+- Milestone 5 (Retention and expansion): up to **1,777,500 CC**, paid by accepted tranche
 
 ### Security Review (pass-through, separate from the base)
 
@@ -981,7 +998,7 @@ CC/USD basis stated at filing. The scope will be published before work begins.
 
 ### Volatility Stipulation
 
-The grant remains denominated in Canton Coin, with reviews at 6, 12 and 18 months. If the
+The grant remains denominated in Canton Coin, with reviews at 9-month mark, with a further review at 18 months. If the
 committee changes scope, the remaining milestones are renegotiated at those reviews.
 If the trailing 30-day average CC/USD rate moves by more than 25 percent from its
 approval level, either side may reopen the unpaid milestones for discussion. The
@@ -1041,30 +1058,37 @@ Relevant work includes:
   covering all five signing surfaces in proof-of-concept scope, with
   benchmark and test harnesses. The client and code are confidential, but we can
   review the design and benchmark method with the committee or SIG.
+- **Daml tooling.** We built and published EQ Daml Tools for Visual Studio, a free,
+  Apache-2.0 extension in beta for Visual Studio 2026. It adds Daml language
+  support, a project system for Daml packages and C# integration. It is our own
+  project, not affiliated with or endorsed by Digital Asset. See the
+  [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=Equilibrium.vsdamltools)
+  and [source](https://github.com/equilibriumco/vs_daml).
 - **SDK and protocol tooling.** We built Zcash UniFFI bindings
   (Swift, Kotlin, Python, Ruby from one Rust core) under a Zcash Community Grants
-  RFP. See the [public repository](https://github.com/eigerco/uniffi-zcash-lib),
-  [RFP](https://forum.zcashcommunity.com/t/zcash-uniffi-library-rfp/43468) and
+  RFP. See the [public repository](https://github.com/equilibriumco/uniffi-zcash-lib),
+  [grant application](https://forum.zcashcommunity.com/t/zcash-uniffi-library-rfp/43468) and
   [write-up](https://equilibrium.co/writing/unveiling-the-zcash-uniffi-library).
   We also applied the Ziggurat network-testing method to the XRP Ledger's C++
   client, including a partial Rust implementation for differential testing. See the
-  [public repository](https://github.com/runziggurat/xrpl) and
+  [public repository](https://github.com/equilibriumco/ziggurat-xrpl) and
   [XRP Ledger write-up](https://xrpl.org/blog/2022/ziggurat).
 - **Protocol testing and maintenance.** Our Ziggurat work for Zcash produced 13
   credited bug and security-vulnerability disclosures across two node
   implementations, listed in our
   [write-up](https://equilibrium.co/writing/testing-zcash-network). The
   [grant record](https://openzcash.org/zcg/grant?g=Ziggurat%3A%20the%20Zcash%20Network%20Stability%20Framework)
-  and [repository](https://github.com/runziggurat/zcash) are public. We also built and
-  continue to maintain Pathfinder, the open-source Rust full node for Starknet
-  ([source](https://github.com/eqlabs/pathfinder),
+  and [repository](https://github.com/equilibriumco/ziggurat-zcash) are public. We also built
+  Pathfinder, the open-source Rust full node for Starknet, and maintained it from
+  2022 to September 2026, when ownership moved to Software Mansion
+  ([source](https://github.com/software-mansion/pathfinder),
   [project page](https://equilibrium.co/projects/pathfinder)).
 - **Publicly funded work.** Examples include
-  Web3 Foundation-funded [Polka Storage](https://github.com/eigerco/polka-storage)
-  and [Strawberry JAM](https://github.com/eigerco/strawberry), Aptos-supported
-  [Move mutation-testing tools](https://github.com/eigerco/move-mutation-tools) and
+  Web3 Foundation-funded [Polka Storage](https://github.com/equilibriumco/polka-storage)
+  and [Strawberry JAM](https://github.com/equilibriumco/strawberry), Aptos-supported
+  [Move mutation-testing tools](https://github.com/equilibriumco/move-mutation-tools) and
   the DFINITY-funded
-  [Ethereum light client on ICP](https://github.com/eigerco/ethereum-canister).
+  [Ethereum light client on ICP](https://github.com/equilibriumco/ethereum-canister).
 
 The delivery team will be selected from these Equilibrium engineers:
 
