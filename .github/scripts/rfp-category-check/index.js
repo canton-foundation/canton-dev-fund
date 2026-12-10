@@ -15,6 +15,7 @@ const config = require('./config');
 const { client } = require('../shared/github');
 const { searchText, matchCategories } = require('./lib/match');
 const { noRfpComment } = require('./lib/messages');
+const { isOnlyIndividual } = require('../shared/proposal-type');
 
 const isProposal = f => config.paths.proposal.test(f.filename) && !config.paths.notProposal.test(f.filename);
 
@@ -24,6 +25,13 @@ async function run({ github, context, core }) {
 
   // 1. Should this PR be checked?
   if (gh.labels.some(l => config.labels.rfpPrefix.test(l))) return core.info('PR already has an RFP label');
+  // The applicant's choice wins: an individual initiative gets no RFP label,
+  // even if its text mentions RFP keywords. (If both boxes are ticked,
+  // intake-check flags it and we fall through to normal matching.)
+  if (isOnlyIndividual(pr.body)) {
+    await gh.setLabel(config.labels.needsCategory, false);
+    return core.info('Marked as an individual initiative; no RFP label applied');
+  }
   const file = (await gh.listFiles()).find(isProposal);
   if (!file) return core.info('No proposal file in this PR');
 

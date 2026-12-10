@@ -18,7 +18,7 @@ test('numbers below the header are ignored; keywords are the fallback', () => {
 });
 
 // ---- run() against a fake GitHub client
-function fake({ filename, md, labels = [], comments = [] }) {
+function fake({ filename, md, labels = [], comments = [], body = '' }) {
   const calls = [];
   const github = {
     paginate: async (fn, a) => (await fn(a)).data,
@@ -33,7 +33,7 @@ function fake({ filename, md, labels = [], comments = [] }) {
       },
     },
   };
-  const context = { repo: { owner: 'o', repo: 'r' }, payload: { pull_request: { number: 1, title: 'Proposal: X', body: '', labels: labels.map(name => ({ name })), user: { login: 'ada' }, head: { sha: 's', repo: { name: 'r', owner: { login: 'ada' } } } } } };
+  const context = { repo: { owner: 'o', repo: 'r' }, payload: { pull_request: { number: 1, title: 'Proposal: X', body, labels: labels.map(name => ({ name })), user: { login: 'ada' }, head: { sha: 's', repo: { name: 'r', owner: { login: 'ada' } } } } } };
   return { calls, args: { github, context, core: { info: () => {} } } };
 }
 
@@ -62,4 +62,19 @@ test('RFP added later: label applied, needs-rfp-category removed', async () => {
   const f = fake({ filename: 'rfps/security-assurance-incident-readiness/x.md', md: '| RFP | RFP 27 |', labels: ['needs-rfp-category'] });
   await run(f.args);
   assert.deepStrictEqual(f.calls, [['add', ['rfp-27:security-monitoring']], ['remove', 'needs-rfp-category']]);
+});
+
+const INDIVIDUAL = '**Proposal Type:**\n- [ ] RFP-aligned proposal\n- [x] Individual initiative\n';
+const BOTH = '**Proposal Type:**\n- [x] RFP-aligned proposal\n- [x] Individual initiative\n';
+
+test('individual initiative keeps its classification: no RFP label from keywords, no comment', async () => {
+  const f = fake({ filename: 'proposals/x.md', md: 'A wallet sdk for Canton', body: INDIVIDUAL });
+  await run(f.args);
+  assert.deepStrictEqual(f.calls, []);
+});
+
+test('both proposal types ticked: falls back to normal matching', async () => {
+  const f = fake({ filename: 'proposals/x.md', md: 'A wallet sdk for Canton', body: BOTH });
+  await run(f.args);
+  assert.deepStrictEqual(f.calls, [['add', ['rfp-14:wallet-dapp-tooling']]]);
 });

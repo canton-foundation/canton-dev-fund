@@ -4,6 +4,7 @@
 
 const config = require('../config');
 const { clean, isPlaceholder } = require('./text');
+const { proposalType } = require('../../shared/proposal-type');
 
 // "**Field:**  \nvalue" blocks -> { 'field': 'value' }
 function parseFields(text) {
@@ -32,8 +33,7 @@ function parsePullRequest({ title, body }) {
     has: key => key in fields,
     value,
     usesTemplate: /Development Fund Proposal Submission/i.test(text) || Object.keys(fields).length >= 4,
-    rfpAligned: /-\s*\[[xX]\]\s*RFP-aligned/.test(typeBlock),
-    individual: /-\s*\[[xX]\]\s*Individual initiative/.test(typeBlock),
+    ...proposalType(typeBlock),
   };
 }
 

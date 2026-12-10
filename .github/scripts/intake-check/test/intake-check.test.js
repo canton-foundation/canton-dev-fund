@@ -141,6 +141,13 @@ test('unfilled PR template fails, over-maximum fails', () => {
   assert.ok(fails(over).includes('max-amount'));
 });
 
+test('ticking both proposal types fails', () => {
+  const both = GOOD_BODY.replace('- [ ] Individual initiative', '- [x] Individual initiative');
+  const results = checkPr({ title: 'Proposal: Wallet Kit', body: both }, PATH, GOOD_MD);
+  assert.ok(fails(results).includes('pr-fields'));
+  assert.match(results.find(r => r.id === 'pr-fields').detail, /tick only one box/);
+});
+
 // ---- run() against a fake GitHub client
 
 function fakeGitHub({ files, md, labels = [], comments = [] }) {

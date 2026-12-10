@@ -23,6 +23,7 @@ function requiredFields({ pr }) {
   const fields = [...config.prRequiredFields, ...config.prOptionalRequiredFields.filter(([k]) => pr.has(k))];
   const missing = fields.filter(([k]) => !pr.value(k)).map(([, name]) => name);
   if (!pr.rfpAligned && !pr.individual) missing.push('Proposal Type (tick one box)');
+  if (pr.rfpAligned && pr.individual) missing.push('Proposal Type (tick only one box, not both)');
   if (pr.rfpAligned && !pr.value('rfp / roadmap area')) missing.push('RFP / Roadmap Area');
   if (missing.length) return fail('pr-fields', 'PR description fields', `Fill in: ${missing.join(', ')}.`);
   return pass('pr-fields', 'PR description fields', 'All required fields filled in.');
