@@ -9,7 +9,7 @@
 | Total Funding Request | Up to 5,760,000 CC base. Maintenance is priced separately at 330,000 CC per quarter for four quarters, 7,080,000 CC in all |
 | Project Duration | ~6 months engineering, adoption window to month 12, quarterly maintenance |
 | Status | Submitted |
-| PR | Pending. Replaces [#747](https://github.com/canton-foundation/canton-dev-fund/pull/747), [#748](https://github.com/canton-foundation/canton-dev-fund/pull/748), [#749](https://github.com/canton-foundation/canton-dev-fund/pull/749) and [#861](https://github.com/canton-foundation/canton-dev-fund/pull/861) |
+| PR | [#1363](https://github.com/canton-foundation/canton-dev-fund/pull/1363) |
 | Created | 2026-12-10 |
 | Approved | Pending |
 | Label | node-deployment-operations |
