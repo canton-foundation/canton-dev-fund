@@ -1,0 +1,14 @@
+{
+  "name": "canton-dev-fund-checks",
+  "private": true,
+  "description": "Local commands for the proposal PR checks in .github/scripts. No dependencies.",
+  "scripts": {
+    "test": "node --test */test/*.test.js",
+    "check": "node intake-check/cli.js",
+    "check:fails": "node intake-check/cli.js --fails",
+    "check:json": "node intake-check/cli.js --json"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
