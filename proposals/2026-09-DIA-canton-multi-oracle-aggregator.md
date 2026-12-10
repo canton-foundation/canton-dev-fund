@@ -9,8 +9,8 @@
 **Proposal Type:** RFP-aligned proposal  
 **RFP / Roadmap Area:** RFP-13: Payments and DeFi  
 **Champion:** Srikanth, BitDynamics, [@srikanth-bitdynamics](https://github.com/srikanth-bitdynamics)  
-**Total Funding Request:** Up to 8,400,000 CC<br>
-**Project Duration:** Six months total, including the 12-week engineering delivery and the MainNet adoption evidence period  
+**Total Funding Request:** Up to 7,850,000 CC<br>
+**Project Duration:** Up to 21 months from grant approval, with production adoption targeted within 18 months and a final forfeiture deadline at 21 months
 **Label:** `financial-workflows-composability`, `rfp-13:payments-defi`
 
 # Abstract
@@ -72,6 +72,16 @@ These components may therefore be composed as follows:
 4. Canton applications consume the resulting accepted value through a consistent interface.
 
 A payload delivered through CAPS that implements the approved Canton/Kaiko Oracle Data Standard can therefore be consumed by the aggregator without redefining either upstream interface.
+
+The Multi-Oracle Aggregator will be delivered as an open-source common good for Canton and is designed so that additional oracle providers do not need to distribute their data to DIA or publish into a shared DIA-operated contract. Instead, each adopting application connects the provider paths it is already authorized to use.
+
+Canton does not expose application contract data as a globally readable public state. Oracle observations are delivered only to entitled parties, such as contract signatories and observers, and can be shared with other parties only through explicit disclosure.
+
+The aggregator is built for this model. DIA delivers the open-source contracts, provider interfaces and deployment tooling under this grant, and each adopting application hosts and operates its own instance. The aggregator applies the same verification, quorum, freshness and deviation rules to all connected provider paths. DIA's feeds are one of those available paths. DIA does not consume or redistribute other providers' data and does not need access to an adopter's credentials. Each adopter is responsible for the permissions required for every path it connects.
+
+The first live secondary path DIA plans to support is Chainlink Data Streams. Palladium's open-source canton-oracle-kit verifies signed Chainlink reports on-ledger against Chainlink's own verifier. Any adopting application with Chainlink Data Streams access can feed those verified reports into its aggregator instance, with each report's signatures checked before the aggregator accepts it.
+
+Mock providers may be used through Milestone 4 for implementation and testing. At Milestone 5, an adopter qualifies only if its production integration runs at least two live, authorized provider paths from distinct oracle providers.
 
 There are two available configurations: consensus mode and guardian mode. Both are explained in more detail below.
 
@@ -151,60 +161,58 @@ The Multi-Oracle Aggregator introduces no change to the Canton protocol, Global 
 * Event indexer and health dashboard or equivalent status view.  
 * SDK helpers, deployment scripts, test harnesses, reference consumer contracts, and configuration examples.  
 * DevNet and TestNet deployments using an operational Canton node.  
-* Independent security review and remediation of material findings.  
-* MainNet reference deployment with qualifying multi-provider feeds and at least one Canton application integration or formally documented production pilot.  
+* Automated testing, load and failure testing, governance testing, and release-candidate validation.
+* Production MainNet deployments by qualifying independent Canton applications, each using at least two live, authorized provider paths from distinct oracle providers.
 * Architecture guide, integration documentation, operator runbook, security assumptions, incident response procedure, and maintenance plan.
 
 # Milestones, Acceptance Criteria, and Funding
 
-Funding request: Up to 8,400,000 CC, consisting of 6,400,000 CC for Milestones 1 through 4 and up to 2,000,000 CC in adoption-linked funding for Milestone 5. Milestone 5 is paid incrementally at 200,000 CC per qualifying active MainNet feed, capped at 10 feeds. The maximum request is fixed in CC and does not use a USD peg, TWAP adjustment, or automatic volatility adjustment. Internal USD equivalents may be used for project planning only and will not change milestone payments. Funded engineering delivery is planned for 12 weeks: six weeks of specification, build, and TestNet preparation; two weeks of independent security review and remediation; and four weeks of MainNet deployment and initial adoption. The full grant term is six months from project start. Milestone 5 adoption evidence may be submitted during the remaining grant term so each qualifying feed can complete its required 30-day operating period and committee review.
+Funding request: Up to 7,850,000 CC, consisting of 4,650,000 CC for Milestones 1 through 4 and up to 3,200,000 CC in adoption-linked funding for Milestone 5. Milestone 5 is paid incrementally at 320,000 CC per qualifying independent production application, for up to 10 applications. This places approximately 40.8% of the revised grant behind demonstrated production adoption. Any adoption funding not earned by the final deadline will be forfeited.
 
-![Twelve-week delivery schedule](2026-09-DIA-multi-oracle-aggregator-delivery-schedule.png)
+![Milestone delivery and forfeiture schedule](2026-09-DIA-multi-oracle-aggregator-delivery-schedule.png)
 
-*Figure 2. Week-by-week delivery plan showing the smart-contract, full-stack, and independent-review workstreams.*
+*Figure 2. Committed milestone delivery and forfeiture schedule. Milestones 2 through 4 are measured from acceptance of the preceding milestone; Milestone 5 is measured from grant approval.*
 
-| Milestone | Timing | Deliverables | Objective acceptance criteria | Funding |
-| :---- | :---- | :---- | :---- | :---- |
-| 1. Specification and Canton architecture | Week 1 | Technical specification, Daml data model, authorization and disclosure model, focused threat model, Canton/Kaiko Oracle Data Standard integration plan, RedStone CAPS composition plan, test plan, and operating responsibility matrix | Public specification repository; aggregator interfaces and state transitions documented; authorization roles and operational assumptions documented; Daml prototype compiles; committee/champion review comments addressed | 850,000 CC |
-| 2. Functional DevNet prototype | Weeks 2-3 | Provider registry, observation contracts, freshness/deviation validation, consensus mode, guardian mode, governance flows, Healthy and QuorumLost status events, and reference consumer | Reproducible DevNet deployment; transaction evidence for healthy and quorum-lost states; two-of-three consensus demonstration; primary-plus-two-guardian demonstration; negative tests reject unauthorized, stale, out-of-bounds, and divergent observations | 1,700,000 CC |
-| 3. Complete TestNet implementation | Weeks 4-6, followed by a 14-day evidence run that may overlap the security-review window | Production-oriented ingestion service; DIA connector; at least two additional provider or deterministic mock-provider connectors; monitoring/indexer; SDK helpers; deployment tooling; configurable authorization; node operations | At least 14 consecutive days of TestNet operation; at least 10 live or representative feed configurations using DIA inputs, matching third-party live inputs where available, and deterministic mock-provider inputs for coverage gaps; three provider paths; at least 5,000 aggregator transactions, defined as provider observations plus aggregator evaluations; documented provider disable and replacement without changing the consumer interface; dashboard reports provider health and aggregator state; integration tests and CI published | 2,550,000 CC |
-| 4. Security, reliability, and release candidate | Weeks 7-8 | Independent security review, remediation, load and failure testing, operator runbook, incident response, integration guide, reference configurations, and release candidate | Audit report delivered to the committee and publishable summary released; all critical/high findings remediated; fault tests demonstrate healthy and quorum-lost status handling, relayer interruption, governance time-delay enforcement, cancellation, and recovery behavior; release candidate tagged under the stated open-source license | 1,300,000 CC |
-| 5. MainNet deployment and feed adoption | Begins after Milestone 4 acceptance; adoption evidence accepted through the end of the six-month grant term | Canton MainNet reference deployment, active multi-provider feed configurations, public monitoring, final documentation, maintenance handoff, and application integration support | Up to 10 qualifying MainNet feed configurations accepted individually. Each qualifying feed must satisfy the MainNet Feed Adoption Requirements below and receive final committee acceptance. | Up to 2,000,000 CC, paid at 200,000 CC per qualifying active MainNet feed, capped at 10 feeds |
+| Milestone | Estimated delivery | Committed forfeiture deadline | Deliverables | Objective acceptance criteria | Funding |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| 1. Specification and Canton architecture | Within 6 weeks of grant approval and project kickoff | 3 months after estimated delivery | Technical specification, Daml data model, authorization and disclosure model, focused threat model, Canton/Kaiko Oracle Data Standard integration plan, RedStone CAPS composition plan, test plan, and operating responsibility matrix | Public specification repository; aggregator interfaces and state transitions documented; authorization roles and operational assumptions documented; Daml prototype compiles; committee/champion review comments addressed | 675,000 CC |
+| 2. Functional DevNet prototype | Within 8 weeks of Milestone 1 acceptance | 3 months after estimated delivery | Provider registry, observation contracts, freshness/deviation validation, consensus mode, guardian mode, governance flows, Healthy and QuorumLost status events, and reference consumer | Reproducible DevNet deployment; transaction evidence for healthy and quorum-lost states; two-of-three consensus demonstration; primary-plus-two-guardian demonstration; negative tests reject unauthorized, stale, out-of-bounds, and divergent observations | 1,350,000 CC |
+| 3. Complete TestNet implementation | Within 10 weeks of Milestone 2 acceptance | 3 months after estimated delivery | Production-oriented ingestion service; DIA connector; compatibility with Palladium's Canton Oracle Kit for Chainlink Data Streams; at least one additional provider or deterministic mock-provider connector; monitoring/indexer; SDK helpers; deployment tooling; configurable authorization; node operations | At least 14 consecutive days of TestNet operation; at least 10 live or representative feed configurations using DIA inputs, matching third-party live inputs where available, and deterministic mock-provider inputs for coverage gaps; three provider paths; at least 5,000 aggregator transactions, defined as provider observations plus aggregator evaluations; documented provider disable and replacement without changing the consumer interface; dashboard reports provider health and aggregator state; integration tests and CI published | 2,025,000 CC |
+| 4. Reliability and release candidate | Within 6 weeks of Milestone 3 acceptance | 3 months after estimated delivery | Focused threat model, automated testing, load and failure testing, governance testing, operator runbook, incident response, integration guide, reference configurations, and release candidate | Focused threat model and automated test suite published; fault tests demonstrate healthy and quorum-lost status handling, relayer interruption, governance time-delay enforcement, cancellation, and recovery behavior; operational runbooks and incident-response documentation delivered; release candidate tagged under the stated open-source license | 600,000 CC |
+| 5. Production adoption | Within 18 months of grant approval | 21 months after grant approval | Production aggregator deployments operated by qualifying independent applications; public monitoring and verification evidence; final documentation; maintenance handoff; application integration support | Each qualifying application must satisfy the Production Adoption Requirements below and receive Tech & Ops Committee acceptance. | Up to 3,200,000 CC, paid at 320,000 CC per qualifying independent production application, for up to 10 applications |
 
-## Milestone 5 MainNet Feed Adoption Requirements
+Funding associated with a milestone will be forfeited if the milestone is not completed by its forfeiture deadline, unless an extension is approved in writing beforehand. Milestone 5 will be accepted incrementally, with any unearned funding forfeited 21 months after grant approval.
 
-Milestone 5 links funding directly to demonstrated use of the open-source Multi-Oracle Aggregator on Canton MainNet. DIA may earn 200,000 CC for each qualifying active MainNet feed configuration accepted by the Tech & Ops Committee, up to a maximum of 10 feeds and 2,000,000 CC.
+## Milestone 5 Production Adoption Requirements
 
-A qualifying MainNet feed must:
+Milestone 5 links funding directly to demonstrated production use of the open-source Multi-Oracle Aggregator on Canton MainNet. DIA may earn 320,000 CC for each qualifying independent production application accepted by the Tech & Ops Committee, for up to 10 applications and 3,200,000 CC.
 
-* be deployed through the Multi-Oracle Aggregator on Canton MainNet;  
-* operate in Consensus mode or Guardian mode using at least two live, authorized oracle-provider paths;  
-* use production data inputs rather than deterministic mock providers;  
-* operate continuously for at least 30 consecutive days;  
-* record at least 1,000 feed-specific aggregator transactions during that period, defined as provider observations plus aggregator evaluations;  
-* expose public deployment identifiers and sufficient monitoring evidence to verify its operation and Healthy or QuorumLost status;  
-* be included in a production application integration or a documented pilot with a named Canton ecosystem participant; and  
-* receive individual acceptance from the Tech & Ops Committee.
+For Milestone 5, each qualifying application must:
 
-Multiple qualifying feeds may be used by the same application or ecosystem participant, provided that each feed represents a distinct asset, rate, index, or other independently configured data product and separately satisfies all acceptance requirements.
+* be a named application operating in production on Canton MainNet;
+* be operated by a company unaffiliated with DIA;
+* not receive any grant funds or adoption payments from this proposal;
+* use the aggregator within an active production workflow;
+* operate with at least two live, authorized provider paths from distinct oracle providers; and
+* provide sufficient evidence for the Tech & Ops Committee to verify the integration.
 
-A feed does not qualify solely because it has been configured or deployed. It must demonstrate active multi-provider operation, verifiable MainNet activity, and use by a named application or pilot. Mock-provider activity, TestNet activity, inactive configurations, and configurations using only one live provider do not qualify for Milestone 5 funding.
+Each independent application may qualify once for a payment of 320,000 CC. DIA will prioritize Featured apps where available and identify each application's Featured-app status in the submitted evidence.
 
-Payments may be accepted and released incrementally as individual feeds satisfy these requirements. Unearned amounts remaining after the Milestone 5 acceptance period will not be payable and will return to the Development Fund allocation.
+Mock-provider activity, TestNet activity, inactive configurations, and configurations using only one live provider do not qualify for Milestone 5 funding. Payments may be accepted and released incrementally as applications satisfy these requirements. Any adoption funding not earned by the final deadline will be forfeited.
 
 ## Funding breakdown
 
 | Funding component | Amount |
 | :---- | :---- |
-| Milestones 1-4: specification, implementation, testing, security review, and release | 6,400,000 CC |
-| Milestone 5: qualifying MainNet feed adoption | Up to 2,000,000 CC (200,000 CC per qualifying feed) |
-| Maximum funding request | 8,400,000 CC |
+| Milestones 1-4: specification, implementation, testing, reliability, and release | 4,650,000 CC |
+| Milestone 5: qualifying independent production application adoption | Up to 3,200,000 CC (320,000 CC per qualifying application) |
+| Maximum funding request | 7,850,000 CC |
 
-Milestone 4 includes an estimated 550,000 CC for the independent security review and remediation. The reviewer and final scope will be selected in consultation with the Canton team. If the accepted quote exceeds that estimate, the audit scope or allocations within Milestones 1 through 4 will be adjusted to remain within the approved 6,400,000 CC core-delivery amount unless the committee separately approves an amendment.
+The revised Milestone 4 does not include an external or independent audit. If a production adopter or the Tech & Ops Committee later requires an independent audit, DIA will submit a separate security-audit grant with a defined scope, budget, and reviewer.
 
-## Volatility Stipulation
+## Volatility Re-evaluation
 
-The approved project duration is six months and milestone payments are fixed in Canton Coin. If Committee-requested scope changes extend the project beyond six months, any remaining milestones will be renegotiated to account for significant USD/CC price volatility before the extended work proceeds.
+At nine months after grant approval, DIA and the Tech & Ops Committee may review the remaining unearned and unminted Milestone 5 funding in light of significant CC/USD volatility. Milestones 1-4 and any Milestone 5 payments accepted before that review will remain fixed and will not be subject to adjustment or clawback. Any adjustment will apply only to future Milestone 5 payments and require written agreement. If no adjustment is agreed, the original CC amounts will remain unchanged.
 
 No portion of the grant is intended to subsidize a proprietary DIA-only aggregator. The funded aggregator contracts, provider interfaces, tests, deployment tooling, and documentation will remain usable by other oracle and data providers.
 
@@ -213,21 +221,20 @@ No portion of the grant is intended to subsidize a proprietary DIA-only aggregat
 The project will create ecosystem value in four ways:
 
 * **Security and resilience:** applications gain explicit quorum, freshness, deviation, and provider-health controls rather than depending on a single feed path.  
-* **Lower integration cost:** builders integrate one stable interface and reuse audited validation behavior across assets and applications.  
+* **Lower integration cost:** builders integrate one stable interface and reuse tested validation behavior across assets and applications.
 * **Provider flexibility:** providers can be added, disabled, or replaced behind the aggregator, reducing switching costs and allowing applications to update their oracle configuration without changing the consumer-facing interface.  
 * **Reusable controls:** Canton applications can reuse the same health states, monitoring events, and validation logic across supported feeds rather than rebuilding these controls independently.
 
 Primary success metrics are:
 
-* up to 10 qualifying active MainNet feed configurations, each using at least two live authorized oracle-provider paths;  
-* at least 30 consecutive days of verifiable operation for each accepted feed;  
-* at least 1,000 feed-specific aggregator transactions for each accepted feed, defined as provider observations plus aggregator evaluations;  
-* production integration or documented pilot use by at least one named Canton ecosystem participant;  
-* individual Tech & Ops Committee acceptance for each feed receiving adoption-linked funding;  
+* up to 10 qualifying independent applications operating in production on Canton MainNet;
+* at least two live, authorized provider paths from distinct oracle providers for each qualifying application;
+* active production use of the aggregator by each qualifying application;
+* sufficient evidence for the Tech & Ops Committee to verify each integration;
+* identification of each qualifying application's Featured-app status;
 * a demonstrated provider replacement without a consumer-interface migration;  
 * at least three distinct input paths in testing, including DIA and two independent provider or test paths;  
-* public documentation, monitoring evidence, and reproducible deployment tooling; and  
-* no unresolved critical or high-severity audit findings at release.
+* public documentation, monitoring evidence, and reproducible deployment tooling.
 
 # Differentiation and Cost Efficiency
 
@@ -235,9 +242,9 @@ Current Canton data proposals establish important building blocks, including com
 
 The Multi-Oracle Aggregator fills that gap. It is an application-layer decision and resilience component that can sit above compatible provider feeds and data standards. Instead of requiring every lending market, collateral workflow, or financial application to implement its own quorum, freshness, deviation, provider-health, and status logic, Canton developers can integrate one reusable control layer.
 
-The proposal requests 6,400,000 CC for the specification, implementation, testing, security review, and MainNet release of the open-source Multi-Oracle Aggregator. Up to an additional 2,000,000 CC is earned only through verified MainNet adoption, paid at 200,000 CC per qualifying multi-provider feed. This structure aligns a meaningful portion of funding with measurable ecosystem use rather than software delivery alone.
+The proposal requests 4,650,000 CC for the specification, implementation, testing, reliability work, and release of the open-source Multi-Oracle Aggregator. Up to an additional 3,200,000 CC is earned only through verified production adoption, paid at 320,000 CC per qualifying independent application. This places approximately 40.8% of the revised grant behind measurable ecosystem use rather than software delivery alone.
 
-Because the Aggregator is provider-neutral and released as open-source infrastructure, qualifying feeds may combine DIA with any compatible oracle provider. The adoption milestone therefore rewards the expansion of reusable multi-provider oracle infrastructure on Canton rather than exclusive use of DIA data.
+Because the Aggregator is provider-neutral and released as open-source infrastructure, qualifying applications may combine DIA with any compatible oracle provider they are authorized to access. The adoption milestone therefore rewards the expansion of reusable multi-provider oracle infrastructure on Canton rather than exclusive use of DIA data.
 
 The proposal should not be evaluated as a substitute for all provider-specific oracle work. Its value is that every existing and future provider integration becomes safer and easier to consume through a common Canton-native control layer.
 
@@ -246,8 +253,8 @@ The proposal should not be evaluated as a substitute for all provider-specific o
 After the grant period:
 
 * DIA will maintain the open-source aggregator, provider interfaces, DIA ingestion path, documentation, and monitoring components;  
-* an operational Canton node will host the reference deployment under separately documented operating terms;  
-* application teams will be able to deploy and govern their own aggregator instances without using DIA as a provider;  
+* each adopting application will host and operate its own aggregator instance using provider paths it is authorized to access;
+* DIA will not require access to an adopter's third-party provider credentials or rights;
 * new transporter and source connectors can be contributed through the public repository; and  
 * upgrades will follow semantic versioning, migration notes, CI testing, and a disclosed vulnerability process.
 
@@ -281,8 +288,8 @@ Third-party libraries and connectors will retain their applicable licenses. Any 
 * Global Synchronizer Foundation Tokenomics Committee approval, assumed to require approximately two weeks.  
 * IP allowlisting for DevNet, TestNet, and MainNet separately, with an expected turnaround of two to seven days per environment.  
 * Availability of Daml and Canton SDK capabilities needed for the selected authorization and disclosure design.  
-* Availability of one or more named Canton ecosystem participants for production integrations or documented pilots. The same participant may support multiple qualifying feeds, provided each feed independently satisfies the Milestone 5 acceptance requirements.  
-* Independent security reviewer availability.  
+* Availability of named, independent Canton applications for qualifying production integrations.
+* Each adopter obtaining and maintaining the subscriptions, licenses, credentials, Canton permissions, and other rights required for every provider path it connects.
 * Permission or publicly documented interfaces for any named third-party provider connector.
 
 No change to the Canton protocol or Global Synchronizer is required.
