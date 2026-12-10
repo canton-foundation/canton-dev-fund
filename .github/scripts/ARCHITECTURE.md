@@ -43,6 +43,48 @@ flowchart TD
 and read the proposal through the GitHub API as text. Code in the PR is
 never run, even though the workflows have write access.
 
+## What happens on one push
+
+The same flow as a sequence: who talks to whom, in order, when an applicant
+pushes to a proposal PR. Both workflows run side by side; the intake check is
+shown in full, and the RFP check follows the same pattern.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Applicant
+    participant GH as GitHub
+    participant WF as Workflow runner
+    participant S as Check script<br/>(from base branch)
+    participant API as GitHub API
+
+    A->>GH: Push to proposal PR (proposals/ or rfps/)
+    GH->>WF: pull_request_target event<br/>(intake-check + rfp-category-check)
+    Note over WF: Older run for the same PR<br/>is cancelled (concurrency)
+    WF->>WF: Check out .github/scripts<br/>from the BASE branch only
+    WF->>S: run({ github, context, core })
+
+    S->>API: List the PR's files
+    API-->>S: Files changed
+    alt No new proposal file, or skip-intake-check label
+        S-->>WF: Stop, nothing to check
+    else New proposal found
+        S->>API: Read the proposal file (as text)
+        API-->>S: Markdown content
+        S->>S: Parse PR + proposal, run ~19 checks,<br/>build comment (with beta notice)
+        S->>API: Find the bot's existing comment (by marker)
+        alt No comment yet
+            S->>API: Create comment
+        else Comment exists and changed
+            S->>API: Edit comment in place
+        end
+        S->>API: Add or remove needs-info
+    end
+
+    API-->>A: Comment + labels appear on the PR
+    Note over A,API: Applicant fixes and pushes again,<br/>and the same comment refreshes
+```
+
 ## Low level
 
 What each script does, step by step, and which file does it. Both checks
