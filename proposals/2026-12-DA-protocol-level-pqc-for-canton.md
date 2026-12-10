@@ -6,8 +6,8 @@
 | **Organization** | Digital Asset |
 | **RFP** | 23. Validator and Shared Infrastructure Security and Resilience|
 | **Champion** | Digital Asset |
-| **Total Funding Request** | 30,350,000 CC |
-| **Project Duration** | Dec 26 to H2 2027 |
+| **Total Funding Request** | 15,250,000 CC |
+| **Project Duration** | Dec 26 to July 2027 |
 | **Status** | Proposal |
 | **PR** |  |
 | **Created** | 2026-12-07 |
@@ -44,7 +44,6 @@ New schemes are asymmetric encryption with X-Wing and ML-KEM-1024, and signing w
 * **Dec 19th, 2026:** Enable ML-DSA-65 for protocol signing on 0.10.6 / 3.7.7
 * **May 8th, 2027 (0.14 Mainnet LSU):** New crypto schemes enabled on Mainnet.
 * **July (0.16 Mainnet LSU):** All security milestones are fully covered.
-* **H2 2027:** Performance improvements.
 
 ### 4. Key Inventory
 
@@ -147,29 +146,20 @@ Node operators and parties must re-sign their namespace delegations and update t
   * Runbooks for super validators, validators, parties, wallet providers and exchanges, and app developers.
   * Documentation examples and key usage documentation updated to PQC defaults.
 
-### M9: Performance Optimization
-
-* **Focus:** Reduce the performance impact of the larger and more complex PQC signatures through signature reduction and better batching. Session signing and encryption keys already reduce the overhead of larger, more expensive PQC algorithms. The milestone delivers additional improvements to overcompensate for the impact.
-* **Estimated Delivery:** H2 2027.
-* **Deliverables:**
-  * Replace multiple signatures per submission request with a single, Merkle tree-based signature on the submission request.
-  * Reuse sequencer signatures across consecutive events.
-
 ## Funding
 
-* **Total Funding Request:** 30,350,000 CC
+* **Total Funding Request:** 15,250,000 CC
 
 ### Payment Breakdown by Milestone
 
-* **M1 (Early ML-DSA Rollout):** 2,900,000 CC upon final release and acceptance.
-* **M2 (New Cryptographic Schemes):** 4,850,000 CC upon final release and acceptance.
-* **M3 (Security Audit):** 1,950,000 CC upon final release and acceptance.
-* **M4 (Namespace Key Retirement):** 4,450,000 CC upon final release and acceptance.
-* **M5 (Transport (TLS) Hardening):** 1,800,000 CC upon final release and acceptance.
-* **M6 (JWT Hardening):** 2,250,000 CC upon final release and acceptance.
-* **M7 (Daml DA.Crypto Extension with ML-DSA):** 1,400,000 CC upon final release and acceptance.
-* **M8 (Ecosystem Products, Documentation and Runbooks):** 1,800,000 CC upon final release and acceptance.
-* **M9 (Performance Optimization):** 8,950,000 CC upon final release and acceptance.
+* **M1 (Early ML-DSA Rollout):** 2,150,000 CC upon final release and acceptance.
+* **M2 (New Cryptographic Schemes):** 3,300,000 CC upon final release and acceptance.
+* **M3 (Security Audit):** 1,400,000 CC upon final release and acceptance.
+* **M4 (Namespace Key Retirement):** 3,200,000 CC upon final release and acceptance.
+* **M5 (Transport (TLS) Hardening):** 1,300,000 CC upon final release and acceptance.
+* **M6 (JWT Hardening):** 1,600,000 CC upon final release and acceptance.
+* **M7 (Daml DA.Crypto Extension with ML-DSA):** 1,000,000 CC upon final release and acceptance.
+* **M8 (Ecosystem Products, Documentation and Runbooks):** 1,300,000 CC upon final release and acceptance.
 
 ### Timeline Risk Management
 
