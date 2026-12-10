@@ -17,7 +17,7 @@ There are two tools around it, but neither answers the operational questions. `d
 
 **canton-upgrade** closes that gap with eight commands: `validate`, `rehearse`, `vet-status`, `pin`, `status`, `migrate`, `unvet` and `gate`. It follows the operational sequence in the official Upgrade Deployment and Smart Contract Upgrades in Production guides, and turns the production checklist into commands a developer can run and a CI pipeline can block on.
 
-It is the companion to `canton-deploy` (Daml Deployment Toolkit, PR #322): `canton-deploy` handles the first deploy, `canton-upgrade` handles every release after it. It is implemented as a Node.js/TypeScript DPM component (Node.js 18+), published to an OCI registry and installed via `dpm install package`.
+It is the companion to `canton-deploy` (Daml Deployment Toolkit, PR #322): `canton-deploy` handles the first deploy, `canton-upgrade` handles every release after it. It is implemented as a Node.js/TypeScript DPM component (Node.js 22+), published to an OCI registry and installed via `dpm install package`.
 
 **Out of scope:** `dpm upgrade-check` remains the static compatibility check and is not wrapped. `damlc` remains the compiler, `daml-script` the script engine, DPM the package manager. The component never uploads or vets on a real network, only `rehearse` uploads, and only on a local sandbox.
 
@@ -276,6 +276,7 @@ No backward compatibility impact. The component is additive, read-only on real n
   - `vet-status` warning when one package name and version map to more than one package id, demonstrated on LocalNet with two builds of the same version.
   - Per-network record at `.canton/<network>.json`. Live fields refreshed from the participant, with drift reported. `migrate` and `unvet` history is append-only. `rehearse` does not write the file.
   - `upgrade-pin.json` and per-network record formats documented.
+  - Repo published under Apache 2.0.
   - Value metric: at least one external Canton-builder team (outside LYNC) running the MVP against their own upgrade by milestone end.
 
 ### Milestone 2: *(Full upgrade lifecycle, Documentation, OCI Distribution)*
@@ -291,7 +292,6 @@ No backward compatibility impact. The component is additive, read-only on real n
   - Published list of tested Canton versions, including 3.4 vetting behaviour.
   - Public OCI registry release of the component, versioned against Canton SDKs with a documented release process.
   - Complete developer documentation: installation, configuration, every command, the release sequence, writing a `setup` script and an `Upgrade` choice, and CI usage. Hosted at [docs.lync.world](https://docs.lync.world/) and at a Foundation-approved location.
-  - Repo published under Apache 2.0.
   - Value metric: at least one Canton application provider using the component for a real upgrade on TestNet or MainNet by milestone end.
 
 ### Milestone 3: *(GTM and Ecosystem Adoption)*
@@ -299,7 +299,6 @@ No backward compatibility impact. The component is additive, read-only on real n
 - **Estimated Delivery:** 2 weeks after milestone 2
 - **Focus:** Go-to-market for the completed upgrade component, and adoption on production networks.
 - **Deliverables / Value Metrics:**
-  - Value metric: at least one Canton application provider using the component for a real upgrade on TestNet or MainNet, with its per-network record shared as evidence, by milestone end.
   - Announcement coordination via @lyncworld (74K+ followers) and @bhushanvishwas (17.7K followers).
   - Inclusion of Canton Foundation branding within the component as a grant recipient.
   - "Upgrade your Daml package on Canton without downtime" tutorial with an example repository holding a v1 and v2 package, a `setup` script and an `Upgrade` choice.
@@ -322,7 +321,7 @@ Project-specific acceptance conditions:
 - All code released in a public GitHub repository before any milestone payment.
 - OCI component release (at Milestone 2) and docs published.
 - `upgrade-pin.json` and per-network record formats documented and stable from Milestone 1.
-- Canton SDK compatibility: the component will track the latest Canton SDK major within 60 days of any new release during the grant period.
+- Canton SDK compatibility: The component will track the latest Canton SDK major within 60 days of any new release throughout the grant and the six-month post-delivery maintenance period.
 
 ---
 
@@ -379,7 +378,7 @@ After building `canton-deploy` for the first deploy, upgrades were the next wall
 
 **Why a separate component instead of extending `canton-deploy`?**
 
-Deploying and upgrading are different jobs with different risk. `canton-deploy` uploads and vets. `canton-upgrade` deliberately never uploads or vets on a real network, so it can run in CI and against MainNet as a checker without the power to change topology. Keeping them separate keeps that guarantee simple.
+Deploying and upgrading are different jobs with different risk. canton-deploy uploads and vets. canton-upgrade does not upload a DAR or add a vetting on a real network, so validate, vet-status, status, and gate can run in CI and against MainNet as a checker. unvet is the exception: it removes a vetting. Keeping the tools separate keeps upload and vetting on canton-deploy.
 
 **Why not wrap `dpm upgrade-check`?**
 
