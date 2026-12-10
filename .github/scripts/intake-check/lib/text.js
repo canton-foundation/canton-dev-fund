@@ -26,12 +26,32 @@ function isPlaceholder(v) {
 
 // "1,270,000 CC" -> 1270000, "500K" -> 500000, "1.2M CC" -> 1200000
 function parseAmount(text) {
-  if (!text) return null;
-  const m = clean(text).replace(/ /g, ' ')
-    .match(/(\d{1,3}(?:[,\s]\d{3})+|\d+(?:\.\d+)?)\s*([kKmM])?(?![\w.])/);
+  if (text == null) return null;
+
+  const s = clean(String(text))
+    .replace(/[\u00A0\u202F]/g, ' ');
+
+  const token = s.match(/[+-]?(?:\d[\d., \t]*|\.\d+)(?:[kKmM])?/);
+  if (!token) return null;
+
+  const value = token[0].trim();
+  const start = token.index;
+  const end = start + value.length;
+
+  if (/[\w.,+-]/.test(s[start - 1] || '') ||
+      /[\w.,+-]/.test(s[end] || '')) {
+    return null;
+  }
+
+  const m = value.match(/^((?:\d{1,3}(?:,\d{3})+|\d{1,3}(?:[ \t]+\d{3})+|\d+)(?:\.\d+)?)[ \t]*([km])?$/i);
   if (!m) return null;
-  let n = parseFloat(m[1].replace(/[,\s]/g, ''));
-  if (m[2]) n *= m[2].toLowerCase() === 'k' ? 1e3 : 1e6;
+
+  let n = Number(m[1].replace(/[, \t]/g, ''));
+
+  if (m[2]) {
+    n *= m[2].toLowerCase() === 'k' ? 1e3 : 1e6;
+  }
+
   return Number.isFinite(n) ? n : null;
 }
 
