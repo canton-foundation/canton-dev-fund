@@ -49,6 +49,7 @@ test('no RFP under proposals/: comment only, as an individual initiative', async
   await run(f.args);
   assert.deepStrictEqual(f.calls.map(c => c[0]), ['comment']);
   assert.match(f.calls[0][1], /individual initiative/);
+  assert.match(f.calls[0][1], /^<!-- rfp-category-check -->\n> 🧪 \*\*Beta:\*\*/);
 });
 
 test('comments only once', async () => {

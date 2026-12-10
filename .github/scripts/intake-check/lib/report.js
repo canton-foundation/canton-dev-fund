@@ -3,6 +3,7 @@
 'use strict';
 
 const config = require('../config');
+const { withBeta } = require('../../shared/beta');
 
 const ICON = { pass: '✅', fail: '❌', warn: '⚠️' };
 const ORDER = { fail: 0, warn: 1, pass: 2 };
@@ -13,8 +14,7 @@ function renderComment({ author, path, results }) {
   const intro = failing
     ? `@${author}, thanks for your proposal. A few required items are missing, so this PR is labeled \`${config.labels.needsInfo}\`. Update the PR and this comment refreshes on every push. Once everything passes, the label comes off and the proposal moves to \`Needs Champion\`.`
     : 'All required items are present. A reviewer will move this proposal to `Needs Champion`.';
-  return [
-    config.marker,
+  return withBeta(config.marker, [
     '### Dev Fund intake check',
     '',
     intro,
@@ -26,7 +26,7 @@ function renderComment({ author, path, results }) {
     ...sorted.map(r => `| ${ICON[r.status]} | ${r.label} | ${r.detail.replace(/\|/g, '\\|').replace(/\n/g, ' ')} |`),
     '',
     '_✅ passed · ❌ required, please fix · ⚠️ worth a look, not blocking. These are automated format checks only; they say nothing about whether the proposal will be funded._',
-  ].join('\n');
+  ].join('\n'));
 }
 
 // For terminal output (cli.js)

@@ -8,7 +8,7 @@ from the base branch and calls the script's `run()` through
 |---|---|---|
 | `intake-check/` | `workflows/intake-check.yml` | Formal checks on new proposals; one comment, `needs-info` label |
 | `rfp-category-check/` | `workflows/rfp-category-check.yml` | Adds the RFP label; asks for the RFP if none is found |
-| `shared/` | | GitHub calls used by both |
+| `shared/` | | GitHub calls used by both, and the beta notice (`beta.js`) on every bot comment |
 
 Each check folder has the same layout: `index.js` (the steps), `config.js`
 (settings), `lib/` (helpers) and `test/`.

@@ -174,6 +174,7 @@ test('run: incomplete PR gets one comment and needs-info', async () => {
   await ic.run({ github: gh.api, context: ctx(GOOD_BODY), core });
   assert.deepStrictEqual(gh.calls.map(c => c[0]), ['create', 'addLabels']);
   assert.match(gh.calls[0][1].body, /❌ \| Required sections/);
+  assert.match(gh.calls[0][1].body, /^<!-- dev-fund-intake-check -->\n> 🧪 \*\*Beta:\*\*/);
 });
 
 test('run: fixed PR updates the same comment and removes needs-info', async () => {
