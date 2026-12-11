@@ -8,7 +8,7 @@
 | **Created** | 2026-08-17 |
 | **Proposal Type** | RFP-aligned |
 | **RFP / Roadmap Area** | RFP 13, Payments and DeFi (Financial Markets, Standards & Verification) |
-| **Champion** | Gabi Tuinaite, BitSafe |
+| **Champion** | Gabi Tuinaite, BitSafe ([@gabitu7](https://github.com/gabitu7)) |
 | **Total Funding Request** | 1,560,870 CC (≈ $150,000 at $0.0961/CC, CoinGecko, 27 October 2026) |
 | **Project Duration** | 6 months estimated; final technical delivery committed by month 7 after grant approval |
 | **Label** | `defi-liquidity` |
