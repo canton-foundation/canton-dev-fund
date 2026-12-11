@@ -10,17 +10,17 @@
 **Proposal Type:** Individual Initiative  
 **RFP / Roadmap Area:** Developer Experience, Tooling & Education; aligned with RFP 18 (Integration into SDLCs), RFP 15 (Canton 3.x Training and Documentation), and RFP 19 (DPM Components and Extension Ecosystem) on the [2026–2028 Strategic Roadmap](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md)  
 **Champion:** Jatin Pandya (Canton Foundation)  
-**Total Funding Request:** 7,999,000 CC  
-**Project Duration:** 6 months from project kickoff  
+**Total Funding Request:** 8,599,000 CC  
+**Project Duration:** 10 months from project kickoff (6 months of engineering and delivery, with 6 months of hosting and maintenance starting after Milestone 1 acceptance)  
 **Label:** `daml-tooling`
 
 ## Abstract
 
-Bit Dynamics proposes **Canton DevStudio**, an open-source, browser-based development platform. A developer should be able to open a browser, write Daml, build a DAR, deploy it, run tests and interact with a contract without setting up a Canton development environment.
+Bit Dynamics proposes **Canton DevStudio**, an open-source platform providing on-demand, isolated, hosted LocalNet environments. A developer should be able to open a browser, write Daml, build a DAR, deploy it, run tests and interact with a contract without setting up a Canton development environment.
 
-DevStudio will provide a browser IDE, remote builds and tests, hosted development environments, development identities and test assets, tutorials and application examples. It will use existing Canton tooling including Canton DevKit, DPM, canton deploy and other Dev fund compatible ecosystem projects whereever they fit.
+DevStudio will provide hosted development environments, remote builds and tests, a browser-based editor, development identities and test assets, tutorials and application examples. It will use existing Canton tooling including Canton DevKit, DPM, canton deploy and other Dev fund compatible ecosystem projects whereever they fit.
 
-We will start with an engineering release ready for a closed beta. We will then operate the service for a limited group of Foundation-approved developers, support one hackathon in collaboration with the Foundation, and prepare the platform for broader public access. The choice of infrastructure provider and the exact hosting architecture will be based on feasibility testing, resource consumption. Hosting and Maintainance will be covered in next proposal once this is completed or close to completion.
+We will start with an engineering release ready for a closed beta. We will then operate the service for external developers, support Canton-related hackathons and prepare the platform for broader public access. Hosting and maintenance for six months following Milestone 1 acceptance are included in this proposal.
 
 ## Specification
 
@@ -30,9 +30,9 @@ Onboarding new developers is always a growth point for any ecosystem and lowerin
 
 Canton already has good tools: DPM, Sandbox, QuickStart, Canton DevKit etc. We want to make those tools easier to access, particularly for developers who are trying Canton for the first time or attending a workshop or hackathon. They should be able to start writing and running code in minutes, not spend the first part of their project setting up infrastructure.
 
-Our objective is to provide a complete browser-based development loop: **learn, write, build, test, deploy and interact with Canton applications**. The platform should also allow a developer to export their project and continue locally using the standard Canton toolchain.
+Our objective is to provide a complete hosted Canton development environments with development loop: **learn, write, build, test, deploy and interact with Canton applications**. The platform should also allow a developer to export their project and continue locally using the standard Canton toolchain.
 
-The initial target users are new Daml developers, developers coming from other blockchain ecosystems, hackathon teams, workshop facilitators and engineers evaluating Canton before setting up their own environments.
+The initial target users are new Daml developers, developers coming from other blockchain ecosystems, hackathon teams, workshop facilitators,existing Canton development teams and engineers evaluating Canton before setting up their own environments.
 
 ### 2. Implementation Mechanics
 
@@ -64,7 +64,7 @@ flowchart LR
 
 #### Feature matrix and acceptance scope
 
-The engineering milestone includes required features below. The feature matrix defines the functional acceptance scope; the milestones also include security, documentation, hosting and operational deliverables.
+The engineering milestones include required features below. The feature matrix defines the functional acceptance scope; the milestones also include security, documentation, hosting and operational deliverables.
 
 | ID | Area | Feature | Milestone 1 | Milestone 2 |
 | :-- | :--- | :------ | :---: | :---: |
@@ -231,7 +231,7 @@ Resource allocation will be managed through an operations plane that admits work
 | Global capacity | A cluster-wide admission budget so provisioning requests queue or defer when Sandbox or LocalNet capacity is full |
 | Session lifecycle | Idle timeout, explicit stop or reset, and automatic expiry of hosted ledgers while project source remains until the documented retention window |
 | Fair scheduling | Build, test and provisioning jobs enter a scheduler with per-user concurrency caps so one developer cannot monopolise workers |
-| Event overrides | Temporary higher quotas and reserved capacity for Foundation-approved closed beta cohorts and hackathon windows, agreed with the Champion |
+| Event overrides | Temporary higher quotas and reserved capacity for approved closed beta cohorts and relevant hackathon windows, within agreed capacity and spending limits |
 | Metering and stop | Continuous metering of CPU, memory, storage and environment hours, with alerts and a configurable spending stop when agreed thresholds are reached |
 
 Users will see environment status, remaining quota and expiry warnings in the UI. When capacity is unavailable, the platform will report a clear wait or retry state rather than silently failing. Cleanup jobs will reclaim expired sessions and revoke associated credentials so released capacity can be reallocated.
@@ -249,7 +249,17 @@ We will publish documentation so the operators can deploy, configure and host Ca
 | Upgrade and version matrix | Supported Daml SDK, DPM, DevKit and runtime versions, with upgrade and compatibility notes |
 | Security and access | Secure deployment and checklist for Foundation subdomain and branding setup |
 
-Milestone 1 will deliver deployment instructions sufficient to stand up the hosted Sandbox release for Foundation review. Milestone 2 will expand that set into the full hosting and operations pack used for the closed beta and hackathon, including public-access policy, rate limits and spending controls.
+Milestone 1 will deliver deployment instructions sufficient to stand up the hosted Sandbox release for Foundation review. Milestone 2 will expand that set into the full hosting and operations pack used for the closed beta and hackathon, including public-access policy, rate limits and spending controls.Milestone 3 will keep the operational documentation current throughout the maintenance period.
+
+#### Ecosystem adoption
+
+BitDynamics will open this platform to external Canton development teams and new developers who can benefit from hosted development environments. We will also engage organizers of relevant online and offline hackathons and provide technical support to participating projects.
+
+The minimum adoption targets by Milestone 2 acceptance are:
+
+- At least five distinct hackathon projects using DevStudio across one or two online or offline hackathons or workshops or Campaigns.
+- At least one independent external development using DevStudio
+
 
 ### 3. Architectural Alignment
 
@@ -267,13 +277,14 @@ Projects created in DevStudio can be exported and used with the supported Canton
 
 ## Milestones and Deliverables
 
-The project has two funding milestones. The proposed timeline is six months from kickoff; committed dates will be agreed with the Champion once the start date and event schedule are confirmed.
+The project has three funding milestones. Engineering and delivery are scheduled over six months from kickoff. The six-month hosting and maintenance period starts after Milestone 1 acceptance and overlaps with Milestone 2 engineering, bringing the planned overall duration to ten months. Committed dates will be agreed with the Champion once the start date is confirmed.
 
 | Milestone | Target | Funding |
 | :-------- | :----- | ------: |
 | M1 — Engineering delivery and hosted platform readiness | End of Month 4 | 3,999,000 CC |
-| M2 — Foundation hosting, hackathon and public-launch readiness | End of Month 6 | 4,000,000 CC |
-| **Total** | **6 months** | **7,999,000 CC** |
+| M2 — Hosted platform delivery, ecosystem adoption and public-launch readiness | End of Month 6 | 4,000,000 CC |
+| M3 — Hosting and maintenance for six months | Six months after M1 acceptance (planned end of Month 10) | 600,000 CC |
+| **Total** | **10 months** | **8,599,000 CC** |
 
 ### Milestone 1 — Engineering delivery and hosted platform readiness
 
@@ -296,52 +307,78 @@ We will build and validate the core DevStudio platform, including the hosted San
 
 A reviewer can open DevStudio, create or import a project, edit Daml, compile it, run a test, provision a Sandbox, deploy the DAR, create a contract, exercise a supported choice, inspect the result and reset the environment without installing local Canton tooling.
 
-All requirements in the feature matrix are demonstrated. The reviewer can export the source project and reproduce the documented build using a supported SDK. Automated isolation and cleanup tests pass, and benchmark evidence and operational documentation are available. The platform is ready for invited Foundation users.
+All requirements in the feature matrix are demonstrated. The reviewer can export the source project and reproduce the documented build using a supported SDK. Automated isolation and cleanup tests pass, and benchmark evidence and operational documentation are available. The platform is ready for invited external users, and the funded hosting and maintenance period can begin.
 
-### Milestone 2 — Foundation hosting, hackathon and public-launch readiness
+### Milestone 2 — Hosted platform delivery, ecosystem adoption and public-launch readiness
 
 **Funding:** 4,000,000 CC  
 **Target:** End of Month 6
 
-We will operate DevStudio with the Foundation, validate it through real developer use and prepare the platform for broader access.
+We will deliver the full hosted platform, validate it through actual developer use and prepare it for broader access.
 
 **Deliverables**
 
-- Foundation-approved hosted deployment and closed beta for a limited cohort of Foundation-selected developers.
+
+- At least five distinct hackathon projects using DevStudio across one or two online or offline hackathons or workshops or Campaigns.
+- At least one independent external development teams using DevStudio
+- Hosted deployment and closed beta for external Canton developers and ecosystem teams.
 - On-demand, isolated and resettable full Splice LocalNet environments powered by DevKit, including supported test Canton Coin and wallet/faucet workflows.
 - Remaining Milestone 2 features: autocomplete, restricted TypeScript client script execution, supported client code generation.
 - Tutorial catalogue with at least eight runnable examples in total.
-- One hackathon in collaboration with the Canton Foundation.
+- Onboarding and technical support for external Canton development teams and projects participating in relevant online or offline hackathons organized by the Foundation or independent ecosystem partners.
 - Measured beta and hackathon results, including time to first deployment, successful builds, deployments and provisioning, peak concurrency, failures, feedback and infrastructure costs.
-- Full deploy and hosting documentation plan (architecture, deployment, capacity, operations runbooks, upgrade matrix), public access policy, rate limits, capacity and spending controls, privacy and retention guidance, and an estimate for ongoing operations for long term maintainance.
+- Full deployment and hosting documentation (architecture, deployment, capacity, operations runbooks, upgrade matrix), public-access policy, rate limits, capacity and spending controls, privacy and retention guidance, and updated operating-cost estimates for the maintenance period.
 
 **Acceptance criteria**
 
-A test run in one foundation hackathon or foundation approved hackathon, with usage evidence. All Milestone 2 requirements are demonstrated, and critical/high security findings if any are resolved.
+- All Milestone 2 technical requirements are demonstrated
+- At least five distinct hackathon projects use DevStudio across one or two Canton-related online or offline hackathons.
+- At least one independent external development team using Devkit test DevStudio and provide feedback.
 
-The platform is ready to open to the broader developer community under agreed usage and resource limits. Actual unrestricted public launch and indefinite free hosting are not part of this. Event date and cohort will be agreed with the Foundation.
+### Milestone 3 — Hosting and maintenance for six months
+
+**Funding:** 600,000 CC  
+**Duration:** Six months following Milestone 1 acceptance  
+**Target:** End of Month 10, assuming Milestone 1 is accepted at the end of Month 4
+
+BitDynamics will host, operate and maintain DevStudio for six months following Milestone 1 acceptance. The service will initially provide the hosted Sandbox profile, with the full Splice LocalNet profile added during Milestone 2 and maintained for the remainder of the funded period.
+
+**Deliverables**
+
+- Continued hosting and operation of the available Splice LocalNet environments within documented capacity and usage limits.
+- Infrastructure monitoring, incident resolution and operational support.
+- Bug fixes, security updates and compatibility maintenance for supported Canton, Daml SDK, DPM and DevKit releases.
+- Technical support and onboarding assistance for new and existing development teams, including continued engagement with relevant hackathons.
+
+**Acceptance criteria**
+
+- The hosted platform has been operated and maintained for six months following Milestone 1 acceptance, with the LocalNet profile supported from its Milestone 2 delivery.
+
+Payment for Milestone 3 is conditional on Committee acceptance of the maintenance and reporting deliverables.
+
 
 ## Acceptance Criteria
 
 The Tech & Ops Committee will evaluate each milestone using the functional demonstrations, documentation, tests and operational evidence described above. Evidence will include a release tag or commit, deployment instructions, a reviewer walkthrough, test results and relevant benchmark or usage reports.
 
-M1 is a technical delivery and readiness milestone. M2 is a hosting, pilot and public-readiness milestone. External tooling that is not available or compatible at the time of delivery will not prevent acceptance if the required functionality is provided through the core implementation.
+M1 is a technical delivery and readiness milestone. M2 is a hosted platform delivery and adoption-gated milestone. M3 is a six-month hosting and maintenance milestone. Adoption is evaluated against the explicit M2 targets and documented evidence. External tooling that is not available or compatible at the time of delivery will not prevent acceptance if the required functionality is provided through the core implementation.
 
 ## Funding
 
-**Total Funding Request: 7,999,000 CC**: 3,999,000 CC for Milestone 1 and 4,000,000 CC for Milestone 2.
+**Total Funding Request: 8,599,000 CC**: 3,999,000 CC for Milestone 1, 4,000,000 CC for Milestone 2 and 600,000 CC for Milestone 3.
 
 | Milestone | Payment upon acceptance |
 | :-------- | ----------------------: |
 | M1 — Engineering delivery and hosted platform readiness | 3,999,000 CC |
-| M2 — Foundation hosting, hackathon and public-launch readiness | 4,000,000 CC |
-| **Total** | **7,999,000 CC** |
+| M2 — Hosted platform delivery, ecosystem adoption and public-launch readiness | 4,000,000 CC |
+| M3 — Hosting and maintenance for six months | 600,000 CC |
+| **Total** | **8,599,000 CC** |
 
-The request covers the engineering, integration and hosting work needed to deliver and operate DevStudio through the Foundation beta and hackathon and prepare it for public access. It does not include indefinite public hosting.
+The request covers engineering, integration, external developer onboarding, hackathon support and six months of hosting and maintenance following Milestone 1 acceptance. The 600,000 CC maintenance allocation covers hosting, operations within the agreed capacity and spending limits.
 
 ### Preliminary engineering effort
 
-The following is a planning estimate for the expanded scope, not a final staffing commitment. We expect to use existing DevKit and ecosystem components wherever practical. The exact team allocation and estimates will be refined during the architecture work.
+The following is a planning estimate for the M1 and M2 engineering scope, not a final staffing commitment. The separate M3 hosting and maintenance allocation is not included in these engineering person-weeks. We expect to use existing DevKit and ecosystem components wherever practical. The exact team allocation and estimates will be refined during the architecture work.
 
 | Workstream | Person-weeks |
 | :--------- | -----------: |
@@ -356,34 +393,54 @@ The following is a planning estimate for the expanded scope, not a final staffin
 | Tutorials and application templates | 8–12 |
 | Ecosystem tooling integration | 5–8 |
 | Security and multi-tenant isolation | 8–12 |
-| Foundation hosting and hackathon operations | 6–9 |
+| Hosted platform and hackathon operations | 6–9 |
 | QA, scalability and operational readiness | 8–12 |
 | Documentation and DevRel | 4–6 |
 | **Total** | **86–130** |
 
-### Maintenance and ongoing hosting
+### Hosting and operations budget
 
-The grant includes hosting during the agreed engineering, closed beta and hackathon period, operational documentation, handover and a proposed 30-day post-acceptance period for fixing reproducible defects in the delivered software. Public launch and continued maintainance will be part of followup proposal.
+Milestone 3 funds six months of hosting and operations from Milestone 1 acceptance. We will run the Sandbox pool and shared staging first, then add a separate full Splice LocalNet pool when Milestone 2 delivers it.
 
-Ongoing public hosting, routine operations, community support and future SDK upgrades beyond this period will be covered by a separate operating agreement or subsequent funding request based on measured usage. No permanent free-hosting or public SLA commitment is implied by this grant.
+Based on our measurements, we will budget **2 GiB of RAM per Canton Sandbox session** and **8 GiB per full Splice LocalNet session**.
+
+| Worker pool or host | OVHcloud | AWS | OVHcloud CC/month (7d average price) |
+| :------------------ | :------- | :-- | --------------------------------: |
+| 50 concurrent Sandbox sessions | One 128 GB ADVANCE-4: **$466.47/month** | One `m7i.8xlarge`: **$1,705.33/month** | 7,296 |
+| 10 concurrent full LocalNet sessions | One 128 GB ADVANCE-4: **$466.47/month** | Two `m7i.4xlarge`: **$1,732.33/month** | 7,296 |
+| Shared staging and testing host (two concurrent full LocalNets) | One VPS-5: **$65.44/month** | Shared OVHcloud host | 1,024 |
+
+These estimates cover the full production workers. Both options use the same OVHcloud staging host. The Foundation can choose either production provider.
+
+We budget **$7,200/month for operations** across production and staging. This assumes 24 engineering hours at $300/hour: 6 hours for maintenance, 6 for upgrades and rollback rehearsals, 4 for security patches, and 8 for incident handling during staffed hours.
+
+| Production provider | Deployment phase | Hosting and staging / month | Operations / month | Estimated total / month | Estimated total CC/month (7d average price) |
+| :------------------ | :--------------- | --------------------------: | -----------------: | ----------------------: | ------------------------------------------: |
+| OVHcloud | Sandbox production + staging | $531.91 | $6,632.89 | **$7,164.80** | 112,068 |
+| AWS | Sandbox production + staging | $1,636.45 | $6,632.89 | **$8,269.34** | 129,344 |
+| OVHcloud | Both production pools + staging | $998.38 | $6,632.89 | **$7,631.27** | 119,364 |
+| AWS | Both production pools + staging | $3,232.33 | $6,632.89 | **$9,865.22** | 154,306 |
+
+Assuming two months in the first phase and four in the second, the six-month estimate is $45,568.66 with OVHcloud production (including production server setup) or $55,999.56 with AWS production. The current funding request uses OVHcloud prices for production hosting. Both estimates cover ledger workers, shared staging, and routine operations. Separate cost items are shared application services, build workers, any staging setup fee, and eight hours of on-call coverage per day.
+
 
 ### Volatility Stipulation
 
-The proposed project duration is six months. If the timeline is extended beyond that period due to Committee-requested scope changes, any remaining milestone funding may be reviewed with the Committee to account for significant CC price volatility, subject to mutual agreement.
+The proposed overall project duration is ten months, including the overlapping six-month hosting and maintenance period. If the timeline is extended beyond that period due to Committee-requested scope changes, any remaining milestone funding may be reviewed with the Committee to account for significant CC price volatility, subject to mutual agreement.
 
 ## Co-Marketing
 
-We will work with the Foundation to coordinate the closed beta, the hackathon and any subsequent public opening. We also plan to publish a short technical retrospective covering time to first deployment, developer feedback, the selected hosting architecture and operational costs.
+We will work with the Foundation to coordinate the closed beta, relevant hackathons and any subsequent public opening. Bit Dynamics will also engage independent ecosystem teams and event organizers directly to drive adoption. We also plan to publish a short technical retrospective covering time to first deployment, developer feedback, the selected hosting architecture and operational costs.
 
 Bit Dynamics has experience delivering Canton developer tooling through the approved [Canton DevKit grant](https://github.com/canton-foundation/canton-dev-fund/pull/18), the [reference settlement and DEX proposal](https://github.com/canton-foundation/canton-dev-fund/pull/108), and ongoing Canton and Splice engineering. We will use that experience to deliver DevStudio and coordinate with ecosystem tooling maintainers.
 
 ## Motivation
 
-The aim is to remove the initial setup barrier so that developers can try Canton before they commit to running their own infrastructure. A browser-based environment is particularly useful during hackathons and workshops, where setup problems consume time that should be spent learning and building.
+The aim is to remove the initial setup barrier so that developers can try Canton before they commit to running their own infrastructure. An on-demand hosted environment is particularly useful during hackathons and workshops, where setup problems consume time that should be spent learning and building.
 
 For the Foundation, DevStudio can become a practical complement to the Developer Hub: documentation and compatible examples can link directly to a runnable project. For funded ecosystem teams, it offers another way to distribute their tools and reference implementations to developers.
 
-We will measure time to first successful deployment, successful builds and transactions, developer feedback and usage during the closed beta and hackathon. These metrics will help determine whether broader hosting is worth the ongoing cost.
+We will measure time to first successful deployment, successful builds and transactions, developer feedback, adoption by external teams and hackathon projects, and usage throughout the closed beta and maintenance period. These metrics will help determine whether broader hosting is worth the ongoing cost.
 
 ## Rationale
 
