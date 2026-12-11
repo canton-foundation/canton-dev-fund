@@ -176,6 +176,11 @@ Acceptance differs between the two phases.
 * **Milestone 7 (Adoption of the authorisation framework in assets):** *3,750,000 CC* upon meeting the milestone’s adoption thresholds and committee acceptance  
   (*1,375,000 CC to PolyCrypt, 2,375,000 CC to IntellectEU*).
 
+## **Volatility Stipulation**
+ 
+* **Baseline Valuation:** The funding of the adoption milestones, 2,750,000 CC for Milestone 6 and 3,750,000 CC for Milestone 7, is calculated using a baseline exchange rate of 1 CC = 0.075 USD, representing a fiat equivalent of 206,250 USD for Milestone 6 and 281,250 USD for Milestone 7.  
+* **TWAP Adjustment Mechanism:** Because the adoption milestones may be accepted up to 6 months after their committed date, the payment for each of them will be adjusted using a 30-day Time-Weighted Average Price (TWAP) of CC immediately preceding its formal acceptance date. The CC amount paid equals the milestone’s baseline fiat equivalent divided by this TWAP. This mechanism maintains the baseline fiat equivalent of each milestone’s budget and protects the adoption work against market volatility. The split of each milestone between PolyCrypt and IntellectEU remains proportional. Milestones 1–5 are paid in the fixed CC amounts stated in the payment breakdown.
+
 # **Co-marketing**
 
 Upon release, the implementing entity will collaborate with the Foundation on:
