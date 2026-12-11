@@ -258,7 +258,7 @@ BitDynamics will open this platform to external Canton development teams and new
 The minimum adoption targets by Milestone 2 acceptance are:
 
 - At least five distinct hackathon projects using DevStudio across one or two online or offline hackathons or workshops or Campaigns.
-- At least one independent external development using DevStudio
+- At least two independent external development teams using DevStudio
 
 
 ### 3. Architectural Alignment
@@ -320,7 +320,7 @@ We will deliver the full hosted platform, validate it through actual developer u
 
 
 - At least five distinct hackathon projects using DevStudio across one or two online or offline hackathons or workshops or Campaigns.
-- At least one independent external development teams using DevStudio
+- At least two independent external development teams using DevStudio
 - Hosted deployment and closed beta for external Canton developers and ecosystem teams.
 - On-demand, isolated and resettable full Splice LocalNet environments powered by DevKit, including supported test Canton Coin and wallet/faucet workflows.
 - Remaining Milestone 2 features: autocomplete, restricted TypeScript client script execution, supported client code generation.
@@ -333,7 +333,7 @@ We will deliver the full hosted platform, validate it through actual developer u
 
 - All Milestone 2 technical requirements are demonstrated
 - At least five distinct hackathon projects use DevStudio across one or two Canton-related online or offline hackathons.
-- At least one independent external development team using Devkit test DevStudio and provide feedback.
+- At least two independent external development teams test DevStudio and provide feedback.
 
 ### Milestone 3 — Hosting and maintenance for six months
 
