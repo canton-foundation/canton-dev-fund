@@ -11,7 +11,7 @@
 | **Total Funding Request** | 16,550,000 CC |
 | **Project Duration** | 14 months |
 | **Status** | Submitted |
-| **PR** | |
+| **PR** | [#1364](https://github.com/canton-foundation/canton-dev-fund/pull/1364) |
 | **Created** | 2026-12-11 |
 | **Approved** | |
 | **Label** | attestor-pools-daos-multisig |
