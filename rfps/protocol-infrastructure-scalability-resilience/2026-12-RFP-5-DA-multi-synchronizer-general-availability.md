@@ -9,7 +9,7 @@
 | **Total Funding Request** | 24,300,000 CC |
 | **Project Duration** | 11 months |
 | **Status** | Submitted |
-| **PR** | |
+| **PR** | [#1367](https://github.com/canton-foundation/canton-dev-fund/pull/1367) |
 | **Created** | 2026-12-12 |
 | **Approved** | |
 | **Label** | `canton-protocol-multi-synchronizer` |
