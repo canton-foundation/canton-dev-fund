@@ -14,7 +14,7 @@ Noves requests 9,500,000 CC to release and maintain a full Canton accounting sub
 
 ## Existing use and delivery basis
 
-Noves has operated its Canton data platform in production for over a year. Obsidian uses Noves’s Canton transaction data to close its books, and a third-party accounting platform uses the data in preparing its customers’ books. Noves verifies transaction streams by reconciling low level activity against opening and closing balances observed on Canton, resulting in complete and accurate results. The new subledger builds journal generation, approvals and period close on that production data.
+Noves has operated its Canton data platform in production for over a year. Obsidian uses Noves’s Canton transaction data to close its books, and a third-party accounting platform uses the data in preparing its customers’ books. Noves verifies transaction streams by reconciling low-level activity against opening and closing balances observed on Canton, producing complete and accurate records. The new subledger builds journal generation, approvals and period close on that production data.
 
 ## Source data and entity scope
 
@@ -42,7 +42,7 @@ Organizations choose whether to post individual approved journals or a closed-pe
 
 ### General ledger exports
 
-Finance users can export period summaries and mapped journals for QuickBooks Desktop (IIF), QuickBooks Online journal import, Xero and generic CSV. The period, mapping version and file digest link each export to its close.
+Users can export period summaries, including profit-and-loss (P&L) statements, income-and-fee summaries and holdings statements, and mapped journals for QuickBooks Desktop (IIF), QuickBooks Online journal import, Xero and generic CSV. Teams that do not run a close with separate preparer and approver roles can generate period statements and exports directly; when a period is closed, the period, mapping version and file digest link each export to its close.
 
 ## Engineering deliverables
 
@@ -58,7 +58,7 @@ Noves will publish a worked Canton accounting example with representative transa
 
 ### M4  Full public release
 
-Publish the complete Apache 2.0 workflow with period and adjustment contracts, verifier and mapped GL exporters. Release versioned container images, Docker Compose and Kubernetes deployment files, schema migrations, sample configuration, CI and operator runbooks. The release includes the M1 and M2 components and the functionality used for qualifying adoption before the public release. PQS support is conditional on data coverage and performance requirements of the Noves subledger being met. Operators and service providers can deploy and maintain the released software independently, including that qualifying close workflow, without proprietary Noves components.
+Publish the complete Apache 2.0 workflow with period and adjustment contracts, verifier and mapped GL exporters. Release versioned container images, Docker Compose and Kubernetes deployment files, schema migrations, sample configuration, CI and operator runbooks. The release includes the M1 and M2 components and the grant-funded subledger components used for qualifying adoption before the public release. PQS support is conditional on the data coverage and performance requirements of the Noves subledger being met. Operators and service providers can deploy and maintain the released software independently, including the qualifying accounting and close workflows, without proprietary Noves components.
 
 Provide example files for each export format. An outside reviewer verifies a closed-period package against a MainNet attestation from the reference deployment. Publish an independent security review of the funded Daml contracts and hashing implementation. Resolve critical and high-severity findings within that review scope before submitting M4.
 
@@ -70,7 +70,7 @@ Noves will coordinate with the Canton Foundation on the following activities to 
 Coordinate the announcement of the public release (M4) and share verified adoption updates as later milestones are accepted. Prepare the materials for distribution through Noves and relevant Foundation channels, as agreed.
 
 **Technical article**  
-Publish a worked example of closing a reporting period on Canton, showing how a finance team reconciles balances, and prepares journals for its general ledger. Offer the article to the Foundation for co-publication.
+Publish a worked example of closing a reporting period on Canton, showing how a finance team reconciles balances and prepares journals for its general ledger. Offer the article to the Foundation for co-publication.
 
 **Ecosystem walkthrough**  
 Host a practical session for Canton finance teams, node operators, and application teams to walk through deployment and a sample month-end close. Invite the Foundation to help convene the session.
@@ -80,47 +80,57 @@ With consent, document how an organization used the open-source Subledger in a p
 
 ## Milestone schedule and payment
 
-Dates run from grant approval. The committed deadline for each of M1 through M8 is two calendar months after its estimated delivery date. Under the proposed terms, Noves delivers a milestone when it has met the stated criteria and submits the completion evidence for committee review. The submission date determines timeliness. Committee review and acceptance may occur after the committed deadline. Payment follows committee acceptance. Milestones may be submitted and paid before their estimated delivery dates once all acceptance criteria and payment prerequisites are satisfied. Any change to a committed deadline requires an approved amendment before that deadline.
+Dates run from grant approval. The committed deadline for each of M1 through M8 is two calendar months after its estimated delivery date. Under the proposed terms, Noves delivers a milestone when it has met the stated criteria and submits the completion evidence for committee review. The submission date determines timeliness. Committee review and acceptance may occur after the committed deadline. Payment follows committee acceptance. Milestones may be submitted and paid before their estimated delivery dates once all acceptance criteria are satisfied. Any change to a committed deadline requires an approved amendment before that deadline.
 
 | Milestone | Estimated delivery | Payment on acceptance |
 | --- | --- | --- |
-| M1 · Source data, journals and reconciliation | Month 2 | 400,000 CC |
-| M2 · Finance application and journal attestations | Month 3 | 400,000 CC |
-| M3 · First production closes: 4 organizations | Month 6 | 1,300,000 CC |
-| M4 · Public release and independent verification | Month 9 | 400,000 CC |
-| M5 · Expanded adoption and repeat closes: 10 organizations | Month 12 | 1,300,000 CC |
-| M6 · Continued adoption: 18 organizations | Month 15 | 1,300,000 CC |
-| M7 · Continued adoption: 28 organizations | Month 18 | 1,300,000 CC |
-| M8 · Continued adoption: 40 organizations | Month 21 | 1,300,000 CC |
+| M1 · Source data, journals and reconciliation | Month 3 | 400,000 CC |
+| M2 · Finance application and journal attestations | Month 5 | 400,000 CC |
+| M3 · First production adoption: 4 organizations | Month 8 | 1,300,000 CC |
+| M4 · Public release and independent verification | Month 12 | 400,000 CC |
+| M5 · Expanded adoption and repeat use: 10 organizations | Month 16 | 1,300,000 CC |
+| M6 · Continued adoption: 16 organizations | Month 20 | 1,300,000 CC |
+| M7 · Continued adoption: 24 organizations | Month 25 | 1,300,000 CC |
+| M8 · Continued adoption: 32 organizations | Month 30 | 1,300,000 CC |
 
 ### Qualifying customer use
 
-An independent end customer qualifies when it, or a provider acting on its behalf, uses the subledger components funded by this proposal to reconcile its authorized Canton MainNet activity, produce approved journals and close a real reporting period. Each customer counts once, whether it uses the software directly or through an integration.
+Qualifying use occurs when an independent end customer, or a provider acting on its behalf, uses one or more of the subledger components designated for Apache 2.0 release under this proposal on its authorized Canton MainNet activity to generate a P&L or income-and-fee summary, reconcile holdings, produce general ledger journals or exports, or close a reporting period.
 
-Organization targets are cumulative: each milestone's total includes organizations counted at earlier milestones. Multiple users, wallets or parties belonging to one organization do not count as separate customers, and Noves or affiliated entities do not count as customers.
+Qualifying use may occur through self-hosted deployments or managed services, including deployments that incorporate extensions, additional functionality or alternative user interfaces, provided that the designated open-source components perform the accounting function being counted as qualifying use.
 
-Each organization counted at those milestones must have completed a qualifying close within the preceding six months.
+Qualifying adoption and associated milestone payments do not require prior completion or acceptance of the public release milestone (M4). The designated grant-funded components used to qualify before M4 must be included in the subsequent Apache 2.0 release.
 
-Qualifying use may occur through self-hosted, hosted or integrated deployments of the released software.
+Organization targets are cumulative: each milestone’s total includes organizations counted at earlier milestones. Each independent end customer counts once regardless of deployment model. Multiple users or parties belonging to one organization do not count as separate customers, even if hosted across different participants, and Noves or affiliated entities do not count as customers.
 
-### M3  First production closes
+Each attestation identifies the qualifying activity, its date or reporting period, and a consistent organization identifier, which may be anonymized. Milestone evidence must establish that counted organizations are distinct and unaffiliated with Noves.
 
-Four independent organizations have each completed a qualifying close. At least one imports the resulting journals into its production general ledger. Noves will provide a close record for each organization, and confirmation of the GL import.
+Qualifying use for an independent organization is verified by any one of the following attestations (counted at most once per business entity):
 
-### M5  Expanded adoption and repeat closes
+- **Customer, accountant or auditor attestation:** confirmation from an independent customer organization, or its accounting or audit firm, that it completed qualifying use of the subledger.
+- **Operator or platform attestation:** confirmation from an independent Node as a Service operator, infrastructure provider or integrated platform identifying the distinct, unaffiliated organizations that completed qualifying use through a deployment of the open-source components.
+- **System-generated or onchain attestation:** an automated usage record, signed in-app attestation or onchain attestation generated by the open-source subledger software confirming qualifying use for an independent organization’s Canton MainNet party.
 
-Ten independent organizations have each completed a qualifying close. At least four of the ten have closed three consecutive monthly periods each. An accounting or audit firm has accepted one client’s evidence package in support of its close. Noves will publish an adoption report covering organizations, repeat closes and export usage. The Foundation may inspect confidential evidence privately. The committee may approve proportionate payment for partial achievement of M3 and M5 through M8.
+Milestone submissions may identify organizations as Organization A, Organization B and so on, without disclosing customer identities or confidential financial data. Inspection or independent verification of confidential customer information is subject to customer consent.
 
-### M6 through M8  Continued adoption and repeat closes
+### M3  First production adoption
 
-M6 requires 18 independent organizations with qualifying closes, including at least eight that have each closed three consecutive monthly periods. M7 requires 28 organizations, including at least twelve with three consecutive monthly closes. M8 requires 40 organizations, including at least sixteen with three consecutive monthly closes. Each series of three consecutive closes must end within the preceding six months.
+Four independent organizations have each completed qualifying use. At least one imports the resulting journals into its production general ledger. Noves will provide qualifying-use evidence for each organization and confirmation of the GL import.
 
-For each milestone, Noves will provide close records and an updated adoption report distinguishing direct installations, hosted customers and customers reached through integrations. The report will identify newly counted organizations and repeat use. The Foundation may inspect confidential evidence privately.
+### M5  Expanded adoption and repeat use
+
+Ten independent organizations have each completed qualifying use. At least four of the ten have completed qualifying use across three consecutive monthly periods each. An accounting or audit firm has accepted one client’s evidence package in support of its close. Noves will publish an adoption report covering organizations, repeat monthly use and report or export usage. Confidential customer verification is subject to customer consent as above. The committee may approve proportionate payment for partial achievement of M3 and M5 through M8.
+
+### M6 through M8  Continued adoption
+
+M6 requires 16 independent organizations with qualifying use. M7 requires 24 independent organizations with qualifying use. M8 requires 32 independent organizations with qualifying use.
+
+For each milestone, Noves will provide qualifying-use evidence and an updated adoption report distinguishing self-hosted deployments, hosted customers and customers reached through integrations. The report will identify newly counted organizations and repeat monthly use. Confidential customer verification is subject to customer consent as above.
 
 ### Maintenance and funding terms
 
-The maintenance term runs for twelve months from M4 acceptance. Each quarter, Noves will maintain compatibility with supported Canton and Splice releases, triage issues and security advisories, and publish fixes, current deployment images and documentation. A quarterly report will identify releases tested, issues resolved and outstanding compatibility items. Four payments of 450,000 CC are earned on committee acceptance of the quarterly maintenance work. Adoption deadlines do not extend this maintenance term. Later adoption payments still require qualifying production use if the maintenance term has ended.
+The maintenance term runs for twelve months from M4 acceptance. Each quarter, Noves will maintain compatibility with supported Canton and Splice releases, triage issues and security advisories, and publish fixes, current deployment images and documentation. A quarterly report will identify releases tested, issues resolved and outstanding compatibility items. Four payments of 450,000 CC are earned on committee acceptance of the quarterly maintenance work. Adoption deadlines do not extend this maintenance term. Later adoption payments still require qualifying use if the maintenance term has ended.
 
-M1 through M8 total up to 7,700,000 CC. The five adoption milestones, M3 and M5 through M8, account for up to 6,500,000 CC, or 84.4% of that budget and 68.4% of the total request including maintenance. Annual maintenance is budgeted separately. The grant is denominated in fixed CC, with a volatility review at month 6. Any adjustment to outstanding payments requires committee approval.
+M1 through M8 total up to 7,700,000 CC. The five adoption milestones, M3 and M5 through M8, account for up to 6,500,000 CC, or 84.4% of that budget and 68.4% of the total request including maintenance. Annual maintenance is budgeted separately. The grant is denominated in fixed CC, with the maintenance portion subject to a volatility review at month 9 from grant approval. Any adjustment to outstanding maintenance payments requires committee approval.
 
 **Program references:** [Canton roadmap and RFPs 20 and 27](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md) · [Development Fund governance](https://github.com/canton-foundation/cips/blob/main/cip-0100/cip-0100.md)
