@@ -49,7 +49,7 @@ Milestone 1 will focus on the simple developer's workflow:
 7. Inspect active contracts and transaction results, then edit, rebuild and redeploy or reset the environment.
 8. Save or export the source project for continued development.
 
-Milestone 2 will add autocomplete, TypeScript client scripts, a richer ledger explorer, tutorials and application templates, and the event workflows needed for a hackathon.
+Milestone 2 will add autocomplete, TypeScript client scripts, a richer ledger explorer, tutorials and application templates, and the event workflows needed for hackathons.
 
 ```mermaid
 flowchart LR
@@ -249,7 +249,7 @@ We will publish documentation so the operators can deploy, configure and host Ca
 | Upgrade and version matrix | Supported Daml SDK, DPM, DevKit and runtime versions, with upgrade and compatibility notes |
 | Security and access | Secure deployment and checklist for Foundation subdomain and branding setup |
 
-Milestone 1 will deliver deployment instructions sufficient to stand up the hosted Sandbox release for Foundation review. Milestone 2 will expand that set into the full hosting and operations pack used for the closed beta and hackathon, including public-access policy, rate limits and spending controls.Milestone 3 will keep the operational documentation current throughout the maintenance period.
+Milestone 1 will deliver deployment instructions sufficient to stand up the hosted Sandbox release for Foundation review. Milestone 2 will expand that set into the full hosting and operations pack used for the closed beta and hackathons, including public-access policy, rate limits and spending controls.Milestone 3 will keep the operational documentation current throughout the maintenance period.
 
 #### Ecosystem adoption
 
@@ -257,7 +257,7 @@ BitDynamics will open this platform to external Canton development teams and new
 
 The minimum adoption targets by Milestone 2 acceptance are:
 
-- At least five distinct hackathon projects using DevStudio across one or two online or offline hackathons or workshops or Campaigns.
+- At least 20 distinct hackathon projects using DevStudio across two or three online or offline hackathons or workshops or Campaigns.
 - At least two independent external development teams using DevStudio
 
 
@@ -319,7 +319,7 @@ We will deliver the full hosted platform, validate it through actual developer u
 **Deliverables**
 
 
-- At least five distinct hackathon projects using DevStudio across one or two online or offline hackathons or workshops or Campaigns.
+- At least 20 distinct hackathon projects using DevStudio across two or three online or offline hackathons or workshops or Campaigns.
 - At least two independent external development teams using DevStudio
 - Hosted deployment and closed beta for external Canton developers and ecosystem teams.
 - On-demand, isolated and resettable full Splice LocalNet environments powered by DevKit, including supported test Canton Coin and wallet/faucet workflows.
@@ -332,7 +332,7 @@ We will deliver the full hosted platform, validate it through actual developer u
 **Acceptance criteria**
 
 - All Milestone 2 technical requirements are demonstrated
-- At least five distinct hackathon projects use DevStudio across one or two Canton-related online or offline hackathons.
+- At least 20 distinct hackathon projects use DevStudio across two or three Canton-related online or offline hackathons.
 - At least two independent external development teams test DevStudio and provide feedback.
 
 ### Milestone 3 — Hosting and maintenance for six months
