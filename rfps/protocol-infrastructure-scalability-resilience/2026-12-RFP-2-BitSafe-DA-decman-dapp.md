@@ -61,9 +61,9 @@ Enable a group of owners to create, use and manage a decentralized party from th
 This grant does not fund:
 
 - Clear signing, which decides how a wallet displays topology changes and transactions. A separate CIP draft covers it ([canton-foundation/cips#299](https://github.com/canton-foundation/cips/pull/299)).
-- Merkle tree signatures, which would let one signature cover a topology transaction and a proposal.
+- Merkle tree signatures, where one signature covers several topology or ledger transactions. Each owner signs each transaction separately.
 - Wallet transports other than WalletConnect.
-- Package (DAR) distribution between DecMan nodes.
+- Automated distribution of the coordination (ceremony) contract package. Owners' participants vet the DAR themselves, as listed in dependency D2, and the grant publishes it with vetting guidance.
 - Party replication itself. Party Mobility Phase 1 delivers it ([PR #810](https://github.com/canton-foundation/canton-dev-fund/pull/810)).
 - A CIP-103 amendment that standardises the wallet extensions. Milestone 1 delivers a proof of concept for it.
 
