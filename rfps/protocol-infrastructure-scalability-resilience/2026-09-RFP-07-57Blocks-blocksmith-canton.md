@@ -9,7 +9,7 @@
 | **Author** | Diogo Silveira Mendonça \<diogo.silveira@57blocks.com\> · GitHub: [dsm-57b](https://github.com/dsm-57b) |
 | **Organization** | 57Blocks ([57blocks.com](https://57blocks.com/)) |
 | **RFP** | RFP 7: Expanded Network Access and Validator Onboarding (primary); RFP 23: Validator and Shared Infrastructure Security and Resilience (secondary) |
-| **Champion** | `Needs Champion` |
+| **Champion** | Zhe, Bit Dynamics · GitHub: [@zheli](https://github.com/zheli) |
 | **Total Funding Request** | 375,000 CC |
 | **Project Duration** | 8 weeks of development, then 12 months of maintenance |
 | **Status** | Submitted |
