@@ -95,7 +95,7 @@ The program's Milestone 4 funds about 4.25 hours of finished video at 1,830,000 
 
 ### Volatility Stipulation
 
-Should the project timeline extend beyond 6 months due to Committee-requested scope changes, any remaining milestones must be renegotiated to account for significant USD/CC price volatility.
+Should the project timeline extend beyond 9 months due to Committee-requested scope changes, any remaining milestones must be renegotiated to account for significant USD/CC price volatility.
 
 ---
 
