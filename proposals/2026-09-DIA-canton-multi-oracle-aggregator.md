@@ -83,6 +83,8 @@ The first live secondary path DIA plans to support is Chainlink Data Streams. Pa
 
 Mock providers may be used through Milestone 4 for implementation and testing. At Milestone 5, an adopter qualifies only if its production integration runs at least two live, authorized provider paths from distinct oracle providers.
 
+Where no equivalent feed from a second oracle provider is available for a Canton-native asset, a named production application using DIA as its sole live provider path may still qualify under the documented coverage-gap exception in the Milestone 5 Production Adoption Requirements.
+
 There are two available configurations: consensus mode and guardian mode. Both are explained in more detail below.
 
 ## 1. Consensus mode
@@ -139,6 +141,12 @@ The project will include:
 * an application integration guide and operator runbook; and  
 * examples showing how Canton applications consume the accepted value and respond to the two health states.
 
+## 6. Canton-native market data
+
+Currently, Temple represents over 90% of DEX liquidity across Canton, therefore we believe the most effective approach is to build a native Temple DEX scraper. Milestone 3 will include this connector within the existing grant request, with no increase in funding.
+
+The connector will allow DIA to produce price feeds for Canton-native assets, including lower-market-cap assets where sufficient market data exists. This will position DIA to support most, if not all, sufficiently liquid Canton-native tokens through DIA price feeds and the Multi-Oracle Aggregator. The resulting feeds may also support compatible applications across the broader Canton ecosystem, including deployments on Zenith where applicable.
+
 # Canton-Native Architectural Alignment
 
 The aggregator will be implemented at the Canton application layer using Daml contracts and standard Ledger API integration patterns. It does not require a change to the Canton protocol, Global Synchronizer, consensus, or wallet layer.
@@ -158,11 +166,13 @@ The Multi-Oracle Aggregator introduces no change to the Canton protocol, Global 
 * Architecture and focused threat model covering provider unavailability, stale data, divergence, compromised proposers, governance misuse, incorrect authorization or disclosure configuration, and last-good-value behavior.  
 * Open-source Daml packages for provider registry, configuration, observations, consensus and guardian evaluation, accepted values, health states, and governance.  
 * Ingestion adapters and conformance guidance for the approved Canton/Kaiko Oracle Data Standard interfaces wherever applicable, with a working DIA connector plus at least two additional provider or deterministic mock-provider paths for testing. No competing data publication standard will be defined.
+* A Canton-native DEX market-data connector, initially using Temple's documented API and streaming interfaces, to produce DIA price feeds for sufficiently liquid Canton-native assets, including lower-market-cap assets where sufficient market data exists.
 * Event indexer and health dashboard or equivalent status view.  
 * SDK helpers, deployment scripts, test harnesses, reference consumer contracts, and configuration examples.  
 * DevNet and TestNet deployments using an operational Canton node.  
 * Automated testing, load and failure testing, governance testing, and release-candidate validation.
 * Production MainNet deployments by qualifying independent Canton applications, each using at least two live, authorized provider paths from distinct oracle providers.
+* A documented Canton-native coverage-gap exception under Milestone 5 where no equivalent feed from a second oracle provider is available.
 * Architecture guide, integration documentation, operator runbook, security assumptions, incident response procedure, and maintenance plan.
 
 # Milestones, Acceptance Criteria, and Funding
@@ -177,7 +187,7 @@ Funding request: Up to 7,850,000 CC, consisting of 4,650,000 CC for Milestones 1
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | 1. Specification and Canton architecture | Within 6 weeks of grant approval and project kickoff | 3 months after estimated delivery | Technical specification, Daml data model, authorization and disclosure model, focused threat model, Canton/Kaiko Oracle Data Standard integration plan, RedStone CAPS composition plan, test plan, and operating responsibility matrix | Public specification repository; aggregator interfaces and state transitions documented; authorization roles and operational assumptions documented; Daml prototype compiles; committee/champion review comments addressed | 675,000 CC |
 | 2. Functional DevNet prototype | Within 8 weeks of Milestone 1 acceptance | 3 months after estimated delivery | Provider registry, observation contracts, freshness/deviation validation, consensus mode, guardian mode, governance flows, Healthy and QuorumLost status events, and reference consumer | Reproducible DevNet deployment; transaction evidence for healthy and quorum-lost states; two-of-three consensus demonstration; primary-plus-two-guardian demonstration; negative tests reject unauthorized, stale, out-of-bounds, and divergent observations | 1,350,000 CC |
-| 3. Complete TestNet implementation | Within 10 weeks of Milestone 2 acceptance | 3 months after estimated delivery | Production-oriented ingestion service; DIA connector; compatibility with Palladium's Canton Oracle Kit for Chainlink Data Streams; at least one additional provider or deterministic mock-provider connector; monitoring/indexer; SDK helpers; deployment tooling; configurable authorization; node operations | At least 14 consecutive days of TestNet operation; at least 10 live or representative feed configurations using DIA inputs, matching third-party live inputs where available, and deterministic mock-provider inputs for coverage gaps; three provider paths; at least 5,000 aggregator transactions, defined as provider observations plus aggregator evaluations; documented provider disable and replacement without changing the consumer interface; dashboard reports provider health and aggregator state; integration tests and CI published | 2,025,000 CC |
+| 3. Complete TestNet implementation | Within 10 weeks of Milestone 2 acceptance | 3 months after estimated delivery | Production-oriented ingestion service; DIA connector; Canton-native DEX market-data connector using Temple's documented API and streaming interfaces; compatibility with Palladium's Canton Oracle Kit for Chainlink Data Streams; at least one additional provider or deterministic mock-provider connector; monitoring/indexer; SDK helpers; deployment tooling; configurable authorization; node operations | At least 14 consecutive days of TestNet operation; documented Temple market-data ingestion and at least one representative Canton-native feed configuration; at least 10 live or representative feed configurations using DIA inputs, matching third-party live inputs where available, and deterministic mock-provider inputs for coverage gaps; three provider paths; at least 5,000 aggregator transactions, defined as provider observations plus aggregator evaluations; documented provider disable and replacement without changing the consumer interface; dashboard reports provider health and aggregator state; integration tests and CI published | 2,025,000 CC |
 | 4. Reliability and release candidate | Within 6 weeks of Milestone 3 acceptance | 3 months after estimated delivery | Focused threat model, automated testing, load and failure testing, governance testing, operator runbook, incident response, integration guide, reference configurations, and release candidate | Focused threat model and automated test suite published; fault tests demonstrate healthy and quorum-lost status handling, relayer interruption, governance time-delay enforcement, cancellation, and recovery behavior; operational runbooks and incident-response documentation delivered; release candidate tagged under the stated open-source license | 600,000 CC |
 | 5. Production adoption | Within 18 months of grant approval | 21 months after grant approval | Production aggregator deployments operated by qualifying independent applications; public monitoring and verification evidence; final documentation; maintenance handoff; application integration support | Each qualifying application must satisfy the Production Adoption Requirements below and receive Tech & Ops Committee acceptance. | Up to 3,200,000 CC, paid at 320,000 CC per qualifying independent production application, for up to 10 applications |
 
@@ -196,9 +206,15 @@ For Milestone 5, each qualifying application must:
 * operate with at least two live, authorized provider paths from distinct oracle providers; and
 * provide sufficient evidence for the Tech & Ops Committee to verify the integration.
 
+As an exception to the two-provider requirement above, where no equivalent feed from a second oracle provider is available for a Canton-native asset, a named production application using DIA as its sole live provider path may still qualify toward Milestone 5. The application must deploy and use the aggregator within an active production workflow, provide evidence of the coverage gap for Tech & Ops Committee review, and maintain a configuration that supports adding another authorized provider path when equivalent coverage becomes available.
+
+For applications accepted under Milestone 5, the DIA-supported feeds used through the aggregator, including Canton-native feeds developed under the grant, will be provided without a separate commercial arrangement. Applications will remain responsible for applicable network fees.
+
 Each independent application may qualify once for a payment of 320,000 CC. DIA will prioritize Featured apps where available and identify each application's Featured-app status in the submitted evidence.
 
 Mock-provider activity, TestNet activity, inactive configurations, and configurations using only one live provider do not qualify for Milestone 5 funding. Payments may be accepted and released incrementally as applications satisfy these requirements. Any adoption funding not earned by the final deadline will be forfeited.
+
+As an exception, a configuration using one live provider may qualify only under the documented Canton-native coverage-gap exception above.
 
 ## Funding breakdown
 
@@ -229,11 +245,13 @@ Primary success metrics are:
 
 * up to 10 qualifying independent applications operating in production on Canton MainNet;
 * at least two live, authorized provider paths from distinct oracle providers for each qualifying application;
+* a documented Canton-native coverage-gap exception where no equivalent feed from a second oracle provider is available;
 * active production use of the aggregator by each qualifying application;
 * sufficient evidence for the Tech & Ops Committee to verify each integration;
 * identification of each qualifying application's Featured-app status;
 * a demonstrated provider replacement without a consumer-interface migration;  
 * at least three distinct input paths in testing, including DIA and two independent provider or test paths;  
+* documented Temple market-data ingestion and at least one representative Canton-native feed configuration;
 * public documentation, monitoring evidence, and reproducible deployment tooling.
 
 # Differentiation and Cost Efficiency
@@ -259,6 +277,8 @@ After the grant period:
 * upgrades will follow semantic versioning, migration notes, CI testing, and a disclosed vulnerability process.
 
 The project will publish a maintenance policy before MainNet launch. Access to the open-source software will not require a recurring fee. Any costs associated with third-party oracle or data sources configured as inputs to the contract, including live data access, managed hosting, or application-specific SLAs, will be separate and disclosed clearly to integrators.
+
+For applications accepted under Milestone 5, the DIA-supported feeds used through the aggregator, including Canton-native feeds developed under the grant, will be provided without a separate commercial arrangement. Applications will remain responsible for applicable network fees.
 
 # Security and Risk Management
 
