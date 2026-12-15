@@ -9,8 +9,8 @@
 | Proposal Type | RFP-aligned proposal |
 | RFP / Roadmap Area | Security, Assurance & Incident Readiness: RFP 26, Key Management and Signing Controls (also RFP 23, Validator and Shared Infrastructure Security and Resilience) |
 | Champion | Jonathan Mayeur, IntellectEU |
-| Total Funding Request | Up to 3,742,500 CC (≈ $307,000 at $0.082/CC): 2,889,500 CC of work, of which 936,000 CC is paid only for independent adoption, and up to 853,000 CC of external audit fees paid at cost |
-| Project Duration | ≈ 34 weeks to v1.0 (Milestones 1–2); adoption window of 12 months (Milestone 3); 12 months of maintenance after 1.0 (Milestone 4) |
+| Total Funding Request | Up to 4,401,000 CC (≈ $361,000 at $0.082/CC): 3,548,000 CC of work, of which 936,000 CC is paid only for independent adoption, and up to 853,000 CC of external audit fees paid at cost |
+| Project Duration | Post-quantum readiness in Rütli 0.6 within 13 weeks (Milestone 1b); ≈ 34 weeks to v1.0 (Milestones 1–2); adoption window of 12 months (Milestone 3); 12 months of maintenance after 1.0 (Milestone 4) |
 | Label | node-deployment-operations |
 | Repository | https://github.com/Stakecraft/rutli (Apache-2.0) |
 
@@ -54,7 +54,10 @@ The cosigners are Rust daemons, one per node. The namespace and signing keys are
 shares. A signature needs `t` of `n` cosigners (2 of 3 by default) and comes out as an ordinary
 Ed25519 signature. A key created in the cluster is born by distributed key generation. Shares are
 sealed at rest with per-node keys. Today the encryption key (ECIES P-256) is held whole, sealed and
-replicated on every cosigner. In 1.0 it becomes threshold-shared as well (Milestone 2).
+replicated on every cosigner. Post-quantum keys are held the same way until a threshold
+post-quantum scheme has a reviewed implementation; Rütli labels them hosted, not threshold.
+Rütli 0.6 adds ML-DSA-65 signing keys and post-quantum channels inside the cluster before #1357 M4
+(Milestone 1b).
 
 Each key can require M-of-N human approvers, who sign with their own Ed25519 keys, and has rate
 limits, a signing journal and a hash-chained audit log. The driver signs every request and the
@@ -136,6 +139,18 @@ unaffected.
 
 ## Milestones and Deliverables
 
+| Milestone | Committed date | Forfeiture deadline | Accepted when | Funding |
+| --- | --- | --- | --- | --- |
+| 1. External audit of v0.5.0 | 12 weeks after approval | 3 months after the committed date | Public report and retest, no Critical or High open | Up to 829,000 CC |
+| 1b. Post-quantum readiness (0.6) | 13 weeks after approval | 3 months after the committed date | 0.6 tagged; a DevNet participant signs with an ML-DSA-65 key from the cluster | 658,500 CC |
+| 2. TestNet run and 1.0 | ≈ 34 weeks after approval | 3 months after the committed date | Four clean TestNet weeks; 1.0 installed from the docs by an independent operator; second review public | Up to 1,099,500 CC |
+| 3. Independent operators | Within 12 months of approval | 15 months after approval | Each operator confirmed in writing, 30 days in production | 234,000 CC per operator, up to 936,000 CC |
+| 4. Maintenance | 12 months from Milestone 2 acceptance | One month after each quarter ends | Quarterly report published | 219,500 CC per quarter, 878,000 CC |
+| **Total** | | | | **Up to 4,401,000 CC** |
+
+Funding for a milestone is forfeited if the milestone is not accepted by its forfeiture deadline,
+unless the Committee approves an extension in writing beforehand.
+
 ### Milestone 1: External security audit of v0.5.0
 
 - **Committed Date:** 12 weeks after grant approval.
@@ -154,6 +169,25 @@ unaffected.
   after the retest; every Medium is fixed or recorded as an accepted residual with a rationale the
   Security Subcommittee accepts; a tagged release contains every fix.
 
+### Milestone 1b: Post-quantum readiness (Rütli 0.6)
+
+- **Committed Date:** 13 weeks after grant approval, before #1357 M4 (estimated 31 March 2027).
+- **Focus:** a node on Rütli can join Canton's post-quantum migration when it starts.
+- **Deliverables / Value Metrics:**
+  - ML-DSA-65 signing keys generated and held in the cluster, hosted, not threshold: sealed whole
+    on each cosigner, with the same signed requests, approvers and audit log as FROST keys. The
+    driver reports ML-DSA-65 through the Canton 3.7.7 KMS Driver API.
+  - Hybrid post-quantum TLS (X25519MLKEM768) between the driver and the cosigners and between
+    cosigners; hosted keys replicate under post-quantum key wrapping.
+  - A runbook, rehearsed on DevNet, for delegating a FROST namespace to an ML-DSA-65 key in the
+    cluster.
+  - Rütli 0.6: tagged release, image digests, driver jar, upgrade notes.
+- **Acceptance:** 0.6 installs from the docs; a DevNet participant signs with an ML-DSA-65 key from
+  the cluster; the runbook and its DevNet log are public. If #1357 M4 is not on DevNet by the
+  committed date, the rehearsal uses today's topology transactions and the M4 step follows within
+  four weeks of its DevNet release.
+- **Payment:** on acceptance, 658,500 CC.
+
 ### Milestone 2: TestNet run and Rütli 1.0
 
 - **Committed Date:** about 34 weeks after grant approval.
@@ -164,29 +198,29 @@ unaffected.
     errors caused by the KMS, p99 signing latency under 1 s, a live share refresh, a cosigner outage
     with no signing gap, and a backup, wipe and restore drill. A TestNet validator we start earlier
     does not count toward the four weeks.
-  - Published benchmarks: signing latency with all cosigners up and with one down, and the
-    sustained signing rate.
-  - The 1.0 features: threshold ECIES, so that the encryption key is held as shares like the other
-    two; a runbook for encryption-key rotation and a driver that serves the old and the new key
-    side by side during it, which is how existing nodes move to the threshold key; a signed audit
-    log exported off the host; emergency recovery for the loss of every cosigner; the driver
-    published to a Maven repository.
-  - A second Cure53 review of those features, with a public report and a retest.
-  - Rütli 1.0: tagged release, image digests, driver jar, Helm chart, upgrade notes from 0.5.x, and
-    operator documentation.
-  - A reference architecture for RFP 26: how a self-operated validator, a node-as-a-service
-    provider and an institution deploy Rütli. It covers choosing `t` and `n`, placing cosigners in
-    separate trust domains, keeping the namespace root in a separate cold cluster through namespace
-    delegation, roles and approvers, and the evidence an auditor can ask for.
+  - Benchmarks: signing latency with all cosigners up and with one down, and the sustained signing
+    rate.
+  - The 1.0 features: post-quantum encryption keys (X-Wing or ML-KEM-1024, once the KMS Driver API
+    offers them, #1357 M2) and ML-DSA-87, held like the Milestone 1b keys; encryption-key rotation
+    with the driver serving the old and the new key side by side, so existing nodes can move; a
+    signed audit log exported off the host; recovery from the loss of every cosigner; the driver on
+    a Maven repository. Threshold ECIES on P-256 moves to the roadmap.
+  - A second Cure53 review of these features and of Milestone 1b's code, with a public report and a
+    retest.
+  - Rütli 1.0: tagged release, image digests, driver jar, Helm chart, upgrade notes and operator
+    docs. An operator independent of StakeCraft installs it from the docs alone and confirms it in
+    writing.
+  - A reference architecture for RFP 26 (a self-operated validator, a node-as-a-service provider,
+    an institution): choosing `t` and `n`, cosigners in separate trust domains, a cold namespace
+    root through delegation, roles and approvers, and the evidence an auditor can ask for.
   - StakeCraft's own MainNet validator on Rütli 1.0 for at least 30 consecutive days.
-- **Acceptance:** the TestNet run meets every criterion above, shown by the soak log and metrics
-  snapshots; the second Cure53 report and retest are public with no Critical or High finding open;
-  1.0 is tagged with the features listed above, holds the encryption key as shares, and is
-  installable from the published chart and images by following the docs; the benchmarks are
-  published; the reference architecture is published and reviewed by at least one member of the
-  Security SIG;
-  StakeCraft's MainNet validator has run on 1.0 for 30 days, and we give the Committee its
-  participant ID.
+- **Acceptance:** every deliverable above is met, shown by the public soak log, metrics snapshots
+  and reports; no Critical or High finding of the second review is open after the retest; at least
+  one member of the Security SIG has reviewed the reference architecture; we give the Committee the
+  MainNet participant ID.
+- **Post-quantum encryption keys and ML-DSA-87:** if the KMS Driver API does not offer them by the
+  committed date, the milestone is accepted without the missing ones, and we add them at our own
+  cost within 3 months after the API offers them.
 
 ### Milestone 3: Independent operators in production
 
@@ -201,7 +235,9 @@ unaffected.
 - **Acceptance:** for each adopter, a written confirmation from the operator, a contact for the
   Committee, and the participant ID or namespace fingerprint, shared privately if the operator
   prefers. StakeCraft, its affiliates and validators that StakeCraft operates for its clients do
-  not count. A demo or proof of concept does not count.
+  not count, nor does an operator that receives funds from this grant. A demo, a proof of concept
+  or a DevNet node does not count. Adoption funding not earned 15 months after grant approval is
+  forfeited.
 
 ### Milestone 4: 12 months of maintenance after 1.0
 
@@ -214,21 +250,24 @@ unaffected.
   - Issue triage and support for adopters.
   - A public report each quarter: releases, supported versions, issues opened and closed, known
     adopters.
-- **Acceptance:** each quarterly report is published and shows the terms above were met.
+  - Threshold post-quantum keys: each quarterly report covers the status of NIST's threshold call.
+    If a threshold ML-KEM or ML-DSA scheme gets a reviewed implementation within the first three
+    quarters, we publish a design note and a prototype on a branch, within the 480 hours.
+- **Acceptance:** each quarterly report is published within one month of the quarter's end and
+  shows the terms above were met. A quarter's payment is forfeited if its report is late.
 
 ---
 
 ## Acceptance Criteria
 
-Each milestone lists its own criteria. In short: a public external audit with no open Critical or
-High finding; four clean weeks on TestNet and a 1.0 that operators install from the docs;
-independent operators running Rütli in production; a year of maintenance against published terms.
+Each milestone above lists its own criteria. Each can be checked from public evidence or from a
+written confirmation that the Committee can verify with the operator.
 
 ---
 
 ## Funding
 
-**Total Funding Request:** up to **3,742,500 CC** (≈ $307,000).
+**Total Funding Request:** up to **4,401,000 CC** (≈ $361,000).
 
 CC amounts use the price on the day of submission: $0.082 per CC (CoinGecko, 2026-11-19).
 Engineering is priced at $150/hour ($1,200 per engineer-day). Audit fees are passed through at
@@ -239,31 +278,31 @@ cost.
 | Milestone | Our work | Audit fee, at cost | Milestone total |
 | --- | --- | --- | --- |
 | 1. Audit | 219,500 CC | Up to 609,500 CC (cap $50,000) | Up to 829,000 CC |
+| 1b. Post-quantum readiness | 658,500 CC | none | 658,500 CC |
 | 2. TestNet and 1.0 | 856,000 CC | Up to 243,500 CC (cap $20,000) | Up to 1,099,500 CC |
 | 3. Adoption | 234,000 CC per independent operator, up to 4 | none | Up to 936,000 CC |
 | 4. Maintenance | 878,000 CC, paid quarterly (219,500 CC) | none | 878,000 CC |
-| **Total** | **Up to 2,889,500 CC** | **Up to 853,000 CC** | **Up to 3,742,500 CC** |
+| **Total** | **Up to 3,548,000 CC** | **Up to 853,000 CC** | **Up to 4,401,000 CC** |
 
-Our work is 15 engineer-days in Milestone 1 (support for the auditors, fixes, the retest) and 56 in
-Milestone 2: 30 for TestNet operations, the release, documentation and the reference architecture,
-and 26 for the 1.0 features, plus ≈ $3,000 of infrastructure. Threshold ECIES is not in those 26
-days: we build it at our own cost. Milestone 4 is 480 hours over 12 months. Each adopter in
-Milestone 3 is paid on acceptance.
+Our work is 15 engineer-days in Milestone 1 (auditor support, fixes, the retest), 45 in Milestone 1b
+and 56 in Milestone 2 (30 for TestNet operations, the release, documentation and the reference
+architecture; 26 for the 1.0 features), plus ≈ $3,000 of infrastructure. The post-quantum encryption
+keys of Milestone 2 are not in those 26 days: we build them at our own cost. Milestone 4 is 480 hours over 12 months. Adopters are paid on acceptance.
 
-The audit fee is Cure53's invoice. It is paid with its milestone, on acceptance, at cost and up to
-the cap. The caps are set in USD, and the CC figures show them at today's price. The phase 1 cap is
-the auditor's written estimate plus a margin for the v0.5.0 scope. The phase 2 cap is our own
-estimate until the auditor quotes it, and phase 2 also covers threshold ECIES. If phase 1 comes in
-under its cap, we ask to carry the unused part over to phase 2; the two caps together do not grow.
+Audit fees are Cure53's invoices, paid with their milestone at cost and up to the cap. The caps are
+set in USD; the CC figures show them at today's price. The phase 1 cap is the auditor's written
+estimate plus a margin; the phase 2 cap is our estimate until the auditor quotes it and covers the
+post-quantum code of Milestones 1b and 2. Unused phase 1 budget may carry over to phase 2; the two
+caps together do not grow.
 
-Adoption is 32% of our work: with no adopters the Fund pays at most 2,806,500 CC, of which up to
-853,000 CC goes to the auditor. If the Committee prefers to run the audits through the Foundation's
-security review program (#410), the request falls to 2,889,500 CC.
+Adoption is 26% of our work: with no adopters the Fund pays at most 3,465,000 CC, of which up to
+853,000 CC goes to the auditor. If the Committee runs the audits through the Foundation's security
+review program (#410), the request falls to 3,548,000 CC.
 
 ### Volatility Stipulation
 
 The project runs longer than 6 months. The grant is denominated in fixed Canton Coin and will
-require a re-evaluation at the 6-month mark. The audit fees are the one exception: they are a third
+require a re-evaluation at the 9-month mark. The audit fees are the one exception: they are a third
 party's invoices, paid at cost and converted at the CC price on the day of payment, up to the USD
 caps above.
 
@@ -310,7 +349,7 @@ How Rütli compares with the alternatives:
 | Blockdaemon Builder Vault | External-keys mode: nowhere (MPC, including the encryption key). Enveloping mode: in the node's memory | No | Yes | External-keys mode: no, new participant. Enveloping mode: yes, with the key whole in memory |
 | MPCH Stronghold-KMS | Not public | No public code found | Not public | Not public |
 | Saxon drivers (#950) | In one KMS or HSM | Yes | With OpenBao or PKCS#11 (planned) | No, new participant |
-| **Rütli** | Nowhere for the signing keys. The encryption key is sealed whole on each cosigner until 1.0 makes it threshold too | Yes, Apache-2.0 | Yes | Yes, rehearsed on DevNet |
+| **Rütli** | Nowhere for the Ed25519 namespace and signing keys. The encryption key and ML-DSA keys are sealed whole on each cosigner (hosted, not threshold) until a threshold post-quantum scheme has a reviewed implementation | Yes, Apache-2.0 | Yes | Yes, rehearsed on DevNet |
 
 The table reflects public documentation as of November 2026, and we welcome corrections. Sources:
 Canton [KMS docs](https://docs.digitalasset.com/operate/3.5/howtos/secure/kms/mode/external_key_storage.html),
@@ -333,23 +372,27 @@ C# and Rust SDK proposals.
 
 ## Known limitations
 
-- No external audit yet. That is Milestone 1.
-- Until 1.0 the encryption key is not threshold-shared. It is sealed whole on each cosigner.
-  Threshold ECIES comes with 1.0 (Milestone 2), and existing nodes move to it by rotating the
-  encryption key.
-- A migrated key existed whole before the migration, on the old host, in its backups and at the
-  offline split. Migration protects the future, not the past. The Splice validator docs do not
-  support moving an existing participant onto a KMS for this reason, and in-place migration is not
-  a procedure documented by Digital Asset.
-- In v0.4.0 the operator switches on some protections, among them refusing unsigned sign requests
-  and per-driver access lists. v0.5.0 makes signed requests the default.
+- No external audit yet: that is Milestone 1. Rütli 0.6's post-quantum code is reviewed only in
+  Milestone 2.
+- The encryption key and the post-quantum keys are hosted, not threshold: each is sealed whole on
+  each cosigner, so a fully compromised cosigner can use them without the signed request, the
+  approvers or the audit log; those controls hold only while every cosigner is intact. Threshold
+  ECIES on P-256 is on the roadmap after 1.0; standard ML-DSA and ML-KEM libraries exist and Rütli uses them, but no threshold ML-DSA or ML-KEM
+  has a reviewed production implementation yet (NIST's threshold call expects full submissions in
+  March 2027).
+- A migrated key existed whole before the migration (on the old host, in its backups, at the offline
+  split): migration protects the future, not the past. For this reason the Splice validator docs do
+  not support moving an existing participant onto a KMS, and Digital Asset does not document
+  in-place migration.
+- v0.4.0 leaves some protections to the operator, among them refusing unsigned sign requests and
+  per-driver access lists; v0.5.0 makes signed requests the default.
 - Participants that share one cosigner cluster each need their own key prefix and driver
-  certificate. Without them a second participant gets the first one's signing keys. A guard is
-  planned for v0.5.0.
-- The default Helm deployment runs all cosigners in one Kubernetes cluster, which is one
-  administrative trust domain. The reference architecture in Milestone 2 covers separate domains.
-- Rebuilding a lost share from the surviving cosigners exists as a tested primitive, not yet as an
-  operator procedure. Until then recovery relies on backups.
+  certificate, or a second participant gets the first one's signing keys. A guard is planned for
+  v0.5.0.
+- The default Helm deployment runs all cosigners in one Kubernetes cluster, one administrative trust
+  domain; the Milestone 2 reference architecture covers separate domains.
+- Rebuilding a lost share from the surviving cosigners is a tested primitive, not yet an operator
+  procedure; until then recovery relies on backups.
 
 ---
 
