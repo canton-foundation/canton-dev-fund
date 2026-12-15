@@ -117,7 +117,7 @@ If fewer than five organizations qualify by week 24, Obsidian receives 100,000 C
 
 ### Volatility Stipulation
 
-Should the project timeline extend beyond 6 months due to Committee-requested scope changes, any remaining milestones must be renegotiated to account for significant USD/CC price volatility. Capgemini contracts in USD under its corporate policy. If the CC price falls more than 25% below its price on the submission date, Obsidian and Capgemini ask the Committee to reprice the remaining milestones.
+Should the project timeline extend beyond 9 months due to Committee-requested scope changes, any remaining milestones must be renegotiated to account for significant USD/CC price volatility. Capgemini contracts in USD under its corporate policy. If the CC price falls more than 25% below its price on the submission date, Obsidian and Capgemini ask the Committee to reprice the remaining milestones.
 
 ---
 
