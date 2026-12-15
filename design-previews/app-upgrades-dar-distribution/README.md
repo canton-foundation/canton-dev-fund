@@ -1,8 +1,8 @@
 # App upgrades and DAR distribution: design previews
 
-**This is not meant to become a CIP.**
+**This is not a funding proposal and is not meant to be merged.**
 It is a focal point for aligning the work on app upgrades and DAR distribution across the ecosystem.
-We share it as a pull request to this repository because that is currently the best place to do so: many related proposals are discussed here, and every line can be commented on.
+We share it as a pull request to this repository because most related proposals are discussed here, in particular those for [RFP 3](https://github.com/canton-foundation/canton-dev-fund/blob/main/2026-2028-strategic-roadmap.md#protocol-infrastructure-scalability--resilience) (automated application management), and every line can be commented on.
 
 An app's .dar files matter at two times.
 At **development time**, developers find packages, depend on them and build their own.
