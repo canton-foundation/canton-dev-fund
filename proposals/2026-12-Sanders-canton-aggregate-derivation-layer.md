@@ -91,7 +91,7 @@ I already operate the underlying analytics service and pay its hosting. After th
 Individual, unaffiliated. Evidence rather than claims:
 
 - A Canton Coin analytics service deriving burn/mint ratio, 12h and 24h net emission, cumulative ratios and top-burner concentration from publicly observable CC transfers and reward rounds, running continuously since late 2026, with explicit data-quality flags for partial reads.
-- SupaNova: a Canton party and validator deployment, including registrar and fee-collection wallets, so I operate CC flows rather than only observe them.
+- I hold and move CC through SupaNova, a third-party Canton launchpad, as a user rather than an operator. That is the honest version and it strengthens the case: because I depend on someone else's rails, I hit their limits directly. Withdrawal rails have stalled, support has gone unanswered for days, and the platform's own reported balances have disagreed with what the chain showed. That is precisely why the measurement service derives its numbers from publicly observable transfers and reward rounds instead of trusting a platform's self-report.
 - A Canton swap broker service, live.
 - Prior work on x402-metered forensics APIs and an MCP server, so the operational side of publishing a service is familiar ground.
 
