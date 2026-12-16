@@ -2,19 +2,19 @@
 
 ## Payvol: Open Programmable Payment Intent, Lifecycle and Reconciliation Infrastructure for Canton
 
-| Field | Value |
+| Field | Details |
 |---|---|
-| **Organization** | Cayvox Labs (open-source infrastructure company building on the Canton Network) |
-| **Author / Primary Contact** | Anıl Karaçay, Cayvox Labs; anil@cayvox.com |
-| **Status** | Draft |
-| **Created** | 2026-09-05 |
-| **Last Updated** | 2026-11-11 |
-| **Proposal Type** | RFP-aligned |
-| **RFP / Roadmap Area** | RFP 13, Payments and DeFi; secondary alignment with RFP 14, Wallet and dApp Integration Tooling |
+| **Author** | Anıl Karaçay, Cayvox Labs (anil@cayvox.com) |
+| **Organization** | Cayvox Labs |
+| **RFP** | RFP-13 (also RFP-14) |
 | **Champion** | `Needs Champion` |
 | **Total Funding Request** | **1,900,000 CC**, plus up to 200,000 CC for an external security audit as a separate line |
 | **Project Duration** | **23 weeks** |
-| **Label** | `financial-workflows-composability` (primary); `dapp-integration` (secondary) |
+| **Status** | Submitted |
+| **PR** | [#859](https://github.com/canton-foundation/canton-dev-fund/pull/859) |
+| **Created** | 2026-09-05 |
+| **Approved** | |
+| **Label** | `financial-workflows-composability` |
 | **Website & Live Application** | Project site: [payvol.xyz](https://payvol.xyz) · Playground: [payvol.xyz/app](https://payvol.xyz/app) |
 | **Published Packages (v0.4.0, Apache-2.0)** | [@payvol/core](https://www.npmjs.com/package/@payvol/core) · [@payvol/qr](https://www.npmjs.com/package/@payvol/qr) · [@payvol/conformance](https://www.npmjs.com/package/@payvol/conformance) · [@payvol/cli](https://www.npmjs.com/package/@payvol/cli) |
 
@@ -32,7 +32,9 @@ custodian, token issuer, or settlement application.
 The grant will turn the existing self-funded prototype into a stable public standard, production
 TypeScript implementation, conformance suite, Canton execution profiles, lifecycle and
 reconciliation toolkit, self-hostable resolver, an ISO 20022 Request-to-Pay reference converter
-prototype, and a version-pinned x402 representation mapping. Together, these components give Canton applications and wallets a common payment language
+prototype, and a version-pinned x402 representation mapping. For agentic payments, Payvol gives
+software agents the same machine-readable, verifiable payment request that wallets use, and its x402
+mapping complements existing Canton x402 facilitators rather than replacing them. Together, these components give Canton applications and wallets a common payment language
 built directly on the Canton Token Standard and dApp/wallet standards. Every deliverable is an
 open-source, reusable component or standard designed to support multiple Canton applications,
 wallets, and issuers rather than one-off, application-specific integration work.
@@ -161,7 +163,8 @@ evidence of feasibility:
   the `payvol.digest` metadata: the transfer offer,
   the recipient's acceptance, the settled holding, and the reconciliation record, committed as
   fixtures with a SHA-256 manifest and replayed by the test suite, so the observation and
-  reconciliation path runs without a network;
+  reconciliation path runs without a network (captured in September 2026; Milestone 2 evidence will
+  be captured on the then-current Splice release);
 - a documentation set at [payvol.xyz/docs](https://payvol.xyz/docs) whose every code sample is
   executed against the published packages and shows the output that run produced;
 - three Payvol guides in the [Cayvox Developer Center](https://cayvox.com/docs): a
@@ -293,8 +296,11 @@ tied to any particular wallet product.
 
 ##### Prepared-execution interpretation boundary
 
-Payvol will reuse compatible Canton transaction-hashing and visualization components where they
-satisfy the supported profile's verification requirements. Its payment-specific contribution is
+Payvol will reuse existing Canton components rather than rebuild them, including FTP's
+prepared-transaction hashing library and the transaction visualization work in Digital Asset's
+Wallet Gateway reference implementation, where they satisfy the supported profile's verification
+requirements. Its x402 mapping follows the published exact-Canton scheme used by Canton x402
+facilitators, including FTP's approved x402 integration, and does not replace them. Its payment-specific contribution is
 checking the prepared execution against the accepted `PaymentIntent` and binding that check to the
 payload awaiting authorization. PV-08 is deliberately bounded to known execution profiles; it is not a general interpreter for
 arbitrary Daml transactions. The v1 direct-transfer extractor will use the exact Token Standard
@@ -362,13 +368,14 @@ records the selected value in the prepared summary and response. Asset reassignm
 explicit wallet or settlement-application operation, and Payvol never silently falls back to a
 different synchronizer.
 
-Synchronizer scope binds to the **logical** synchronizer identity introduced with Logical
-Synchronizer Upgrades in Canton 3.5 / Splice 0.6.x, not to the physical synchronizer node. A
+Synchronizer scope binds to the **logical** synchronizer identity defined by CIP-0117 and
+introduced with Logical Synchronizer Upgrades, not to the physical synchronizer node. A
 `pinned` option therefore stays valid across an LSU in which the physical synchronizer changes but
 the logical `SynchronizerID` is preserved. Because the Ledger API does not guarantee the format of
 the `synchronizer_id` field and the Canton 3.5 format adds a suffix to the 3.4 format, PV-08 treats
 the field as opaque and derives the logical identity through a manifest-pinned rule that accepts
-both formats; an unrecognised format fails closed. An LSU topology freeze or upgrade window is
+both formats and is extended in the compatibility manifest as later protocol versions are adopted;
+an unrecognised format fails closed. An LSU topology freeze or upgrade window is
 classified as a retry-safe pending submission, not as a rejected payment, and the prepared summary
 records the logical identity it compared.
 
@@ -662,7 +669,7 @@ application-specific payment format.
 | **B2B invoicing and accounts payable** | A supplier embeds a signed payment intent in an invoice. The buyer's AP system checks payload integrity and the supplier binding under its configured trust policy, then validates amount, accepted instruments, account, expiry, and private invoice reference before handing authorization to a supported wallet or custody path. | The supplier uses the Payvol digest to locate the corresponding off-ledger invoice record, then classifies the authorized Canton result as exact, partial, overpaid, late, duplicate, uncorrelated, or unresolved from its permitted ledger view. | PV-01–PV-09; PV-11 and PV-12 for notifications and ISO 20022 Request-to-Pay exchange |
 | **Merchant checkout and point of sale** | A checkout or terminal presents the same request as a QR code, link, or NFC record. A supported wallet or custody path selects an allowed token/account combination, displays the critical terms, and authorizes the corresponding Token Standard execution according to its measured capabilities. | The merchant receives a normalized result and can confirm the requested payment without depending on a proprietary wallet payload or public transaction index. | PV-01–PV-10 |
 | **Treasury payment requests** | A treasury or operations team sends a controlled request to an internal entity or counterparty with an identified payee, amount rule, accepted instrument, execution method, synchronizer scope, requirements, and expiry. | The payer retains its structured response and submission evidence; the payee independently derives reconciliation state from its authorized evidence. | PV-01–PV-09; PV-11 for lifecycle delivery |
-| **Agent and API payments** | Software receives a machine-readable Payvol intent, verifies it, evaluates the permitted options, and passes the selected payment to a wallet or custody policy for authorization. The x402 representation mapping shows how the existing exact-Canton flow across client, resource server, and configured facilitator is represented in Payvol objects. | The service receives a normalized Payvol representation of the x402 outcome, with its source and trust context preserved, while the wallet's authorization boundary is untouched. | PV-01–PV-10; PV-12 for the x402 representation mapping |
+| **Agent and API payments** | An agent receives a machine-readable Payvol intent and checks its expiry, trust context and permitted options before passing the selected payment to its wallet or custody policy for authorization. The x402 representation mapping lets the agent express the same checks in Payvol terms for x402 requests served through existing Canton facilitators, with the source's trust context preserved. | The service receives a normalized Payvol representation of the x402 outcome, with its source and trust context preserved, while the wallet's authorization boundary is untouched. | PV-01–PV-10; PV-12 for the x402 representation mapping |
 | **Validator and node-service billing** | An infrastructure provider issues a signed service invoice whose private payment reference remains in its off-ledger billing record and can use the resolver for current amount, accepted instrument, expiry, and status. | The provider uses the Payvol digest to observe and reconcile each conforming service payment from its authorized Canton view and delivers lifecycle changes to its billing system through signed notifications. | PV-01–PV-11 |
 | **Marketplace obligations and payouts** | A marketplace or payout operator represents each seller, contributor, or service obligation with its own payee, amount, asset choice, private reference, and lifecycle state, using a consistent format across many counterparties. | Each conforming settlement remains independently attributable through its Payvol digest and reconcilable, while partial, duplicate, late, failed, and uncorrelated outcomes remain distinct and direct-transfer or allocation-handoff profiles provide Canton routing choices. | PV-01–PV-10 |
 
@@ -722,7 +729,9 @@ any of these steps; it represents them.
    source context rather than a Payvol-verified binding; the live `TransferPreapproval` is
    represented as a scheme-prerequisite `Requirement` that Payvol records but does not check.
 2. The agent's verification of expiry, trust context, and permitted options is expressed in Payvol
-   terms, so the same policy vocabulary applies to x402 and non-x402 requests.
+   terms, so the same policy vocabulary applies to x402 and non-x402 requests. Spending limits and
+   payee allowlists remain the agent operator's own policy; Payvol standardizes the fields that
+   policy evaluates and does not itself enforce budgets.
 3. The payer-signed payload produced under the scheme is represented as a `PaymentResponse` in the
    authorized state; it is not reinterpreted as a re-signable Payvol transaction.
 4. The facilitator's settlement result is represented as `SettlementEvidence` with its source marked
@@ -1161,8 +1170,8 @@ additional funding will be requested for either.
 
 ### Volatility Stipulation
 
-The project is scheduled for 23 weeks and therefore remains under six months. The grant is requested
-as a fixed Canton Coin amount. Should the timeline extend beyond six months because of
+The project is scheduled for 23 weeks and therefore remains under six months, so the template's nine-month re-evaluation does not apply. The grant is requested
+as a fixed Canton Coin amount. Should the timeline extend beyond nine months because of
 Committee-requested scope changes, the parties will renegotiate only the unaccepted milestones to
 account for significant USD/CC volatility, in line with the Development Fund template.
 
