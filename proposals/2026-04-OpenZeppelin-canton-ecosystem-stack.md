@@ -167,7 +167,6 @@ OpenZeppelin will provide additional library components for other features requi
 - **Roles Based Access Control**: Necessary for swap/lending controls.  
 - **Timelock and Pause**: Useful for security controls.  
 - **Nonfungible Tokens**: Used for transferable loan positions.  
-- **Modular Multi-Sig Accounts**: Necessary for external DeFi users (LPs and borrowers). We will review existing accounts and wallet implementations (such as the Splice Wallet Kernel) to ensure compatibility and avoid duplication by leveraging existing components whenever possible.  
 - **Credentials and Claims**: Necessary for compliance checks on external DeFi users.  
 - **Standardized Messaging Gateway**: Useful to add multi-chain support compatible with any of Chainlink, LayerZero, Wormhole, etc.  
 - **DeFi Math Library**: Reusable math primitives and financial abstractions for DeFi and institutional applications.  
@@ -240,6 +239,8 @@ No backward compatibility impact. The Contracts Library and Reference Implementa
 
 **Engagement start.** Proposal was accepted on May 13th 2026. Delivery work began on 14 May 2026. The milestone submission dates below reflect this start date.
 
+**Amendment (December 2026).** Milestone 1 was accepted later than planned, on 12 November 2026. Milestone 2 moves to 1 October to 31 December 2026, and Milestones 3 to 8 move to calendar quarters, each keeping its 3-month window. The Milestone 2 DEX security review and penetration test move to Milestone 3, so they cover the finished DEX. Modular Multi-Sig Accounts are removed. During the Milestone 1 design work and the Milestone 2 implementation, OpenZeppelin evaluated a contract-based multi-sig against the threshold signing that Canton provides for external parties, where k-of-n keys control one party. The contract-based design duplicated a protocol capability and added contracts and transactions to every protected workflow. Digital Asset confirmed that infrastructure-level multi-sig is the recommended approach. Payments and adoption criteria do not change.
+
 ## Milestone 1: Token Foundation and dApp Framework
 
 | Field | Value |
@@ -287,8 +288,8 @@ No backward compatibility impact. The Contracts Library and Reference Implementa
 
 | Field | Value |
 | :---- | :---- |
-| **Estimated Delivery** | Quarter 2: 14 August to 13 November 2026 |
-| **Submission Date** | 13 November 2026 |
+| **Estimated Delivery** | Quarter 2: 1 October to 31 December 2026 |
+| **Submission Date** | 31 December 2026 |
 | **Focus** | First Reference Implementation and DeFi-enabling library components |
 
 **Reference Implementations:**
@@ -305,7 +306,6 @@ No backward compatibility impact. The Contracts Library and Reference Implementa
 **Security:**
 
 - Security audits of Milestone 1 library code (audit report published)  
-- Security reviews and penetration tests of DEX Reference Implementation  
 - Continuous coverage and AI-Security Agent
 
 **Developer Enablement (included):**
@@ -330,8 +330,8 @@ No backward compatibility impact. The Contracts Library and Reference Implementa
 
 | Field | Value |
 | :---- | :---- |
-| **Estimated Delivery** | Quarter 3: 14 November 2026 to 13 February 2027 |
-| **Submission Date** | 13 February 2027 |
+| **Estimated Delivery** | Quarter 3: 1 January to 31 March 2027 |
+| **Submission Date** | 31 March 2027 |
 | **Focus** | Second Reference Implementation, lending-enabling library components, and developer tooling |
 
 **Reference Implementations:**
@@ -341,7 +341,6 @@ No backward compatibility impact. The Contracts Library and Reference Implementa
 **Contracts Library:**
 
 - Nonfungible Tokens  
-- Modular Multi-Sig Accounts  
 - Credentials and Claims  
 - OpenZeppelin Contracts Wizard, UI Builder, and Documentation for Canton  
 - AI-Enhanced Development Tools for Canton (MCP Server, AI Skills, Claude Plugin)
@@ -349,6 +348,7 @@ No backward compatibility impact. The Contracts Library and Reference Implementa
 **Security:**
 
 - Security audits of Milestone 2 deliverables (audit report published)  
+- Security reviews and penetration tests of DEX Reference Implementation (moved from Milestone 2)  
 - Security reviews and penetration tests of Lending Reference Implementation  
 - Continuous coverage and AI-Security Agent
 
@@ -361,7 +361,7 @@ No backward compatibility impact. The Contracts Library and Reference Implementa
 
 - Lending Protocol Reference Implementation demonstrable on LocalNet/DevNet: vault creation, deposit/withdrawal, borrow/repay, and credential-gated compliance.  
 - Demo front-end functional for core lending flows.  
-- NFT, Multi-Sig, and Credentials library components pass \>90% code coverage with full CI integration.  
+- NFT and Credentials library components pass \>90% code coverage with full CI integration.  
 - Contracts Wizard generates valid Canton Daml contract code for token and vault configurations.  
 - AI tools (MCP Server) return correct library component usage patterns for Canton-specific queries.  
 - Canton Network section on OpenZeppelin Documentation is comprehensive for all released library components.  
@@ -374,8 +374,8 @@ No backward compatibility impact. The Contracts Library and Reference Implementa
 
 | Field | Value |
 | :---- | :---- |
-| **Estimated Delivery** | Quarter 4: 14 February to 13 May 2027 (End of Year 1\) |
-| **Submission Date** | 13 May 2027 |
+| **Estimated Delivery** | Quarter 4: 1 April to 30 June 2027 (End of Year 1\) |
+| **Submission Date** | 30 June 2027 |
 | **Focus** | Final Year 1 Reference Implementations, cross-chain library, and Year 1 adoption proof |
 
 **Reference Implementations:**
@@ -424,8 +424,8 @@ To support these adoption targets, the Canton Foundation and Digital Asset will 
 
 | Field | Value |
 | :---- | :---- |
-| **Estimated Delivery** | Quarter 5: 14 May to 13 August 2027 |
-| **Submission Date** | 13 August 2027 |
+| **Estimated Delivery** | Quarter 5: 1 July to 30 September 2027 |
+| **Submission Date** | 30 September 2027 |
 | **Focus** | First Year 2 Reference Implementation and extended library components |
 
 **Reference Implementations:**
@@ -461,8 +461,8 @@ To support these adoption targets, the Canton Foundation and Digital Asset will 
 
 | Field | Value |
 | :---- | :---- |
-| **Estimated Delivery** | Quarter 6: 14 August to 13 November 2027 |
-| **Submission Date** | 13 November 2027 |
+| **Estimated Delivery** | Quarter 6: 1 October to 31 December 2027 |
+| **Submission Date** | 31 December 2027 |
 | **Focus** | Second Year 2 Reference Implementation and token utility libraries |
 
 **Reference Implementations:**
@@ -499,8 +499,8 @@ To support these adoption targets, the Canton Foundation and Digital Asset will 
 
 | Field | Value |
 | :---- | :---- |
-| **Estimated Delivery** | Quarter 7: 14 November 2027 to 13 February 2028 |
-| **Submission Date** | 13 February 2028 |
+| **Estimated Delivery** | Quarter 7: 1 January to 31 March 2028 |
+| **Submission Date** | 31 March 2028 |
 | **Focus** | Third Year 2 Reference Implementation and additional Canton standards |
 
 **Reference Implementations:**
@@ -534,8 +534,8 @@ To support these adoption targets, the Canton Foundation and Digital Asset will 
 
 | Field | Value |
 | :---- | :---- |
-| **Estimated Delivery** | Quarter 8: 14 February to 13 May 2028 (End of Year 2\) |
-| **Submission Date** | 13 May 2028 |
+| **Estimated Delivery** | Quarter 8: 1 April to 30 June 2028 (End of Year 2\) |
+| **Submission Date** | 30 June 2028 |
 | **Focus** | Final Reference Implementation, remaining audits, and Year 2 adoption proof |
 
 **Reference Implementations:**
@@ -625,8 +625,8 @@ The Tech & Ops Committee will evaluate completion of each milestone based on:
 | Milestone | Reference Implementations | Contracts Library | Security | Dev Enablement | Subtotal | % of Total | Trigger |
 | :---- | :---- | :---- | :---- | :---- | :---: | :---: | :---- |
 | **M1** (Q1) | Research and Design | CIP-56, CIP-86, CIP-103, CIP-104 | Audits, Continuous Coverage | Included | 2,128,378 CC | 7.5% | Committee acceptance |
-| **M2** (Q2) | RI 1: DEX | Vaults, Hooks, RBAC, Timelock/Pause | Audits, Reviews, Pen Tests | Included | 2,128,378 CC | 7.5% | Committee acceptance |
-| **M3** (Q3) | RI 2: Lending | NFTs, Multi-Sig, Credentials, Wizard, AI Tools | Audits, Reviews, Pen Tests | Included | 2,128,378 CC | 7.5% | Committee acceptance |
+| **M2** (Q2) | RI 1: DEX | Vaults, Hooks, RBAC, Timelock/Pause | Audits | Included | 2,128,378 CC | 7.5% | Committee acceptance |
+| **M3** (Q3) | RI 2: Lending | NFTs, Credentials, Wizard, AI Tools | Audits, Reviews, Pen Tests | Included | 2,128,378 CC | 7.5% | Committee acceptance |
 | **M4** (Q4, End Y1) | RI 3: Cross-Chain, RI 4: Auction | Messaging Gateway, Additional Standards | Audits, Reviews, Pen Tests | Included | 7,804,054 CC | 7.5%(Delivery)<br>20% (Adoption) | Committee acceptance AND adoption criteria |
 | **M5** (Q5) | RI 5 (TBD) | Staking, Additional Standards | Audits, Reviews, Pen Tests | Included | 1,418,919 CC | 5% | Committee acceptance |
 | **M6** (Q6) | RI 6 (TBD) | Vesting, Auctions, Developer Tools | Audits, Reviews, Pen Tests | Included | 1,418,919 CC | 5% | Committee acceptance |
