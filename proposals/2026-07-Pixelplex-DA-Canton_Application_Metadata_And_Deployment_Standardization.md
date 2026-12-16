@@ -116,7 +116,7 @@ This proposal introduces a new, versioned metadata schema. The first stable vers
 
 ### Milestone 1: CIP Finalization & Initial Automations MVP
 
-- **Committed Date:** 1 month after proposal approval
+- **Committed Date:** 8 weeks after proposal approval
 - **Focus:** a stable version of the standard and the first working tool.
 - **Deliverables / Value Metrics:**
     * **Deliverable 1.1: Stable version of the CIP.** Update CIP PR #168 to a stable, versioned schema (v1.0 release candidate) with a JSON Schema, valid and invalid example files, and a log of how each review comment was handled. The schema records which package an audit applies to (package ID and DAR hash, which are different things), who the auditor is and how the report is signed, the audit scope and exclusions, the severity scale and any open Critical or High findings, accepted risks, and privileged roles and upgrade rights. The required core stays small, and other data goes into optional extensions. A public summary can point to a full report that stays private. Next to source reproducibility, the schema supports an auditor-attested route: a signed statement that binds the source hash the auditor reviewed to a DAR hash, in the same format #533 consumes. Validation reports which route was used: `source-reproducible` (build evidence from an external system such as #533, which this proposal does not run), `auditor-attested` or `lf-reconstructed`.
@@ -126,7 +126,7 @@ This proposal introduces a new, versioned metadata schema. The first stable vers
 
 ### Milestone 2: Automation Hardening & Release
 
-- **Committed Date:** 6 months after the delivery of Milestone 1
+- **Committed Date:** 5 months after the delivery of Milestone 1
 - **Focus:** production-ready automation that ecosystem participants can use.
 - **Deliverables / Value Metrics:**
     * **Deliverable 2.1: Production release of the automation suite.**
