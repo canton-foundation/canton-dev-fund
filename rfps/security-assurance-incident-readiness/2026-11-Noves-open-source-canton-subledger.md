@@ -123,9 +123,13 @@ Ten independent organizations have each completed qualifying use. At least four 
 
 ### M6 through M8  Continued adoption
 
-M6 requires 16 independent organizations with qualifying use. M7 requires 24 independent organizations with qualifying use. M8 requires 32 independent organizations with qualifying use.
+M6 requires 16 independent organizations with qualifying use, including at least six that have completed qualifying use for at least three distinct monthly reporting periods each.
 
-For each milestone, Noves will provide qualifying-use evidence and an updated adoption report distinguishing self-hosted deployments, hosted customers and customers reached through integrations. The report will identify newly counted organizations and repeat monthly use. Confidential customer verification is subject to customer consent as above.
+M7 requires 24 independent organizations with qualifying use, including at least ten that have completed qualifying use for at least three distinct monthly reporting periods each.
+
+M8 requires 32 independent organizations with qualifying use, including at least twelve that have completed qualifying use for at least three distinct monthly reporting periods each.
+
+For each milestone, Noves will provide qualifying-use evidence and an updated adoption report distinguishing self-hosted deployments, hosted customers and customers reached through integrations. The report will identify newly counted organizations and repeat monthly use. For each organization counted toward the three-period requirement, the evidence must identify the qualifying activity and the three monthly reporting periods covered. Confidential customer verification is subject to customer consent as above.
 
 ### Maintenance and funding terms
 
