@@ -31,6 +31,9 @@ independent operators, and a year of maintenance.
 To see how the cluster signs and what happens when cosigners fail or are breached:
 https://stakecraft.github.io/rutli/explorer/
 
+A 2.5-minute video on what Rütli does and how it works:
+https://www.youtube.com/watch?v=8SQLOToxyD0
+
 ---
 
 ## Specification
