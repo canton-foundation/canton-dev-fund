@@ -79,11 +79,12 @@ Token Standard reason field
 When the memo is missing or wrong, funds arrive without an owner:
 [Kraken warns](https://support.kraken.com/articles/memo-for-canton-deposits) that a missing or
 incorrect memo can delay crediting and, in some cases, make a Canton Coin deposit unrecoverable, and
-a Trakx engineer on the [Canton forum](https://forum.canton.network/t/9207) reports that "every miss
-becomes a support case to recover funds". In the same thread, Walley described the same need: a
-single recipient string that carries the party, account and metadata, which would require a CIP and
-wallet adoption. The Splice wallet's built-in payment workflows are
-[deprecated and not compatible with the Token Standard](https://docs.canton.network/sdks-tools/api-reference/splice-daml/splice-wallet-payments),
+a Trakx team member on the [Canton forum](https://forum.canton.network/t/9207) reports that "every
+miss becomes a support case to recover funds". In the same thread, Walley described the same need: a
+single field that carries the party, account and metadata, which would require a CIP and wallet
+adoption. The Splice wallet's built-in payment workflows are [deprecated and not compatible with the
+Token
+Standard](https://docs.canton.network/sdks-tools/api-reference/splice-daml/splice-wallet-payments),
 and no portable replacement that any wallet can read has been standardized.
 
 Payvol provides that shared format as a single string: the payee issues the request with its
@@ -195,9 +196,9 @@ evidence of feasibility:
   [@payvol/cli](https://www.npmjs.com/package/@payvol/cli);
 - a web playground and integration-oriented application shell at [payvol.xyz/app](https://payvol.xyz/app), with the project site at [payvol.xyz](https://payvol.xyz);
 - a captured Canton DevNet reference-CLI path covering prepare, local signing with a dedicated
-  externally held Ed25519 key, execute, update-ID retrieval, Canton Coin v1 transfer-instruction
-  creation and recipient acceptance, with payee-side correlation metadata captured on the
-  instruction-creation update, which remains readable after acceptance;
+  externally held Ed25519 key, execute, update-ID retrieval, Token Standard V1 transfer-instruction
+  creation for Canton Coin and recipient acceptance, with payee-side correlation metadata captured
+  on the instruction-creation update, which remains readable after acceptance;
 - an end-to-end payment captured on a local Canton and Splice 0.6.11 network over the Token Standard
   V1 transfer-instruction and holding interfaces, during which the Canton Coin registry emitted the
   Token Standard V2 `EventLog_HoldingsChange` event and the payee's `ReceiverSide` transfer leg carried
@@ -208,9 +209,10 @@ evidence of feasibility:
   be captured on the then-current Splice release);
 - a documentation set at [payvol.xyz/docs](https://payvol.xyz/docs) whose code samples run against
   the published packages;
-- a cBTC payment on DevNet: on 2026-10-19 a cBTC request was paid from Loop to Walley and matched
-  by the reconciler, with a public [integration guide](https://payvol.xyz/docs/guides/cbtc) and
-  [runnable examples](https://github.com/cayvox/payvol-examples);
+- a cBTC payment on DevNet: on 2026-10-19 a cBTC request was paid from Loop to Walley and matched to
+  its request from the payee's ledger view, with a public [integration
+  guide](https://payvol.xyz/docs/guides/cbtc) and [runnable
+  examples](https://github.com/cayvox/payvol-examples);
 - three Payvol guides in the [Cayvox Developer Center](https://cayvox.com/docs): a
   [payment request example](https://cayvox.com/docs/payvol/payment-request) with source, a locked
   dependency set and ten draft-format tests, a
@@ -421,16 +423,16 @@ Synchronizer scope binds to the **logical** synchronizer identity defined by
 introduced with Logical Synchronizer Upgrades, not to the physical synchronizer node. A
 `pinned` option therefore stays valid across an LSU in which the physical synchronizer changes but
 the logical `SynchronizerID` is preserved. Because the Ledger API does not guarantee the format of
-the `synchronizer_id` field and the Canton 3.5 format adds a suffix to the 3.4 format, PV-08 treats
-the field as opaque and derives the logical identity through a manifest-pinned rule that accepts
-both formats and is extended in the compatibility manifest as later protocol versions are adopted;
-an unrecognised format fails closed. The topology freeze before an LSU does not block payments.
-At the switchover a submission may fail or time out; PV-09 records it as pending or indeterminate
-until it is resolved from evidence. Because the physical synchronizer ID is part of the
-external-signing hash from protocol version 35 (CIP-0117), a transaction prepared for the
-predecessor cannot be executed on the successor: the intent and a `pinned` option remain valid, but
-the execution is prepared again, re-checked by PV-08 and signed again. The prepared summary records
-the logical identity it compared.
+the `synchronizer_id` field and the Canton 3.5 format adds a suffix to the 3.4 format, PV-08 does
+not assume a fixed format for the field and derives the logical identity through a manifest-pinned
+rule that accepts both formats and is extended in the compatibility manifest as later protocol
+versions are adopted; an unrecognized format fails closed. The topology freeze before an LSU does
+not block payments between already onboarded parties on vetted packages. At the switchover a
+submission may fail or time out; PV-09 records it as pending or indeterminate until it is resolved
+from evidence. Because the physical synchronizer ID is part of the external-signing hash from
+protocol version 35 (CIP-0117), a transaction prepared for the predecessor cannot be executed on the
+successor: the intent and a `pinned` option remain valid, but the execution is prepared again,
+re-checked by PV-08 and signed again. The prepared summary records the logical identity it compared.
 
 #### 4.3 Lifecycle and reconciliation plane
 
@@ -567,7 +569,8 @@ Payvol transaction.
 - reference payer, payee, invoice/AP, and ISO 20022 examples plus the version-pinned x402
   representation mapping with validated examples;
 - threat model, privacy analysis, operational guidance, migration guide, and support matrix; and
-- seven independently operated Canton integrations in Milestone 3.
+- support for seven independently operated Canton integrations in Milestone 3, each paid as an
+  adoption tranche.
 
 #### 4.6 Technical architecture by module
 
@@ -639,7 +642,9 @@ comparison.
 
 ![Milestones](2026-09-Cayvox-payvol-09-milestones.svg)
 
-*Figure 10. Three milestones over 23 weeks; every payment is tied to explicit acceptance evidence, with a live supported path in Milestone 2 and independent integrations in Milestone 3.*
+*Figure 10. Three milestones over 23 weeks; every payment is tied to explicit acceptance evidence,
+with a supported path on a Canton test environment in Milestone 2 and independent integrations in
+Milestone 3.*
 
 
 This order makes every milestone independently useful. M1 gives the ecosystem an implementable
@@ -663,7 +668,7 @@ that request directly:
 | RFP 13 asks for | What Payvol delivers |
 |---|---|
 | Open-source standards, tooling, and reference implementations for payments and settlement | Payvol Core Protocol v1, production TypeScript packages, conformance suite, and reference payer/payee, invoice/AP, the ISO 20022 converter prototype and the x402 representation mapping, all under Apache-2.0 / CC0-1.0 |
-| Support for real economic activity | Reference invoice/AP flow on a Canton test environment in Milestone 2 and seven independently operated integrations on TestNet or MainNet in Milestone 3 |
+| Support for real economic activity | Reference invoice/AP flow on a Canton test environment in Milestone 2 and support for seven independently operated integrations on TestNet or MainNet in Milestone 3 |
 | Improved composability | One payment-intent object and lifecycle model that any application, wallet, issuer, or settlement application can compose with, without modifying Token Standard or wallet interfaces |
 | Private, auditable, and interoperable financial workflows | Party-scoped reconciliation from the payee's authorized ledger view, exact-digest correlation, signed evidence, and ISO 20022 Request-to-Pay conversion and x402 semantic mapping |
 | Reusable components rather than one-off work | Twelve bounded modules that applications adopt individually or together with identical payment semantics; no application-specific checkout flow is funded |
@@ -732,7 +737,10 @@ application-specific payment format.
 
 ![Real-world solution patterns](2026-09-Cayvox-payvol-13-solution-patterns.svg)
 
-*Figure 11. Four documented solution patterns on the same four bands: business trigger, signed Payvol request, supported Canton execution, evidence-backed business update. Payment completion is confirmed only by the profile's settlement evidence; authorization and pending states are recorded separately.*
+*Figure 11. Four documented solution patterns (the two anchor scenarios are Figures 12 and 13) on
+the same four bands: business trigger, signed Payvol request, supported Canton execution,
+evidence-backed business update. Payment completion is confirmed only by the profile's settlement
+evidence; authorization and pending states are recorded separately.*
 
 #### Anchor scenario A: a B2B invoice automatically matched to its Canton settlement
 
@@ -844,7 +852,7 @@ and proves that independent teams adopt it.
 |---|---|---|---|
 | **Milestone 1: from draft format to an implementable standard** | | | |
 | Intent and Offer model (PV-01) | v0.1 sealed, v0.2 draft | Frozen Core Protocol v1 object model with signed reusable Offers and a verified Offer-to-intent contract | A stable target that wallets and applications build against once |
-| Replay and idempotency | Not specified | Layered replay and idempotency rules across intent, Offer and submission | The same request cannot be paid twice by accident or by attack |
+| Replay and idempotency | Not specified | Layered replay and idempotency rules across intent, Offer and submission | Repeated or replayed payment attempts are detected and reported the same way by every integration |
 | Canonicalization (PV-02) | Canonical JSON and digest | Frozen v1 rules with property and fuzz tests | Independent implementations agree byte for byte on what was requested |
 | Trust and identity (PV-03) | Envelope defined, not verified | Integrity, key-control and payee-binding verification with pluggable trust sources and a pinned-key policy | A wallet can tell the payer whether a request is authentic and who it is bound to |
 | Transports (PV-04) | URI, QR, link and NFC | v1 transport profiles, with one digest proven across all of them | A request travels through any channel without changing its meaning |
@@ -854,22 +862,22 @@ and proves that independent teams adopt it.
 | Second implementation | TypeScript only | A reference validator in a second language that reproduces every digest and trust status | Proof that the specification, not one codebase, defines Payvol |
 | Migration | Two draft profiles | Migration tool from v0.1 and v0.2-draft, tested against the existing fixtures | Early adopters keep their artifacts when moving to v1 |
 | Threat and privacy model | Not published | Published model covering tampering, replay, substitution, malicious resolvers, stale manifests, linkability and misleading display | Wallet and security teams can assess the risk before integrating |
-| Release engineering | Four pre-1.0 (0.4.0) releases | v1.0 packages with semantic versioning, SBOM, reproducible builds and a version policy | Institutions can pin, audit and rebuild exactly what they run |
+| Release engineering | Four pre-1.0 (0.4.0) releases | v1.0 packages with semantic versioning, SBOM, a documented reproducible build procedure and a version policy | Institutions can pin, audit and rebuild exactly what they run |
 | CLI and playground | Encode, decode and inspect; playground on the draft | Validate, digest and verify commands; playground on v1 | Operators check a request without writing code |
 | **Milestone 2: from format to safe execution on Canton** | | | |
 | Wallet handoff (PV-06) | Requests can be paid through PartyLayer with Console, Loop and Nightly on DevNet; no normative handoff interface yet | Wallet-neutral handoff and result interface with CIP-0103 guidance | Any CIP-0103 wallet can accept a Payvol request through one interface |
 | Wallet capability reports | Not started | Versioned capability negotiation, report template, generator and a first measured report | Applications know what a wallet supports before routing a payment to it |
-| Direct transfer (PV-07) | One payment captured on Token Standard V1 | Fixed-receive direct-transfer profile on the Token Standard V2 interfaces live on MainNet | Payments run on the current standard, with explicit receive-amount and fee semantics |
+| Direct transfer (PV-07) | One payment captured on Token Standard V1 | Fixed-receive direct-transfer profile on the Token Standard V2 interfaces (as deployed on MainNet) | Payments run on the current standard, with explicit receive-amount and fee semantics |
 | Allocation and settlement (PV-07) | Not started | Allocation and executor-handoff profile on the Token Standard V2 allocation interfaces | Settlement and DvP applications can take payment through the same request |
 | Settlement path evidence | One path captured on LocalNet | Captured evidence on the V2 transfer-instruction path; the preapproval and allocation paths captured or published as unsupported with the reason | Support is claimed only where it has been shown on the ledger |
 | Multi-instrument | Canton Coin, plus cBTC on DevNet | Conformance and registry evidence for a second Token Standard instrument | Payvol stays issuer-neutral, not tied to one asset |
-| Synchronizer awareness | Draft execution scope | Logical synchronizer identity across Canton 3.4 and 3.5, safe across Logical Synchronizer Upgrades | Requests stay valid when the network upgrades underneath them |
-| Clear-signing guard (PV-08) | Not started | Fail-closed verifier that extracts every critical field from the prepared transaction and checks it against the request | The payer signs only a transaction proven to match the request |
-| Negative-case suite | Not started | A vector for every substitution: payee, amount, instrument, account, network, expiry, method, unknown package and appended actions | Every known way of tampering with a payment is tested and rejected |
+| Synchronizer awareness | Draft execution scope | Logical synchronizer identity across Canton 3.4 and later releases, safe across Logical Synchronizer Upgrades | Requests stay valid when the network upgrades underneath them |
+| Clear-signing guard (PV-08) | Not started | Fail-closed verifier that extracts every critical field from the prepared transaction and checks it against the request | The payer signs only a transaction checked against the request |
+| Negative-case suite | Not started | A vector for every substitution: payee, amount, instrument, account, network, expiry, method, unknown package and appended actions | Each listed substitution is tested and rejected |
 | Compatibility manifest | Not started | Release-authenticated package and interface manifest with a public compatibility matrix | Wallets know exactly which Canton package versions are verified |
 | Rejection catalogue | Validation reason codes | Stable rejection catalogue for execution checks, with every negative vector mapped to a code | Wallets show consistent, precise errors instead of generic failures |
 | Payment lifecycle (PV-09) | Not started | Payment response state machine with stable states across wallets | Applications track a payment the same way whichever wallet paid it |
-| Reconciliation (PV-09) | Draft reconciliation of one payment | Eleven outcome classes (exact, partial, overpaid, duplicate, late, expired, wrong instrument, wrong account, failed, indeterminate, uncorrelated), each with a fixture | The payee knows exactly what happened to every request, privately |
+| Reconciliation (PV-09) | Draft reconciliation of one payment | Eleven outcome classes (exact, partial, overpaid, duplicate, late, expired, wrong instrument, wrong account, failed, indeterminate, uncorrelated), each with a fixture | The payee can classify every correlated outcome, privately |
 | Evidence and privacy | Not started | Pruning-aware evidence and checkpoint format, published privacy analysis | Records stay valid after ledger pruning without exposing private data |
 | Reference applications | Playground only | Payer and payee example applications and an end-to-end invoice and accounts-payable flow | Teams start from working code, not from a specification |
 | Integration runbook | Not started | Runbook followed end to end by a CI job in a clean environment | A new team can reach a working payment by following one document |
@@ -881,11 +889,11 @@ and proves that independent teams adopt it.
 | x402 (PV-12) | Not started | Version-pinned representation mapping for exact-Canton x402 payments | Agent payments on Canton share the same request and outcome model |
 | Reference deployment | Not started | One compose file running resolver, notifications, reconciler and an example payee | A complete payment stack starts with a single command |
 | Operations guidance | Docs site | Integration handbook, accounts-payable and accounts-receivable workflow, deployment and incident guidance | Teams can run Payvol in production on their own infrastructure |
-| External audit | Internal tests | Independent audit of trust verification, the clear-signing guard, resolver and notifications | Wallet-critical code is reviewed by a third party before v1.0 |
+| External audit | Internal tests | Independent audit of trust verification, the clear-signing guard, resolver and notifications (separate funding line, after the Milestone 3 prerequisite) | Wallet-critical code is reviewed by a third party before v1.0 |
 | Evidence report | Not started | Public report mapping every accepted criterion to a release, test or recording | The Committee and adopters can verify every claim |
 | Maintenance | Not started | 12-month maintenance plan with security triage, compatibility updates and a deprecation policy | Integrators can rely on Payvol beyond the grant period |
 | Standardization | Not started | Draft CIP submission and an offer to move the repositories to the Foundation | Payvol moves toward a neutral, community-governed Canton standard |
-| Ecosystem adoption | No independent integration yet | Seven independent integrations on TestNet or MainNet | Evidence that the standard is adopted, not only published |
+| Ecosystem adoption | No independent integration yet | Support for seven independent integrations on TestNet or MainNet, each paid as an adoption tranche | Evidence that the standard is adopted, not only published |
 
 ### Milestone 1: Core Protocol v1, Trust Model and Conformance (600,000 CC)
 
@@ -938,11 +946,11 @@ Milestone 1 is accepted when:
 3. JSON Schema for every M1 Core Protocol v1 object is published and schema validation passes in
    CI; schemas for execution and lifecycle objects follow in M2;
 4. the language-neutral Core vector set is published with at least one positive and one negative
-   vector for every normative rule, including a valid signature whose payee identity remains
-   unbound, a corrupted digest, an expired intent, an unknown profile, and a tampered envelope, and
-   the conformance runner passes the full set in CI;
+   vector for every normative rule listed in the conformance manifest, including a valid signature
+   whose payee identity remains unbound, a corrupted digest, an expired intent, an unknown profile,
+   and a tampered envelope, and the conformance runner passes the full set in CI;
 5. a second-language reference validator reproduces the same digests and trust statuses from the
-   published vectors, and both implementations pass the vector set in CI;
+   published vectors, and both implementations pass the digest and trust-status vectors in CI;
 6. transport round-trip tests pass in CI, producing the same digest across JSON, URI, QR, and NDEF;
 7. the CLI is published with encode, decode, validate, digest, and verify commands and their
    documentation;
@@ -1006,6 +1014,8 @@ submission component submits the payer-authorized transaction.
 
 #### Ecosystem value and acceptance
 
+A Canton test environment means LocalNet, DevNet or TestNet.
+
 Milestone 2 is accepted when:
 
 1. the reference invoice/AP flow is recorded on a Canton test environment covering intent creation,
@@ -1013,8 +1023,8 @@ Milestone 2 is accepted when:
    Standard direct-transfer submission, a real ledger `updateId`, observation of the digest and
    profile identifier in the payee's authorized update stream, and a `ReconciliationResult`; the
    recording, commands, and fixtures are in the public repository; CI re-verifies the recorded
-   fixtures and separately re-executes the integration flow against a Canton test environment by
-   creating new payments, so no signed payment is ever executed twice;
+   fixtures and separately re-executes the integration flow against a Canton LocalNet or public test
+   environment by creating new payments, so no signed payment is ever executed twice;
 2. `@payvol/canton` and `@payvol/lifecycle` are published on npm with versioned public APIs,
    documentation, changelogs, compatibility information, and passing milestone-specific tests;
    execution-profile versions remain independently identified;
@@ -1023,14 +1033,15 @@ Milestone 2 is accepted when:
 4. the allocation-handoff profile is published and its schemas, fixtures, and conformance tests pass
    in CI against current Token Standard interfaces;
 5. metadata survival and payee-side observability are captured for Canton Coin on the V2
-   transfer-instruction path with the `updateId`, the EventLog evidence, and the `payvol.digest` key
-   on the payee's leg; the preapproval/direct-credit path and the allocation settlement path are each
-   either captured with the same evidence or published as unsupported with the reason;
+   transfer-instruction path, with the `updateId` and the `payvol.digest` key observable in the
+   payee's authorized update stream (including the EventLog leg where the registry emits it); the
+   preapproval/direct-credit path and the allocation settlement path are each either captured with
+   the same evidence or published as unsupported with the reason;
 6. the prepared summary records the logical synchronizer identity; PV-08 derives it from both the
-   Canton 3.4 and the Canton 3.5 `synchronizer_id` formats under the manifest-pinned rule, fails
-   closed on an unrecognised format, and the negative-case suite includes a fixture-based
-   physical-synchronizer identifier change of the kind produced by a Logical Synchronizer Upgrade,
-   under which a `pinned` option stays valid;
+   Canton 3.4 format and the suffixed `synchronizer_id` format used from Canton 3.5 onward under the
+   manifest-pinned rule, fails closed on an unrecognized format, and the negative-case suite
+   includes a fixture-based physical-synchronizer identifier change of the kind produced by a
+   Logical Synchronizer Upgrade, under which a `pinned` option stays valid;
 7. the clear-signing negative-case suite is published and passes in CI, with at least one vector for
    each of: altered payee, receive amount, instrument, account, network/synchronizer, expiry,
    execute-before, amount semantics, and execution method; unknown package, profile, and descriptor;
@@ -1125,19 +1136,18 @@ milestone is for one verified independent integration.
 8. the Core Protocol v1 specification is submitted as a draft CIP to the `canton-foundation/cips`
    repository and announced on `cip-discuss`; the outcome of the CIP review is not part of this
    criterion; and
-9. the Committee accepts the release candidate, interoperability report, maintenance ownership, and
-   final knowledge-transfer package.
+9. the Committee accepts the release candidate, the public evidence report, the integration
+   handbook, and the 12-month maintenance plan.
 
 **Adoption tranches: seven payments of 100,000 CC.** One tranche is paid for each of seven
 organizations, independent of Cayvox Labs and of each other, that integrate the payer or payee side
 and complete an end-to-end Payvol payment flow on Canton TestNet or MainNet, evidenced publicly or by
-attestation to the Foundation. An organization is independent when it has no ownership, employment,
-or contractual relationship with Cayvox Labs and runs the integration on its own infrastructure.
-Integrations completed at any point during the grant count. Each tranche is claimed as its
+attestation to the Foundation. An organization is independent when Cayvox Labs has no ownership in
+it. Integrations completed at any point during the grant count. Each tranche is claimed as its
 integration is evidenced, within four months of Committee acceptance of the Milestone 3
-prerequisite; tranches not claimed in that window lapse. The last tranche claimed (the seventh, or
-the last one evidenced within the window) is paid once the external audit summary is published. If
-the summary is published after the four-month window, that tranche, earned within the window, is
+prerequisite; tranches not claimed in that window lapse. Each tranche is paid when its integration
+is evidenced, except the seventh, which is paid once the external audit summary is published. If the
+summary is published after the four-month window, the seventh tranche, earned within the window, is
 still paid at that point.
 
 The first integration establishes the external implementation reference; each further one shows that
@@ -1156,8 +1166,9 @@ Across all milestones:
 
 - all funded code and test tooling is public under Apache-2.0; specification text and language-neutral
   vectors are published under CC0-1.0 unless Foundation process requires another compatible license;
-- releases are versioned and reproducible, with CI covering type checking, linting, unit,
-  conformance, integration, property/fuzz, and negative security cases appropriate to each component;
+- releases are versioned and rebuildable from tagged source with documented instructions, with CI
+  covering type checking, linting, unit, conformance, integration, property/fuzz, and negative
+  security cases appropriate to each component;
 - payment semantics remain wallet-, issuer-, custodian-, and application-neutral;
 - private transaction data is never required to be publicly indexed for the system to work;
 - no milestone is accepted solely because files were delivered; its milestone-specific review,
@@ -1183,14 +1194,15 @@ Payvol suite v1.0 release.
   Technology & Operations security subcommittee, and the scope document is published before the
   review begins.
 - **Timing:** The audit runs on the v1 release candidate after the Milestone 3 prerequisite is
-  accepted. It does not change the 23-week delivery schedule. Only the final adoption tranche waits
-  for the audit summary; no other payment depends on it.
+  accepted. It does not change the 23-week delivery schedule. Only the seventh adoption tranche
+  waits for the audit summary; no other payment depends on it.
 - **Gate:** The Payvol suite is promoted from release candidate to v1.0 only after the audit summary
   is published and every critical and high finding is resolved. Fixes to packages already released
   in Milestones 1 and 2 ship as patch releases. Cayvox Labs carries out remediation at no additional
   cost.
 - **Fee:** Up to **200,000 CC**, requested as a separate line on top of the 1,900,000 CC and paid
-  against the auditor's quote.
+  against the auditor's quote. If no qualified quote fits within the cap, the scope is narrowed with
+  the security subcommittee.
 
 ---
 
@@ -1206,7 +1218,7 @@ Payvol suite v1.0 release.
 | Milestone 1: Core Protocol v1, Trust Model and Conformance | Weeks 1–8 | **600,000 CC** | 31.6% | Committee acceptance of M1 criteria |
 | Milestone 2: Canton Execution, Clear Signing and Payment Lifecycle | Weeks 9–16 | **600,000 CC** | 31.6% | Committee acceptance of M2 criteria |
 | Milestone 3: Operational Toolkit and Institutional Bridges, delivery prerequisite | Weeks 17–23 | **0 CC** | 0% | Committee acceptance of the M3 prerequisite; gates every adoption tranche |
-| Milestone 3: Independent adoption, seven tranches of 100,000 CC | As each integration completes, within 4 months of prerequisite acceptance | **700,000 CC** | 36.8% | One tranche per evidenced independent integration; the final tranche is paid once the audit summary is published |
+| Milestone 3: Independent adoption, seven tranches of 100,000 CC | As each integration completes, within 4 months of prerequisite acceptance | **700,000 CC** | 36.8% | One tranche per evidenced independent integration; the seventh tranche is paid once the audit summary is published |
 | **Total** | **23 weeks** | **1,900,000 CC** | **100%** | |
 | External security audit, separate line | After M3 prerequisite acceptance | **up to 200,000 CC** | Not included | Against the auditor's quote; see External security audit |
 
@@ -1217,8 +1229,8 @@ independent organization has integrated, so 36.8% of the request depends on demo
 ### Cost basis
 
 The request covers 1,520 engineering hours over 23 weeks at a single rate of 1,250 CC/hour: two
-engineers at about 30 hours a week each in Milestones 1 and 2 (8 weeks each), and full-time in
-Milestone 3 (7 weeks).
+engineers at about 30 hours a week each in Milestones 1 and 2 (8 weeks each), and 40 hours a week
+each in Milestone 3 (7 weeks).
 
 | Milestone | Hours | Funding |
 |---|---:|---:|
@@ -1309,7 +1321,7 @@ which becomes a reference for subsequent implementations.
 - The roadmap’s vision of 24x7 on-chain capital markets, including payroll, payments, and treasury
   management with high degrees of automation, requires machine-readable, verifiable payment
   requests that move safely between applications, wallets, and agentic tooling; Payvol’s intent
-  model, clear-signing guard, and x402 representation mapping address exactly that boundary.
+  model, clear-signing guard, and x402 representation mapping address that boundary.
 - Canton’s network-of-networks architecture, which targets dedicated synchronizers fully
   interoperable across MainNet, is why Payvol options carry explicit synchronizer scope instead of
   assuming a single venue.
@@ -1336,7 +1348,7 @@ delivery prerequisite** at no additional
 Development Fund cost. Maintenance includes:
 
 - security disclosure triage and fixes;
-- compatibility updates for relevant Canton and Token Standard releases;
+- compatibility updates of the supported profiles for relevant Canton and Token Standard releases;
 - dependency maintenance and supported-version updates;
 - issue triage, release notes, semantic versioning, and conformance-vector corrections; and
 - a public deprecation window for breaking interfaces.
@@ -1387,9 +1399,10 @@ settlement, liquidity, and user experience to their proper owners.
 | Payment integrity | Signed digests, effective-deadline and network binding, descriptor integrity, idempotency, clear-signing comparison, negative vectors, and a public threat model |
 | Canton-native privacy | Party-authorized evidence, digest-based correlation, privacy-safe captures, minimized resolver state, and reconciliation based on the payee’s permitted view rather than a public index |
 | Multi-asset usefulness | Canton Coin exercised through live execution plus a second Token Standard instrument validated through the same registry/interface and profile-conformance model |
-| Ecosystem transfer | Public releases, integration handbooks, a self-hostable resolver, a workshop, seven independently operated integrations, a draft CIP submission, and an offer to transfer the repositories to the Foundation |
+| Ecosystem transfer | Public releases, integration handbooks, a self-hostable resolver, a workshop, support for seven independently operated integrations, a draft CIP submission, and an offer to transfer the repositories to the Foundation |
 | Durable maintenance | Twelve months of compatibility updates, security triage, dependency maintenance, issue handling, and versioned releases |
 | Independent security review | External audit of PV-03, PV-08, PV-10 and PV-11 as the final gate before the Payvol suite v1.0 release |
+| External dependencies | Token Standard and CIP-0103 interfaces, Canton test environments, independent integrators and the external auditor are outside Cayvox Labs' control; any change that affects delivery is reported to the Committee early |
 
 ---
 
@@ -1406,8 +1419,11 @@ wallet. The Development Fund funded it with 300,000 CC, and every milestone was 
 delivered. The Foundation lists PartyLayer as a prior example for RFP 14, Wallet and dApp
 Integration Tooling, in its 2026–2028 roadmap. Development and wallet partnerships have continued
 since the grant closed. As of December 2026, PartyLayer packages have passed 250,000 total npm
-downloads and rank first for the `canton` keyword on npm, and partylayer.xyz receives around 50,000
-unique visitors a month.
+downloads and the PartyLayer core package ranks first for `canton` on npm when sorted by most
+dependents, and partylayer.xyz receives around 85,000 unique visitors a month. PartyLayer's
+[website](https://partylayer.xyz), [documentation](https://partylayer.xyz/docs),
+[kit demo](https://partylayer.xyz/kit-demo) and [Studio](https://studio.partylayer.xyz), a set of
+runnable Canton wallet patterns, are public.
 
 **Payvol: self-funded foundation and a live asset integration.** Payvol's Milestone 0 was built
 without grant funding: four Apache-2.0 packages, 148 conformance vectors, 1,908 tests,
@@ -1415,7 +1431,7 @@ documentation whose samples run against the published packages, a public playgro
 source repository. In October 2026 we added cBTC to Payvol on DevNet, with a public
 [integration guide](https://payvol.xyz/docs/guides/cbtc) and
 [runnable examples](https://github.com/cayvox/payvol-examples). A cBTC payment from Loop to Walley
-was reconciled to its invoice and matched.
+was matched to its request from the payee's ledger view.
 
 **Cayvox Developer Center: public Canton developer documentation.**
 [cayvox.com/docs](https://cayvox.com/docs) is a learning resource for Canton developers. It teaches
