@@ -7,7 +7,7 @@
 | **RFP** | N/A |
 | **Champion** | Shaul Kfir |
 | **Total Funding Request** | 20,350,000 CC |
-| **Project Duration** | Through December 2026 (monthly CILR from March 2026) |
+| **Project Duration** | Through February 2027 (monthly CILR from March 2026) |
 | **Status** | Approved |
 | **PR** | [#187](https://github.com/canton-foundation/canton-dev-fund/pull/187) |
 | **Created** | 2026-04-09 |
@@ -66,7 +66,7 @@ The changes will be made available either in a backward compatible way on Splice
 - **Focus:** To support higher loads, various Canton components need to be tuned to reduce computational and storage footprint and increase parallelism. Milestones to go from 100s to 1000s of TPS on the Global Synchronizer will be submitted as a follow-up grant proposal once TM2 is reached. 
 - **Estimated Delivery:**
   - TM1: 50 TPS by July 1st, 2026
-  - TM2: 100 TPS before EOY 2026  
+  - TM2: 100 TPS by February 28th, 2027
 - **Deliverables / Value Metrics:**
   - Throughput caps as configured in sequencer/app.conf to be set to or above the target values.
   - A CILR performance run demonstrating 24h sustained performance at the TM1/2 levels.
