@@ -18,6 +18,38 @@ Confirmed individual at the champion organization: Jonathan Mayeur
 
 ---
 
+## Amendment - Milestone 1 feed metrics (2026-11-27)
+
+**Champion:** Jonathan Mayeur, IntellectEU (@jonathan-ieu)
+
+### Requested change
+
+Section 2.9 is corrected to state what the Fairmint feed publishes. The voted
+text had the feed publish four exact aggregates every day: shares outstanding
+by class, shares issued, holders of record, and total valuation. The feed will
+publish total valuation and holders of record once a calendar quarter,
+rounded, and will not publish share counts. It also carries daily figures
+about Fairmint itself as extension metrics.
+
+### Rationale
+
+Review on #890 showed that a reader can subtract one day's total from the
+next. At Fairmint's current number of registers the difference is usually one
+company's change, and paired with that company's public funding announcement
+it gives a share price and valuation the company did not announce. Fairmint is
+the registry, not the issuer, and cannot publish a figure that identifies a
+customer.
+
+### What is unchanged
+
+- Total funding (2,400,000 CC) and the payment for each milestone
+- Both milestones, their delivery estimates, and their acceptance lines
+- The envelope, the `equity` profile (Appendix B), the declaration contract,
+  the tooling, and the governance process
+- The second publisher, and Blockworks as first consumer
+
+---
+
 ## Abstract
 
 Canton keeps asset activity private by design, so analysts, media, and index
@@ -247,18 +279,30 @@ platform maps profile metrics to its own catalog.
 #### 2.9 Milestone 1 feed: Fairmint onchain equity (private companies)
 
 Fairmint, an SEC-registered transfer agent, operates the Open Cap Table
-Protocol on Canton for private companies. It publishes the `equity`
-profile (public aggregate) as a single daily aggregate across every
-private-company register it operates, computed from the official projections
-it commits onchain: shares outstanding, split into common and preferred,
-shares issued in the period, holders of record, and the aggregate valuation
-of the companies in scope at their most recent priced round. No company-level
-item is published, with or without consent: a single aggregate, with the
-profile's suppression rule applied to daily changes, is what keeps any one
-register unidentifiable. Public-company equity recorded natively on
-Canton will be a separate profile under section 2.11, since public issuers
-control their own disclosures. Fairmint is the registry, not the issuer, and
-does not sell customer data.
+Protocol on Canton for private companies. Its feed publishes two metrics of
+the `equity` profile (Appendix B), each as one aggregate across the companies
+in scope, computed from the official projections it commits onchain: the sum
+of their valuations at each company's most recent priced round, rounded down
+to the nearest 100,000,000 USD, and their holders of record, rounded down to
+the nearest 1,000. Both are released once a calendar quarter, in UTC, and
+daily snapshots repeat them until the next quarter. The feed does not publish
+the profile's share-count metrics: at the current number of registers, a
+change in a daily share total is usually one company's change.
+
+The methodology hashed into every declaration states the rule that decides
+which companies are in scope, without naming any company, and the threshold
+for each total. When a company joining, or a new round at a company already
+counted, would move a total by more than its threshold, the company stays at
+its last included value, which is zero for a new company, until that figure is
+public or the company agrees to be included.
+
+Each day the feed also carries figures about Fairmint itself as extension
+metrics (section 2.11): companies onboarded, cap tables, tokenized securities,
+and Fairmint's own Canton transactions, traffic, Canton Coin spent, and app
+rewards. These contain no customer data. No company-level item is published.
+Public-company equity recorded natively on Canton will be a separate profile
+under section 2.11, since public issuers control their own disclosures.
+Fairmint is the registry, not the issuer, and does not sell customer data.
 
 #### 2.10 Milestone 2 feed: a second publisher
 
