@@ -132,7 +132,9 @@ The qualified cells are intentional. BIP-321's proof-of-payment return is option
 other payment instructions; BOLT 12 signs invoice requests and invoices while an Offer itself is
 not signed; SEP-0007 request signing, origin binding, and callback are optional; and Solana Pay
 defines interactive transaction requests, wallet-side transaction validation, and reference-based
-payment confirmation without a separate Payvol-style canonical intent/profile comparison. Canton
+payment confirmation without a separate Payvol-style canonical intent/profile comparison. The BOLT 12
+intent → execution check cell is partial (`◐`) because the payer must reject an invoice that does
+not match its invoice request. Canton
 already provides generic wallet/dApp interfaces and private party-scoped ledger views, but the cited
 CIPs do not define a shared payment-request artifact or request-linked reconciliation protocol. Each
 Payvol `✓*` applies to the versioned profile and wallet/custody path whose conformance has been
@@ -140,7 +142,7 @@ demonstrated; it does not claim universal support across every Canton integratio
 
 ![Capability comparison](2026-09-Cayvox-payvol-00-capability-comparison.svg)
 
-*Figure 1. Capability comparison: only what each linked standard itself defines, and the funded delivery target for Canton + Payvol on the demonstrated profile and path. ✓ defined · ◐ partial or optional · ✕ not defined by the named standard · ✓\* funded delivery target, subject to milestone acceptance evidence.*
+*Figure 1. Capability comparison: only what each linked standard itself defines, and the funded delivery target for Canton + Payvol on the demonstrated profile and path. ✓ defined · ◐ partial or optional · ✕ not defined by the named standard · ✓\* funded delivery target, subject to milestone acceptance evidence. Logos are trademarks of their respective owners.*
 
 The proposed outcome is therefore not another settlement rail. It is a common Canton layer intended
 to carry a request from a business application to a supported authorization path, verify the
