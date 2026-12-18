@@ -13,7 +13,7 @@
 | **Total Funding Request** | 9,000,000 CC |
 | **Project Duration** | ~7 months from grant approval (Milestone 1a ~4 weeks, Milestones 1 and 2 ~14 weeks, Milestone 3 ~7 months), plus 6 months of maintenance after delivery |
 | **Status** | Submitted |
-| **PR** | |
+| **PR** | [#1376](https://github.com/canton-foundation/canton-dev-fund/pull/1376) |
 | **Created** | 2026-12-18 |
 | **Approved** | |
 | **Label** | `regulatory-compliance` |
