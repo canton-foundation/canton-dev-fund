@@ -9,8 +9,8 @@
 | **Proposal Type** | RFP-aligned |
 | **RFP / Roadmap Area** | RFP 13, Payments and DeFi (Financial Markets, Standards & Verification) |
 | **Champion** | Gabi Tuinaite, BitSafe ([@gabitu7](https://github.com/gabitu7)) |
-| **Total Funding Request** | 1,560,870 CC (≈ $150,000 at $0.0961/CC, CoinGecko, 27 October 2026) |
-| **Project Duration** | 6 months estimated; final technical delivery committed by month 7 after grant approval |
+| **Total Funding Request** | 2,022,000 CC (≈ $150,000 at $0.0742/CC, CoinGecko, 18 December 2026) |
+| **Project Duration** | 6 months estimated; final technical delivery committed by month 7 after grant approval; Milestone 3 external validation evidence and Milestone 4 adoption claims due by the end of month 12 |
 | **Label** | `defi-liquidity` |
 
 ---
@@ -25,8 +25,8 @@ This proposal funds the Canton Risk Engine: open-source risk-parameter primitive
 
 The deliverables are open-source building blocks (MIT and Apache-2.0), not a product or a paid service: an on-chain risk-parameter registry in Solidity and reference implementations in Solidity and Daml that protocols integrate into their own contracts, plus an optional open simulator and a self-hostable dashboard. Nothing depends on a service run by Woof.
 
-**Total funding:** 1,560,870 CC, fixed, across 3 milestones (≈ $150,000 at the reference rate in the Volatility Stipulation).
-**Duration:** technical delivery targeted at 6 months after grant approval and committed by month 7, across 3 milestones; adoption claims and supporting evidence must be submitted by the end of month 12 after grant approval.
+**Total funding:** 2,022,000 CC, fixed, across 4 milestones (≈ $150,000 at the reference rate in the Volatility Stipulation).
+**Duration:** technical delivery targeted at 6 months after grant approval and committed by month 7, across three delivery milestones; the Milestone 3 external validation evidence and each Milestone 4 adoption claim must be submitted by the end of month 12 after grant approval.
 
 ---
 
@@ -46,13 +46,16 @@ On Ethereum these problems were solved over four years: Compound's Configurator,
 
 Teams building in this space have said the same. Mystic's author ([#99](https://github.com/canton-foundation/canton-dev-fund/pull/99), since closed, with the vault standard now in [#863](https://github.com/canton-foundation/canton-dev-fund/pull/863)) wrote that the vault standard leaves valuation, strategy, fees, access and roles to the implementer, and that their own implementation will put risk-increasing changes behind a timelock ([comment of 17 September 2026](https://github.com/canton-foundation/canton-dev-fund/pull/99#issuecomment-5717314654)). Moonsong Labs, who are building a Canton vault management product for institutions, replied to our forum notes that "the parameter layer you describe is the one we have to operate" ([forum](https://forum.canton.network/t/9098/2)); the risk-observer role in the Daml deliverable is our response to a point they raised there. Tokenisys responded to our pre-submission write-up that they "would be interested in integrating products on this type of infrastructure", naming their token risk-rating model and a Daml option-pricing / VaR-CVaR distribution ([forum post](https://forum.canton.network/t/woof-two-dev-fund-proposals-evm-side-compliance-risk-infrastructure-for-canton-seeking-feedback-champion/8796/2)).
 
-Teams have described potential uses in this PR and in related public discussions. These comments document demand and do not count toward the adoption gate.
+Teams have described potential uses in this PR and in related public discussions. These comments document demand and do not count as adoption under Milestone 4.
 
 - [EQ Market](https://github.com/canton-foundation/canton-dev-fund/pull/665#issuecomment-7313392182), who built a lending market on Canton, wrote that every lending market has to set limits like borrow caps and collateral factors and decide how they can be changed (1 December 2026).
 - [Bondi](https://github.com/canton-foundation/canton-dev-fund/pull/665#issuecomment-7441458320), a tokenized bond issuer, wrote that it "can be useful to bring visibility in the curation industry" and that they would look at integrating it in the looping markets they are building with their bond tokens (5 December 2026).
 - [Tokenisys](https://github.com/canton-foundation/canton-dev-fund/pull/665#issuecomment-6767082534) set out the part they would use on the Daml side and the input they ask the Daml templates to accept (10 November 2026).
 - [Ditto Network](https://forum.canton.network/t/ditto-yield-vaults-on-canton-feedback-on-integration-priorities/9448/3), who are building yield vaults on Canton, asked to walk through an increase of their TestNet vault's allocation cap to a lending venue, including how depositors see the pending change before it takes effect (forum, 7 December 2026). They have since written that for the TestNet pilot they want to enforce the cap in Daml as well, through a vault choice that checks the cap in effect, and called this "a natural overlap with #665" ([forum](https://forum.canton.network/t/ditto-yield-vaults-on-canton-feedback-on-integration-priorities/9448/7), 9 December 2026).
 - [ASPERN](https://github.com/canton-foundation/canton-dev-fund/pull/1338#issuecomment-7587642833), who propose a vault risk data profile in [#1338](https://github.com/canton-foundation/canton-dev-fund/pull/1338), wrote that distinguishing the current cap from a pending change and its effective time "would be very useful for our risk profile" (10 December 2026).
+- [Peaceful Studio](https://github.com/canton-foundation/canton-dev-fund/pull/665#issuecomment-7695483630), a validator operator, wrote that they have run BitSafe's Decentralization Manager on their DevNet, TestNet and MainNet validators since September and would repeat the Milestone 2 run on DevNet or TestNet as one of the three hosts of the governing Decentralized Party (14 December 2026).
+- [Frontier](https://github.com/canton-foundation/canton-dev-fund/pull/665#issuecomment-7697595787) wrote that per-token liquidity caps that tighten right away and give liquidity providers on-chain notice before a raise "would be super useful if we ever launch pools on zenith" (14 December 2026).
+- [Mezzanine](https://github.com/canton-foundation/canton-dev-fund/pull/665#issuecomment-7742975026), who build structured yield vaults on Ethereum, wrote that advance notice to depositors before a curator can raise a vault's exposure limit "would be useful for us" and that they would be interested in testing the Registry in a tranche vault on Zenith testnet (15 December 2026).
 
 Discussions about testnet pilots with further teams are under way; they are named here once they confirm in their own words.
 
@@ -190,15 +193,15 @@ None. The Registry, simulator and dashboard are new components; integration is o
 
 **What Woof gets, and what the grant pays for.** Woof works with these patterns day to day: we deploy and run lending markets on EVM chains, operate the Configurator, wrote a CAPO implementation and built the reserve-growth stack (see Provenance). Our interest is to be ready if EVM lending markets, including those of the protocol we work on, come to Canton. None of the deliverables depends on a particular protocol. Woof gets experience building on Canton, a public track record and possibly separate integration work for teams that want help, contracted and paid outside this grant. The grant pays for the open deliverables in the milestones, all usable without a contract with Woof. Woof does not rely on Featured Application rewards to fund these deliverables. A venue can deploy the components and govern its own limits without paying Woof.
 
-**Adoption path.** Milestones 1 and 2 are gated on deliverables. Milestone 3, 624,348 CC and 40% of the total budget, is gated on at least one external Canton DeFi team integrating the Solidity Registry or the Daml templates into its own application in a test environment and confirming it publicly (see Acceptance Criteria). Interest so far is listed in Motivation, and the composition points with OpenZeppelin and RedStone under Fit with existing ecosystem tooling.
+**Adoption path.** Milestones 1 to 3 are accepted on deliverables; Milestone 3 also includes one external team's integration in a test environment as technical validation. Milestone 4, Ecosystem Adoption, is 606,600 CC and 30% of the total budget. It is paid per live application on MainNet: 202,200 CC for each application of a distinct external team that enforces a risk limit through the Daml templates or the Solidity Registry, up to three (see Acceptance Criteria). Interest so far is listed in Motivation, and the composition points with OpenZeppelin and RedStone under Fit with existing ecosystem tooling.
 
 ---
 
 # Milestones and Deliverables
 
-Every milestone is delivered as a tagged release of the public repository and an update to one documentation site (see How the committee verifies each milestone).
+Milestones 1 to 3 are delivered as tagged releases of the public repository with updates to one documentation site (see How the committee verifies each milestone). Milestone 4 is evidenced through separate adoption claims, as described in the Acceptance Criteria.
 
-Each milestone has an estimated delivery and a committed date, both counted from grant approval. Committed dates apply to technical delivery. A milestone is delivered on the date the release and the evidence satisfying its technical acceptance criteria are submitted for committee review; if the committee finds a submission incomplete, the delivery date is the date of the completed resubmission. Committee acceptance remains required for payment, and adoption-gated payments follow their own windows below.
+Each milestone has an estimated delivery and a committed date, both counted from grant approval. For Milestones 1 to 3, technical delivery is dated when Woof submits the complete release and its supporting technical evidence for committee review; if the committee finds the technical evidence incomplete, the date of the completed resubmission applies. The Milestone 3 external validation and the Milestone 4 adoption claims have their own submission deadlines below. All payments require committee acceptance.
 
 ## Milestone 1: On-Chain Risk Parameter Registry and Governance Patterns
 
@@ -232,8 +235,8 @@ Each milestone has an estimated delivery and a committed date, both counted from
 ## Milestone 3: Optional Open Tooling (Simulator and Dashboard) and Community Handoff
 
 - **Estimated Delivery:** 6 months after grant approval
-- **Committed Date:** 7 months after grant approval
-- **Focus:** The optional tooling on top of the primitives, plus adoption and handoff.
+- **Committed Date:** 7 months after grant approval for the tooling, the handoff materials and their technical evidence. The external validation evidence may follow separately, by the end of month 12 after grant approval. Both are required for the single Milestone 3 payment.
+- **Focus:** The optional tooling on top of the primitives, external technical validation in a test environment, and handoff.
 - **Deliverables / Value Metrics:**
   - TypeScript Risk Simulator: historical replay, Monte Carlo, stress tests, recommendation output.
   - Python interop adapter for quantitative workflows (Jupyter, pandas).
@@ -244,12 +247,24 @@ Each milestone has an estimated delivery and a committed date, both counted from
   - The simulator replays at least 3 historical shock price paths (March 2020, May 2021, November 2022) against testnet protocol state, with deterministic outputs.
   - Public review on [forum.canton.network](https://forum.canton.network) with feedback incorporated.
   - Walkthrough video: "Adding risk parameter management to your Canton DeFi protocol in 30 minutes."
+- **External validation:** one external team integrates a component from Milestone 1 or 2 into its own application in a test environment, by either route (see Acceptance Criteria).
+
+## Milestone 4: Ecosystem Adoption
+
+- **Estimated Delivery:** up to 12 months after grant approval
+- **Committed Date:** each claim and its evidence submitted by the end of month 12 after grant approval; any unclaimed part lapses
+- **Funding:** 202,200 CC per qualifying live application, up to three (606,600 CC maximum)
+- **Focus:** Live use on MainNet by teams other than Woof.
+- **Deliverables / Value Metrics:**
+  - Up to three live applications on MainNet, each operated by a distinct external team, enforce a risk limit through a component from Milestone 1 or 2: the Daml templates on Canton MainNet, or the Solidity Registry on Zenith MainNet once it is live. Any combination of routes counts.
+  - Integration guidance and review for adopting teams, from the test environment to MainNet.
+  - Each payment is claimed separately, with the evidence listed under How the committee verifies each milestone.
 
 ---
 
 # Acceptance Criteria
 
-Milestones 1 and 2 are gated on deliverables. Milestone 3, the optional tooling and 40% of the total budget, carries an explicit adoption gate: the ecosystem should not fund tooling on top of primitives nobody is using.
+Milestones 1 to 3 are accepted on deliverables; Milestone 3 also requires one external integration in a test environment as technical validation. Milestone 4, 30% of the total budget, is paid only for live use on MainNet by external teams, per application.
 
 **Hard acceptance criteria (within our control):**
 - **Operational readiness:** both EVM reference integrations operate end to end against the Registry: the vault for deposit, withdraw, parameter update and emergency pause; the lending market for supply, borrow, liquidation, parameter update and emergency pause. The Daml governance templates run their full cycle in a reproducible local Canton run: the approved change is recorded with its effective time and read as effective once that time is reached, and the designated risk-observer party reads the resulting parameter set and execution record through the Ledger API without being a signatory.
@@ -260,12 +275,23 @@ Milestones 1 and 2 are gated on deliverables. Milestone 3, the optional tooling 
 - **Security posture:** Solidity contracts pass Slither with zero high-severity findings.
 - **Community engagement:** forum review cycle on canton.network opened; public feedback incorporated or formally addressed.
 
-**Milestone 3 adoption gate (required for M3 acceptance; gates 624,348 CC, 40% of the total):**
+**Milestone 3 external technical validation (required for M3 acceptance):**
 - At least one external Canton DeFi team has integrated a component from Milestone 1 or 2 into its own application in a test environment and confirmed it publicly, by either of two routes:
   - **EVM route.** The team's application uses a value read from its own deployment of the Solidity Registry or its namespace on the reference deployment to enforce a risk limit in an application transaction on Zenith testnet or the agreed substitute below.
   - **Daml route.** The team's own Daml application on a public Canton test network uses the governed parameter templates, and a choice of that application enforces the value in effect: an operation above the current limit is rejected, and a fresh submission with the same business inputs succeeds once an approved higher limit has reached its effective time.
-- Either route qualifies. There is one payment; the routes are not cumulative.
-- The committed date covers the Milestone 3 technical deliverables. Woof must submit the M3 claim, including its adoption evidence, by the end of month 12 after grant approval or the entire M3 payment lapses. Committee review may conclude later.
+- Either route qualifies. This validation shows that the components work inside an external team's application; it is not counted as adoption.
+- Woof submits the Milestone 3 technical deliverables by the committed date. The validation evidence may follow by the end of month 12 after grant approval; if it is not submitted by then, the M3 payment lapses. Both are required for the single payment. Committee review may conclude later.
+
+**Milestone 4, Ecosystem Adoption (606,600 CC, 30% of the total; 202,200 CC per qualifying application, up to three):**
+- A qualifying application is a live application on MainNet, operated by a distinct external team, that enforces a risk limit through a component from Milestone 1 or 2 and is confirmed publicly by that team. An application is live when it runs on MainNet and is available to the team's own users or counterparties, outside a test or demonstration setting. Two routes qualify:
+  - **Daml route.** The team's own Daml application on Canton MainNet uses the governed parameter templates, and a choice of that application enforces the value in effect.
+  - **EVM route.** The team's application on Zenith MainNet uses a value read from its own deployment of the Solidity Registry, or from its namespace on a public deployment of the same verified code, to enforce a risk limit in an application transaction. This route opens when Zenith MainNet is live.
+- Routes can be combined in any way, including three applications on one route.
+- Each qualifying team must be independent of Woof and of the other teams counted for Milestone 4. Teams under common ownership or control count once across all applications and routes.
+- Each verified application earns its payment independently, even if fewer than three teams qualify.
+- A team whose test-environment integration served as the Milestone 3 validation can also qualify here once its application is live on MainNet.
+- Integrations in a test environment, Zenith testnet included, do not qualify for Milestone 4.
+- Each payment is claimed separately once the component it uses has been accepted under Milestone 1 or 2. A claim and its evidence must be submitted by the end of month 12 after grant approval; any unclaimed part of Milestone 4 lapses. Committee review may conclude later.
 
 **Adoption targets (reported, not gated):**
 - At least one production-track protocol publicly committing to integrate by the end of M3, and at least two evaluating.
@@ -276,9 +302,10 @@ Reviewers can reproduce the technical deliverables without a Woof account, white
 
 | Milestone / payment | Result and environment | Evidence |
 | :---- | :---- | :---- |
-| M1, 499,480 CC | Solidity Registry, governance and security baseline; public Zenith testnet (or the agreed substitute) | Lifecycle, namespace and invariant tests, verified contracts, Slither report |
-| M2, 437,042 CC | EVM vault and lending references; Daml governance templates in a local Canton run with the governing party on three participants | Runnable integrations and test reports, including pause behaviour, the 2-of-3 confirmation through the Decentralization Manager and the risk-observer read |
-| M3, 624,348 CC | Simulator, dashboard and handoff, plus one external team's integration by either route in a test environment | Deterministic golden outputs, runnable tooling reading both producers, the team's public confirmation and the route-specific evidence below |
+| M1, 647,040 CC | Solidity Registry, governance and security baseline; public Zenith testnet (or the agreed substitute) | Lifecycle, namespace and invariant tests, verified contracts, Slither report |
+| M2, 566,160 CC | EVM vault and lending references; Daml governance templates in a local Canton run with the governing party on three participants | Runnable integrations and test reports, including pause behaviour, the 2-of-3 confirmation through the Decentralization Manager and the risk-observer read |
+| M3, 202,200 CC | Simulator, dashboard and handoff, plus one external team's integration by either route in a test environment as technical validation | Deterministic golden outputs, runnable tooling reading both producers, the team's public confirmation and the route-specific evidence below |
+| M4, up to 606,600 CC (202,200 CC per application) | Up to three live applications of distinct external teams on MainNet, by either route | Each team's public confirmation that the application is live, with its go-live date, and the route-specific evidence below, taken from MainNet |
 
 - **Documentation site, one page per milestone:** every deliverable, the commands and prerequisites to reproduce it, pinned toolchain versions (Daml SDK, Solidity compiler, Hardhat, Foundry), and test counts as passed, failed and skipped. A skipped required test is not a pass.
 - **Release manifest:** commit and tag, Daml package ids and DAR checksum, chain id and contract addresses with verified source, configuration and CI run. M3 may use the unchanged M1 Registry release; changed code is tested again.
@@ -287,31 +314,33 @@ Reviewers can reproduce the technical deliverables without a Woof account, white
 - **Simulator evidence:** golden outputs with the simulator version, input data, seed and configuration.
 - **Screen recordings** of propose, timelock and execute, an emergency pause and, in M3, the dashboard and simulator. They support the tests, not replace them.
 - **Completion report:** each criterion marked met, partly met or not met, with its evidence and environment, and every deviation listed for the committee to decide.
-- **M3 adoption evidence:** the external team publicly identifies its application, release, network and integration in or linked from the claim.
-  - **EVM:** identify the Registry deployment or namespace and the integrating contract. Link a transaction and a trace or reproducible assertion showing how the application uses the limit.
-  - **Daml:** identify the template package ID, application choice and approved change with the old limit, higher limit and effective time. Supply a redacted command error or completion status showing rejection specifically because of the current cap, then the successful transaction update ID and a redacted result for a fresh submission after the change. Include timestamps and the relevant business inputs so reviewers can compare the two attempts. Use a reproducible scenario or a witnessed replay if evidence needs clarification. Observer access is optional and subject to venue approval.
+- **External integration evidence.** The integrating team publicly identifies its application, release, network and integrated component in the claim or in a linked statement. For an M4 claim, the team also confirms the go-live date, the risk limit enforced and how the application is used in production. Each M4 claim must demonstrate actual enforcement in at least one production transaction on MainNet.
+  - **EVM, M3 and M4.** Identify the Registry deployment or namespace and the integrating contract. Link an application transaction on the qualifying network and provide a trace or reproducible assertion showing how the application used the Registry value to enforce the limit.
+  - **Daml, M3.** Identify the template package ID, the application choice, the old and higher limits and the effective time on the public test network. Provide a redacted command error or completion status showing rejection because of the current limit, then the update ID and a redacted result of a successful fresh submission with the same business inputs after the higher limit takes effect. Include timestamps and enough information to compare both attempts.
+  - **Daml, M4.** Identify the template package ID and the application choice used on Canton MainNet. Provide a production update ID and a redacted transaction extract, or a reviewer-witnessed demonstration using the production record. Show how the application applied the governed limit in that transaction, using the deployed choice logic or an equivalent verifiable record. A successful operation within the existing limit qualifies. No change to a production limit and no rejected production transaction is required. A test replay alone cannot establish production use. Observer access remains optional and subject to venue approval.
 
 A deployment or a parameter change alone does not count, and neither does use of Woof's reference applications. A standalone demo, proof of concept or expression of interest does not qualify. An organisation under common ownership or control with Woof is ineligible. If Woof contributes integration code, the adopter must merge it into its own application codebase and run the integrated application itself in the qualifying environment. If the team's relationship with Woof could affect whether it counts as external, we agree this with the committee before the claim.
 
-**Environment note.** If public Zenith testnet is unavailable, we agree the substitute public EVM environment with the committee in advance. The Registry and the EVM references are standard EVM contracts; Woof's own Daml acceptance run stays local, and a Daml-route integration runs on a public Canton test network (TestNet or DevNet) on the adopter's participant. None of these shows MainNet use. "Verified source" means published source linked to the deployed contract through explorer verification where supported, or otherwise through a reproducible build and an acceptance-suite script that checks the deployed runtime bytecode. The release pins the compiler version and settings (standard JSON input), records constructor arguments and linked-library addresses where applicable, and accounts for immutable values in the bytecode check. Zenith's documentation states that contract verification is supported in the testnet explorer (checked 10 December 2026).
+**Environment note.** If public Zenith testnet is unavailable, we agree the substitute public EVM environment with the committee in advance. The Registry and the EVM references are standard EVM contracts; Woof's own Daml acceptance run stays local, and for the Milestone 3 validation a Daml-route integration runs on a public Canton test network (TestNet or DevNet) on the adopter's participant. None of these shows MainNet use; Milestone 4 pays for that. "Verified source" means published source linked to the deployed contract through explorer verification where supported, or otherwise through a reproducible build and an acceptance-suite script that checks the deployed runtime bytecode. The release pins the compiler version and settings (standard JSON input), records constructor arguments and linked-library addresses where applicable, and accounts for immutable values in the bytecode check. Zenith's documentation states that contract verification is supported in the testnet explorer (checked 10 December 2026).
 
 ---
 
 # Funding
 
-**Total Funding Request:** 1,560,870 CC
+**Total Funding Request:** 2,022,000 CC
 
 ## Payment Breakdown by Milestone
 
-- **Milestone 1** (Registry and governance patterns): 499,480 CC upon committee acceptance.
-- **Milestone 2** (Reference implementations, core public good): 437,042 CC upon committee acceptance.
-- **Milestone 3** (Optional tooling: simulator, dashboard and handoff): 624,348 CC upon final release and acceptance, which requires the Milestone 3 adoption gate (see Acceptance Criteria), with the claim and evidence submitted by the end of month 12 after grant approval.
+- **Milestone 1** (Registry and governance patterns): 647,040 CC upon committee acceptance.
+- **Milestone 2** (Reference implementations, core public good): 566,160 CC upon committee acceptance.
+- **Milestone 3** (Optional tooling: simulator, dashboard and handoff): 202,200 CC upon final release and acceptance, which includes the external technical validation in a test environment (see Acceptance Criteria).
+- **Milestone 4** (Ecosystem Adoption): up to 606,600 CC, paid at 202,200 CC per qualifying live application on MainNet, in up to three separate claims, each supported by a different external team's evidence. Claims and evidence are due by the end of month 12 after grant approval; any unclaimed part lapses.
 
-Of the total budget, Milestone 3 accounts for 40%, raised from 30%. The added 156,088 CC is reallocated from the two delivery milestones (85,850 CC from M1 and 70,238 CC from M2); the total is unchanged. Both the M3 tooling and one qualifying external integration, by either route, are required for the single payment.
+Milestones 1 and 2 are 32% and 28% of the total. Milestone 3 is 10%, for the tooling together with its external validation in a test environment. Milestone 4 is 30%, paid only for live MainNet use by external teams. Payments that depend on an external team are therefore 40% of the total, and 30% of the total depends on MainNet adoption.
 
 ## Volatility Stipulation
 
-The grant is denominated in fixed Canton Coin. CC amounts convert the USD cost estimate of $150,000 at the CC/USD price of $0.0961 on 27 October 2026 (CoinGecko). Technical delivery is targeted at six months after grant approval and committed by month seven. Milestone payments are fixed CC amounts; Woof carries the CC/USD risk in both directions and proposes no adjustment mechanism. As the committed schedule can reach month seven and the Milestone 3 claim can follow until month twelve, unpaid milestones are reviewed with the committee at the nine-month mark, as the template requires for longer projects; Woof proposes that this review confirm the fixed amounts and schedule. Should the committee request scope changes, the remaining milestones are renegotiated. The Milestone 3 payment is also fixed in CC.
+The grant is denominated in fixed Canton Coin. CC amounts convert the USD cost estimate of $150,000 once, at the CC/USD spot price of $0.0742 on 18 December 2026, 09:38 UTC (CoinGecko), with the total rounded to the nearest thousand CC. Technical delivery is targeted at six months after grant approval and committed by month seven. Milestone payments are fixed CC amounts; Woof carries the CC/USD risk in both directions and proposes no adjustment mechanism. As the committed schedule can reach month seven and Milestone 4 claims can follow until month twelve, unpaid milestones are reviewed with the committee at the nine-month mark, as the template requires for longer projects; Woof proposes that this review confirm the fixed amounts and schedule. Should the committee request scope changes, the remaining milestones are renegotiated. The Milestone 4 payments are also fixed in CC.
 
 ---
 
