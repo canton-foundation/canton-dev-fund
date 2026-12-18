@@ -11,7 +11,7 @@
 | Proposal Type | RFP-aligned |
 | RFP / Roadmap Area | Financial Markets, Standards & Verification: [RFP 11, Public verifiability](../../2026-2028-strategic-roadmap.md#financial-markets-standards--verification) |
 | Champion | Charles Desmonty, Kaiko ([@Desmonty-Kaiko](https://github.com/Desmonty-Kaiko)), Financial Workflows & Composability SIG |
-| Total Funding Request | Up to 24,460,526 CC: 11,828,946 CC for Milestones 1 to 4 and up to 12,631,580 CC in adoption payments ($1,859,000 at a $0.076 baseline, each payment adjusted to a 7-day TWAP) |
+| Total Funding Request | Up to 24,460,525 CC: 4,723,685 CC for Milestones 1 to 4 and up to 19,736,840 CC in adoption payments ($1,859,000 at a $0.076 baseline, each payment adjusted to a 7-day TWAP) |
 | Project Duration | 20 months: production-ready release by month 6, rollout material by month 8, then 12 months of maintenance and adoption |
 | Label | financial-workflows-composability (SIG: Financial Workflows & Composability) |
 
@@ -29,7 +29,7 @@ Kaiko would build the Issuer Data Gateway, open-source software (Apache-2.0) thr
 
 Consumers read one Consumer API, the same on every gateway. An issuer and a consumer agree directly on what is shared, without an intermediary.
 
-Each issuer chooses how its gateway runs: self-hosted on its own infrastructure, or managed by a hosting provider such as Kaiko. In both cases only the issuer decides what is shared and issues the keys. DA Utility is the design partner for the catalogue and the Push API. Any application that holds an issuer's records can feed its gateway, and the option DA Utility plans in its registry is one example. The grant funds the open-source release, its rollout material and a year of maintenance: 11,828,946 CC ($899,000 at $0.076 per CC), plus up to 12,631,580 CC paid per asset issuer publishing in production, more than half of the total request.
+Each issuer chooses how its gateway runs: self-hosted on its own infrastructure, or managed by a hosting provider such as Kaiko. In both cases only the issuer decides what is shared and issues the keys. DA Utility is the design partner for the catalogue and the Push API. Any application that holds an issuer's records can feed its gateway, and the option DA Utility plans in its registry is one example. The grant funds the open-source release, its rollout material and a year of maintenance: 4,723,685 CC ($359,000 at $0.076 per CC), plus up to 19,736,840 CC paid per asset issuer publishing in production, more than four fifths of the total request.
 
 ---
 
@@ -304,7 +304,7 @@ Project-specific conditions:
 
 ## Funding
 
-**Total Funding Request:** up to 24,460,526 CC ($1,859,000 at the $0.076 baseline): 11,828,946 CC ($899,000) for Milestones 1 to 4, and up to 12,631,580 CC ($960,000) in adoption payments.
+**Total Funding Request:** up to 24,460,525 CC ($1,859,000 at the $0.076 baseline): 4,723,685 CC ($359,000) for Milestones 1 to 4, and up to 19,736,840 CC ($1,500,000) in adoption payments.
 
 ### Payment Breakdown by Milestone
 
@@ -312,14 +312,14 @@ Each payment is due on Committee acceptance.
 
 | Milestone | Due | USD baseline | CC at $0.076 |
 | :- | :- | -: | -: |
-| Milestone 1: Core release and metric catalogue v1 | Month 4 | $462,000 | 6,078,947 |
-| Milestone 2: Production readiness and external audit | Month 6 | $311,000 | 4,092,105 |
-| Milestone 3: Rollout material and integration guide | Month 8 | $52,500 | 690,789 |
-| Milestone 4: Maintenance and consumer onboarding | Quarterly, months 8 to 20 | $73,500, or $18,375 per quarter | 967,105, or 241,776 per quarter |
-| Adoption: asset issuer publishing in production | As they occur, up to 10 | $96,000 each | 1,263,158 each, up to 12,631,580 |
-| **Total** | | **up to $1,859,000** | **up to 24,460,526** |
+| Milestone 1: Core release and metric catalogue v1 | Month 4 | $184,500 | 2,427,632 |
+| Milestone 2: Production readiness and external audit | Month 6 | $124,000 | 1,631,579 |
+| Milestone 3: Rollout material and integration guide | Month 8 | $21,000 | 276,316 |
+| Milestone 4: Maintenance and consumer onboarding | Quarterly, months 8 to 20 | $29,500, or $7,375 per quarter | 388,158, or 97,039 per quarter |
+| Adoption: asset issuer publishing in production | As they occur, up to 10 | $150,000 each | 1,973,684 each, up to 19,736,840 |
+| **Total** | | **up to $1,859,000** | **up to 24,460,525** |
 
-Milestones 1 to 4 are accepted on Kaiko's deliverables alone. Production use is paid only through adoption payments, per asset issuer. Adoption payments are 51.6% of the total request, so more than half of the funding is paid only if asset issuers publish in production.
+Milestones 1 to 4 are accepted on Kaiko's deliverables alone. Production use is paid only through adoption payments, per asset issuer. Adoption payments are 80.7% of the total request, so more than four fifths of the funding is paid only if asset issuers publish in production.
 
 ### Cost Basis
 
@@ -345,11 +345,11 @@ Milestones 1 to 4 are accepted on Kaiko's deliverables alone. Production use is 
 | Open-source release maintenance, 12 months | 2.5 | $52,500 | 4 |
 | **Total** | **39** | **$899,000** | |
 
-39 FTE-months at $21,000 come to $819,000; the external code audit with retest adds $80,000, for $899,000. $21,000 per FTE-month covers loaded engineering cost with overhead for Kaiko France staff. Maintenance is 2.5 FTE-months spread over twelve months, for patches and release support on the two latest minor versions; it covers the code, and operating a deployment is priced separately as the managed service.
+39 FTE-months at $21,000 come to $819,000; the external code audit with retest adds $80,000, for $899,000. Milestones 1 to 4 pay $359,000 of this cost, about 40% of each milestone's cost basis; Kaiko carries the remaining $540,000 and recovers it only once four asset issuers publish in production. $21,000 per FTE-month covers loaded engineering cost with overhead for Kaiko France staff. Maintenance is 2.5 FTE-months spread over twelve months, for patches and release support on the two latest minor versions; it covers the code, and operating a deployment is priced separately as the managed service.
 
 ### Volatility Stipulation
 
-CC amounts are computed at a baseline of $0.076 per CC, the 7-day average CC/USD price in late November 2026, and rounded to the nearest CC. Each disbursement is adjusted using the 7-day time-weighted average CC/USD price (TWAP) immediately preceding its acceptance date, so that each payment keeps its baseline USD value. The Committee designates the price source; Kaiko's own CC/USD feed is used only if the Committee chooses it. If the Committee prefers fixed CC, the baseline amounts apply, with the re-evaluation at the 6-month mark that the proposal template sets for projects longer than six months.
+CC amounts are computed at a baseline of $0.076 per CC, the 7-day average CC/USD price in late November 2026, and rounded to the nearest CC. Each disbursement is adjusted using the 7-day time-weighted average CC/USD price (TWAP) immediately preceding its acceptance date, so that each payment keeps its baseline USD value. The Committee designates the price source; Kaiko's own CC/USD feed is used only if the Committee chooses it. If the Committee prefers fixed CC, the baseline amounts apply, with a re-evaluation at the 9-month mark.
 
 ---
 
