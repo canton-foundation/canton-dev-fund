@@ -20,9 +20,13 @@
 
 ## Abstract
 
-Canton has no open-source, network-wide explorer. Each Super Validator runs its own Scan UI, which shows that SV's view of DSO state. Other explorers are closed-source and/or commercial. Besides on-ledger data, builders also want operational insight:
+Canton has no open-source, network-wide explorer. Each Super Validator runs its own Scan UI, which shows that SV's view of DSO state. Other explorers are closed-source and/or commercial.
 
-- Is every SV's Scan, sequencer and mediator healthy right now?
+Beside comon on-ledger data operation, such as viewing update, party, builders may also want advance search, metrics and operational insights:
+
+- Searching update by choice, finding contract by template and view contract.
+- Total CC holder per validators.
+- Is SV's Scan, sequencer and mediator healthy right now?
 - Is a CIP-56 registry actually settling transfers, or only answering health checks? 
 - Where did this particular [round](https://superscan.cc/rounds)'s rewards go, how much traffic was burned during it?
 - What is the current traffic consumption speed network-wide?
@@ -38,6 +42,8 @@ Canton has no open-source, network-wide explorer. Each Super Validator runs its 
 - **API:** a typed HTTP API, a BFT-quorum-verified caching Scan proxy, and a CIP-56 Registry Router.
 - **UI:** a React explorer.
 - **Data Lake:** TimescaleDB that has been heavily tuned to support the workload on spinning disks (for cheap storage) as the primary datastore. Spinning disks are chosen so anyone can run it on commodity hardware.
+
+One of the goal of Superscan is purely relying on Canton Protocol only(Scan and Token Standard API), so it can be expaned and deploy to any synchronizer. It doesn't rely on 
 
 On top of the usual explorer features (parties, validators, transactions, governance, votes, governance locks, reward emission, ...), it adds:
 
