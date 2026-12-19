@@ -29,7 +29,7 @@
 
 Splice releases a new version about once a week, and validators are expected to keep up. Falling behind has hard consequences:
 
-- **Logical Synchronizer Upgrades (LSU).** When the network moves to a new synchronizer, a validator on an old version will not recognize the LSU announcement and will not follow the new synchronizer. The previous synchronizer is only kept for a limited time. After that, the validator cannot complete the LSU even if the operator upgrades it.
+- **Logical Synchronizer Upgrades (LSU).** When the network moves to a new synchronizer, a validator on an old version will not recognize the LSU announcement and will not follow the new synchronizer. The previous synchronizer is only kept for a few weeks. After that, the validator cannot complete the LSU even if the operator upgrades it.
 - **Daml model upgrades.** When a Daml model used by the network is upgraded, a validator that has not vetted the new package version cannot take part in transactions that use it.
 - **Utility and other DA components.** The [Digital Asset Registry Utility](https://docs.digitalasset.com/registry/overview) bundles the DAR syncer, which uploads and vets the required DARs automatically. If an operator does not upgrade it on time, the node may be unable to transact the assets that depend on those DARs.
 
