@@ -20,24 +20,44 @@
 
 ## Abstract
 
-Canton has no open-source, network-wide explorer. Each Super Validator runs its own Scan UI, which shows that SV's view of DSO state. Other explorers are closed-source and/or commercial. Besides on-ledger data, builders also want operational insight:
+Today, Canton has no feature-rich open-source, network-wide explorer. Each Super Validator runs Scan app contains an API and a minimal UI. The scan app providing raw continous stream of data for programaticlly consumer. It's userful to see a stream of events, but limited when it come to daily practical user from an end user perspective. Almost all data is dervived from the contracts, and parse the content inside. As in, data isn't available on a quick make this request, see the result. Other explorers are closed-source and/or commercial, and often also being enrich by commercial third party API.
 
-- Is every SV's Scan, sequencer and mediator healthy right now?
-- Is a CIP-56 registry actually settling transfers, or only answering health checks? 
+This also a bigger problem for **Dedicated synchronizers**. The roadmap targets 100+ dedicated synchronizers on MainNet. Each one has a sequencers, mediators, scan..similarly to the gSYnc, and their users and developer will expect an explorer. Today every dedicated synchronizer operator has two choices: build an explorer and monitoring stack from scratch, or pay a commercial vendor to integrate a closed product with its synchronizer.
+
+A defitiontion of feature rich is to providing information that server end-user and developer on day to day basis:
+
+- Comon on-ledger data operation: update, party, contract, real time CC balance, SV voting price, round info, network info(minting curve, DSO, serial)
+- Total CC per validators
+- CC Balancer per paty, party history
+- Search: to be able to find anything: update, contract by their id, by the choice, or by the template
+- Network wide traffic consumption
+- Governance: voting data
+- Staking: who lock what, for whom to when
+- DevFund activities
+- Basic CIP-56 tokens info (supply overtime, tx volume)
+- Tx submiting vs confirming per validator/party
+- Vetted DAR per validator.
+- Serving raw batch scan data in a compression form for history retrieval, instead of hitting Scan API from genesis.
+
+Besides exploring, metric-bases, operation insights data also userful:
+
+- SV's Scan, sequencer and mediator health.
+- Is CIP-56 registry actually settling transfers, or only answering health checks? 
 - Where did this particular [round](https://superscan.cc/rounds)'s rewards go, how much traffic was burned during it?
-- What is the current traffic consumption speed network-wide?
-- What is the success/fail ratio of transactions?
+- Traffic consumption: velocity, volume 
+- Success/fail ratio of transactions?
 - Are all SVs' price feeds in sync?
-
-**Dedicated synchronizers lack a common explorer.** The roadmap targets 100+ dedicated synchronizers on MainNet. Each one has a sequencer and mediator to keep healthy, assets and registries to watch, and users who expect an explorer. Today every dedicated synchronizer operator has two choices: build an explorer and monitoring stack from scratch, or pay a commercial vendor to integrate a closed product with its synchronizer. Neither choice scales to 100 synchronizers.
+- How many validators, and which one has vetted a package?
 
 **Superscan** is a Canton explorer and network monitor. It has run in production on MainNet at [superscan.cc](https://superscan.cc) since August 2026. It has five components:
 
 - **Indexer:** a Go pipeline over the public Scan API and Utility Registry API. It handles updates, verdicts, ACS snapshots, rounds, rewards, governance, locks, dev-fund, traffic, contracts and more, stored in PostgreSQL/TimescaleDB.
 - **Prober:** runs several kinds of active checks, from endpoint uptime to real token-standard transfer and allocation calls. It runs from multiple locations, so results are measured from more than one vantage point.
-- **API:** a typed HTTP API, a BFT-quorum-verified caching Scan proxy, and a CIP-56 Registry Router.
-- **UI:** a React explorer.
+- **API:** a typed HTTP API. Also, a BFT-quorum-verified caching Scan proxy(can replace the validator scan proxy), and a CIP-56 Registry Router.
+- **UI:** a React explorer we see on [superscan](https://superscan.cc) today.
 - **Data Lake:** TimescaleDB that has been heavily tuned to support the workload on spinning disks (for cheap storage) as the primary datastore. Spinning disks are chosen so anyone can run it on commodity hardware.
+
+Superscan rely on Canton Protocol only(Scan and Token Standard API), so it can be expaned and deploy to any synchronizer. It doesn't rely on any commercial API to enrich its data.
 
 On top of the usual explorer features (parties, validators, transactions, governance, votes, governance locks, reward emission, ...), it adds:
 
