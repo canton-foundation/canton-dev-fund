@@ -7,7 +7,7 @@
 **Proposal Type:** RFP-aligned
 **RFP / Roadmap Area:** RFP 13, Payments and DeFi
 **Champion:** `Needs Champion`
-**Total Funding Request:** 1,750,000 CC, plus up to 250,000 CC for a security audit
+**Total Funding Request:** 2,625,000 CC, plus up to 375,000 CC for a security audit
 **Project Duration:** 7 months engineering and audit (Milestones 1 to 3), adoption window 12 months from Milestone 3 acceptance
 **Label:** financial-workflows-composability
 
@@ -213,7 +213,7 @@ All code is public under Apache-2.0, in a repository under the K2F Labs GitHub o
 ### Milestone 1: Deposit intake and validation
 
 - **Estimated Delivery:** Month 2
-- **Funding:** 280,000 CC upon committee acceptance, about 7 engineer-weeks
+- **Funding:** 420,000 CC upon committee acceptance, about 7 engineer-weeks
 - **Focus:** Detecting incoming deposits and validating them against the receiver’s configured rules, with additional checks through an optional decision endpoint. This milestone records and reports whether each deposit should be accepted, denied or held, without taking action on the ledger.
 - **Deliverables / Value Metrics:**
   - Public repository, with the rule engine published as a standalone Rust crate.
@@ -225,7 +225,7 @@ All code is public under Apache-2.0, in a repository under the K2F Labs GitHub o
 ### Milestone 2: Settlement
 
 - **Estimated Delivery:** Month 4
-- **Funding:** 420,000 CC upon committee acceptance, about 10.5 engineer-weeks
+- **Funding:** 630,000 CC upon committee acceptance, about 10.5 engineer-weeks
 - **Focus:** Executing the deposit decisions produced in Milestone 1. The gateway accepts or rejects pending two-step transfers and returns deposits denied after settling through preapproval, deducting the configured return fee. Accepted funds can also be swept to a treasury party. Recovery checks prevent retries or restarts from causing duplicate returns or sweeps.
 - **Deliverables / Value Metrics.**
   - Receivers can enforce deposit rules before funds settle through two-step transfers. The gateway accepts offers that pass the receiver’s checks and rejects denied offers, releasing the sender’s funds. Held offers remain pending for review until they expire or the sender withdraws them. A published demonstration shows how each decision affects the offer and the funds, with the party ID and transactions included so reviewers can verify the results on the ledger.
@@ -238,7 +238,7 @@ All code is public under Apache-2.0, in a repository under the K2F Labs GitHub o
 ### Milestone 3: Review, notifications and operations
 
 - **Estimated Delivery:** Month 7, including about four weeks for the security audit and fixes
-- **Funding:** 300,000 CC upon committee acceptance, about 7.5 engineer-weeks
+- **Funding:** 450,000 CC upon committee acceptance, about 7.5 engineer-weeks
 - **Focus.** Giving staff the tools to review held deposits and resolve failed actions, while connecting deposit outcomes to the receiver’s existing systems. This milestone also delivers the monitoring and deployment tools needed to operate the gateway, with documentation that allows receivers to set it up independently.
 - **Deliverables / Value Metrics.**
   - Staff can investigate and resolve held deposits through an authenticated admin API and matching command-line tool. The review queue shows the reason for each hold and allows staff to rerun checks or submit an accept or deny decision with a recorded reason. Before applying that decision, the gateway checks the offer’s current ledger state so staff can see when an offer has expired and requires no further action. 
@@ -252,12 +252,12 @@ All code is public under Apache-2.0, in a repository under the K2F Labs GitHub o
 ### Milestone 4: Adoption
 
 - **Estimated Delivery:** Rolling, within a 12-month window from Milestone 3 acceptance.
-- **Funding:** Up to 750,000 CC, paid per event
+- **Funding:** Up to 1,125,000 CC, paid per event
 - **Focus:** Exchanges, custodians and payment processors running Deposit Gateway in production on MainNet.
 - **Deliverables / Value Metrics:** Paid per event, so partial adoption pays partially.
   - Adoption payments begin after Milestone 3 acceptance and publication of the audit report.
-  - 150,000 CC per external receiver, up to 4 receivers, 600,000 CC. External means not K2F Labs and not a party K2F Labs operates. The receiver must run at least one production deposit party through the gateway, with settlement actions enabled, for at least 30 days. Evidence is the party ID and the gateway's accept, reject or return transactions on MainNet, or a private attestation to the Canton Foundation.
-  - 150,000 CC completion tranche, paid when all of the following hold.
+  - 225,000 CC per external receiver, up to 4 receivers, 900,000 CC. External means not K2F Labs and not a party K2F Labs operates. The receiver must run at least one production deposit party through the gateway, with settlement actions enabled, for at least 30 days. Evidence is the party ID and the gateway's accept, reject or return transactions on MainNet, or a private attestation to the Canton Foundation.
+  - 225,000 CC completion tranche, paid when all of the following hold.
     1. At least 2 external receivers run the gateway in production.
     2. At least 3 external GitHub issues or pull requests have been opened.
     3. At least 3 community-reported issues have been triaged to resolution.
@@ -283,30 +283,32 @@ The Tech and Ops Committee will evaluate completion based on the following.
 
 ## Funding
 
-The base funding request is 1,750,000 CC, comprising 1,000,000 CC for engineering across Milestones 1 to 3 and up to 750,000 CC for adoption in Milestone 4. Up to 250,000 CC is requested separately for an independent security audit. An additional 200,000 CC early-delivery bonus brings the maximum request to 2,200,000 CC if earned.
+The base funding request is 2,625,000 CC, comprising 1,500,000 CC for engineering across Milestones 1 to 3 and up to 1,125,000 CC for adoption in Milestone 4. Up to 375,000 CC is requested separately for an independent security audit. An additional 300,000 CC early-delivery bonus brings the maximum request to 3,300,000 CC if earned.
+
+This proposal was filed on 15 October 2026 at 1,750,000 CC, when CC traded at about US$0.115. CC now trades at about US$0.076, so every funding amount has been multiplied by 1.5 to keep the same value in US dollars, about US$200,000 for the base request.
 
 The audit funding is kept apart from the engineering and adoption budgets, as described in Security Audit. Fixing findings is covered by the Milestone 3 engineering budget.
 
 ### Payment Breakdown by Milestone
 
-- Milestone 1 (Deposit intake and validation), 280,000 CC upon committee acceptance
-- Milestone 2 (Settlement), 420,000 CC upon committee acceptance
-- Milestone 3 (Review, notifications and operations), 300,000 CC upon committee acceptance
-- Milestone 4 (Adoption), up to 750,000 CC, paid per event as described in Milestones and Deliverables
-- Security audit, up to 250,000 CC against a committee-approved quote, paid to the audit firm alongside Milestone 3 acceptance
+- Milestone 1 (Deposit intake and validation), 420,000 CC upon committee acceptance
+- Milestone 2 (Settlement), 630,000 CC upon committee acceptance
+- Milestone 3 (Review, notifications and operations), 450,000 CC upon committee acceptance
+- Milestone 4 (Adoption), up to 1,125,000 CC, paid per event as described in Milestones and Deliverables
+- Security audit, up to 375,000 CC against a committee-approved quote, paid to the audit firm alongside Milestone 3 acceptance
 
 ### Delivery schedule
 
 Milestones 1 to 3 are due within 7 months of grant approval, including the security audit.
 
-- Early delivery. If all three are accepted within 6 months of grant approval, a 20 percent bonus of 200,000 CC is added to the Milestone 3 payment. Both dates are calendar dates and include the audit. Missing the early date forfeits only the bonus.
+- Early delivery. If all three are accepted within 6 months of grant approval, a 20 percent bonus of 300,000 CC is added to the Milestone 3 payment. Both dates are calendar dates and include the audit. Missing the early date forfeits only the bonus.
 - Adoption funding is reviewed 12 months after grant approval under the Volatility Stipulation.
 
 If the audit firm delays the agreed review or retest schedule after K2F Labs has supplied the required code and responses, the committee may extend the affected delivery and bonus deadlines by the documented delay. Time spent fixing findings remains part of the delivery period. Milestone 3 acceptance still requires completion of the audit and verification of Critical and High fixes.
 
 ### Sizing
 
-Engineering is about 25 engineer-weeks at roughly 40,000 CC per engineer-week, the rate recent external grants price at. The table below shows where those weeks go.
+Engineering is about 25 engineer-weeks at roughly 60,000 CC per engineer-week. Recent external grants price at about 40,000 CC per engineer-week, and 60,000 CC is that rate scaled by 1.5 for the fall in the CC price since October. The table below shows where those weeks go.
 
 | Milestone | Work | Engineer-weeks |
 | --- | --- | ---: |
@@ -336,7 +338,7 @@ Adoption makes up 43 percent of the base request and is paid only for receivers 
 | Extractor by Hacken (Canton Monitor) | 860,000 CC, half adoption-gated | A participant-local Ledger API service with crash-safe ingestion and alerting, which detects but does not settle |
 | x402 Protocol Integration | 1,100,000 CC | A payment verification and settlement service under RFP 13 |
 | Settlement pattern and reference DEX | 1,100,000 CC | A token standard settlement reference implementation under RFP 13 |
-| **This proposal** | **1,750,000 CC plus up to 250,000 CC audit, with adoption making up 43 percent of the base request** | **Intake, validation, settlement for two modes, review queue, notifications and adoption by receivers** |
+| **This proposal** | **2,625,000 CC plus up to 375,000 CC audit (1,750,000 CC plus 250,000 CC at October prices), with adoption making up 43 percent of the base request** | **Intake, validation, settlement for two modes, review queue, notifications and adoption by receivers** |
 | DPM Trace Transaction Visualization (Walnut) | 1,900,000 CC | A single developer tool |
 | Daml Package Analyzer (Certora) | 2,010,000 CC | An open-source analysis tool |
 | Canton Payment Streams | 900,000 CC plus 200,000 CC audit and up to 1,000,000 CC adoption | A payments primitive under RFP 13 with most funding paid on adoption |
@@ -344,7 +346,7 @@ Adoption makes up 43 percent of the base request and is paid only for receivers 
 | Go SDKs (Noders) | 2,260,000 CC, including 700,000 CC paid per adopting app | Adoption paid per production deployment, as in our Milestone 4 |
 | C# and .NET SDK (Peaceful Studio) | 2,500,000 CC, up to 2,855,000 CC with audit and an acceleration bonus | An open-source component with an early-delivery bonus like ours |
 
-The request sits in the middle of these grants. It is above services that only detect or verify, because the gateway also acts on what it finds, and below the open-source SDK and tooling grants of 1.9 to 2.9 million CC. Its engineering portion of 1,000,000 CC is at the level of the funded RFP 13 grants.
+The amounts above are what each grant requested. At October prices, before the 1.5 scaling, this request is 1,750,000 CC and sits in the middle of these grants. It is above services that only detect or verify, because the gateway also acts on what it finds, and below the open-source SDK and tooling grants of 1.9 to 2.9 million CC. Its engineering portion of 1,000,000 CC at October prices is at the level of the funded RFP 13 grants.
 
 ### Security Audit
 
@@ -405,7 +407,7 @@ We ask the Foundation, as a good-faith collaboration and not a precondition for 
 
 ## Maintenance and Sustainability
 
-Beyond the grant, we propose a maintenance tier of 100,000 CC per quarter, covering the following.
+Beyond the grant, we propose a maintenance tier of 150,000 CC per quarter, covering the following.
 
 - Compatibility with each Canton and Splice release, and with changes to the token standard such as CIP-0112.
 - Issue triage and pull request review within five business days.
