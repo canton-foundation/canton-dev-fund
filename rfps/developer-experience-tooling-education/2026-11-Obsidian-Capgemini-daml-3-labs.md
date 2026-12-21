@@ -29,7 +29,7 @@ The labs cut the time an institutional integrator needs to deliver a first capit
 
 Each lab is a public repository under the Apache-2.0 license. It holds Daml templates, Daml Script tests, graded exercises with solutions, a guide and a CI pipeline that runs `dpm test` on each stable Daml 3.x SDK and Splice release. For the reference setup it runs the setup scripts on LocalNet. Every lab runs on the Splice LocalNet at the current release.
 
-- **Reference setup.** A guide and deployment checklist take a team from a LocalNet node to a custody wallet and first transfer. The custody step uses external signing through the Wallet SDK. The checklist lists the added steps for DevNet and TestNet.
+- **Reference setup.** A guide and deployment checklist take a team from a LocalNet node to a custody wallet and first transfer. The custody step uses external signing through the Wallet SDK. The checklist lists the added steps for DevNet.
 - **Deposit token lab.** Two banks issue a deposit token and transfer it between their customers. The token implements the Canton Network Token Standard holding and transfer interfaces. An integration exercise connects a stub bank ledger to Canton through the JSON Ledger API.
 - **Bond lab.** An issuer creates a fixed-coupon bond, pays coupons in the deposit token and redeems it at maturity. An upgrade exercise ships version 2 of the bond package under Smart Contract Upgrades.
 - **Fund settlement lab.** An investor subscribes to and redeems fund units against the deposit token. Delivery versus payment settles both legs atomically through Token Standard allocations.
