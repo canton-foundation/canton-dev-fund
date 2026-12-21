@@ -1,25 +1,46 @@
-## Development Fund Proposal: Token Package Discovery
+## Development Fund Proposal: Token Package Discovery, Package Lists in CIP #168
 
 | Field | Value |
 | --- | --- |
 | Organization | PixelPlex Inc. |
-| Author / Primary Contact | Eugene Birski (e.birsky@pixelplex.io); authors Nikita Gerasimenok, Uladzislaŭ Dzemidovich |
+| Author / Primary Contact | Eugene Birski (e.birsky@pixelplex.io); author Uladzislaŭ Dzemidovich |
 | Status | Draft |
 | Champion | Needs Champion |
 | Proposal Type | Individual initiative |
 | RFP / Roadmap Area | N/A |
 | Label | dar-app-management |
 | Dev Fund PR | [#1116](https://github.com/canton-foundation/canton-dev-fund/pull/1116) |
-| CIP Reference | [Token Package Discovery, CIP PR #305](https://github.com/canton-foundation/cips/pull/305) |
-| Total Funding Request | 1,980,000 CC |
-| Project Duration | 22 months, including a 12-month maintenance period |
+| CIP Reference | [Package Lists and Audit Attestations for Daml Applications, CIP PR #168](https://github.com/canton-foundation/cips/pull/168), section Package Lists; formerly [Token Package Discovery, CIP PR #305](https://github.com/canton-foundation/cips/pull/305) |
+| Related Dev Fund | [App Metadata & Deployment Standardization, Dev Fund #606](https://github.com/canton-foundation/canton-dev-fund/pull/606) |
+| Total Funding Request | 2,196,000 CC |
+| Project Duration | 9 months |
 | Created | 2026-10-14 |
 
 ---
 
 ## Abstract
 
-Integrators of CIP-0056 and CIP-0112 tokens get token packages and upgrade announcements by direct message from each issuer. This grant funds the Token Package Discovery CIP, a publisher tool, a client library, and a conformance checker. With them, integrators install and upgrade tokens from claims that the instrument admin publishes in the Canton Credential Registry. Packages shared by many tokens, such as those of a registry provider, can be published once by their provider.
+Integrators of CIP-0056 and CIP-0112 tokens get packages and upgrade announcements by direct message from each issuer. With the package lists of CIP #168, the admin of a token publishes the package ids the token needs and where to download the `.dar` files, and a registry implementation used by many tokens publishes its packages once. This grant funds the package list part of CIP #168 through review, a publisher tool, a client library, and a conformance checker, so that integrators install and upgrade tokens from the published lists.
+
+---
+
+## Motivation
+
+PixelPlex integrates CIP-0056 and CIP-0112 tokens in CC View and Console Wallet. For each token and each upgrade, the `.dar` files arrive from the issuer in direct messages, and the package ids are checked by hand. Every wallet, exchange, custody backend, and explorer that integrates these tokens repeats the same work. Token issuers carry the same cost from their side, as noted in a [comment on CIP PR #277](https://github.com/canton-foundation/cips/pull/277#issuecomment-6919593270). Many tokens run on the same registry implementation, so each of its releases has to reach every integrator through every issuer that uses it.
+
+Network participants on both sides support the work. BitSafe, which issues CBTC and other assets on a shared registry, supported it in the [cip-discuss thread](https://lists.sync.global/g/cip-discuss/topic/cip_proposal_token_package/122515527), and its feedback led to package providers. otcDigital, which builds a marketplace for tokenised assets and settlement, supported it in the [same thread](https://lists.sync.global/g/cip-discuss/message/945) as an integrator that has to follow the packages of many issuers. They are the first candidates for Milestone 3, BitSafe as an issuer and package provider and otcDigital as an integrator. PixelPlex adds support to CC View, its Canton explorer and indexer, and to Console Wallet outside this grant, and these do not count towards Milestone 3. A [Daml Package Registry (Dev Fund #533)](https://github.com/canton-foundation/canton-dev-fund/pull/533) of Obsidian Systems can serve the `.dar` files of a list.
+
+---
+
+## Related Work
+
+### From CIP #305 to CIP #168
+
+This proposal was first written for a separate CIP, [Token Package Discovery (CIP PR #305)](https://github.com/canton-foundation/cips/pull/305), which published token packages as claims in the Canton Credential Registry. After review with Digital Asset, the package list format of #305 moved into CIP #168, which already covers how node operators decide which packages to vet, so that packages have one standard instead of two. #305 is superseded. In #168 the lists cover any Daml app, and for a token the app instance party is the instrument admin and the subject is the instrument id. The lists are now files in the publisher's Git repository, found through one claim `cip-xxxx/package-list`, instead of numbered claim parts.
+
+### Dev Fund #606
+
+[Dev Fund #606](https://github.com/canton-foundation/canton-dev-fund/pull/606) funds the schema and audit attestations of CIP #168, Daml-LF inspection, and the node operator tooling that plans and applies uploads and vetting. It was approved before the merge and has no budget for package lists, so this proposal funds them with its own milestones and budget, as agreed with the Canton Foundation. The #606 operator tooling reads the lists through the client library of this grant, and no deliverable of this grant duplicates a #606 milestone.
 
 ---
 
@@ -27,27 +48,24 @@ Integrators of CIP-0056 and CIP-0112 tokens get token packages and upgrade annou
 
 ### 1. Objective
 
-Remove per-integration DAR exchange between token issuers and integrators.
+Remove per-integration `.dar` exchange between token issuers or app providers and integrators.
 
 ### 2. Implementation Mechanics
 
-The [CIP](https://github.com/canton-foundation/cips/pull/305) specifies the claims, publication rules, and client behavior. The grant delivers:
+The Package Lists section of [CIP #168](https://github.com/canton-foundation/cips/pull/168) specifies the claim, the list file, package providers, announced changes, and how a client reads a list. The grant delivers:
 
 | Component | Description | Technology |
 | --- | --- | --- |
-| Specification | The CIP taken through review until the CIP editors confirm it is ready for the Super Validator vote | Markdown |
-| Publisher tool | Builds the claims from a set of DARs for an instrument admin or a package provider, splits the package list into numbered parts, publishes and renews them through the Credential Registry Publication API, announces changes with `validUntil` and `validFrom`, and supports external signing | TypeScript |
-| Client library | Looks up the claims with BFT reads, follows a reference to a package provider, downloads the DARs through the URL template, checks package ids and dependencies, and reports announced changes. Language-neutral test vectors for other implementations cover overlapping, expired, duplicate, and future-dated credentials, cancelled announcements, subject fallback, missing or extra parts, and provider references | TypeScript, JSON |
-| Conformance checker | Checks a published instrument: claims complete, parts numbered without gaps, subject encoding, the referenced provider's credential if any, and for every listed package a DAR served through the URL template without an access token that contains that package | TypeScript, runnable in CI |
-| Documentation | Publisher and integrator guides with DevNet examples | Markdown |
-
-PixelPlex adds support to CC View, its Canton explorer and indexer, and to Console Wallet outside this grant.
+| Specification | The package list part of CIP #168, its JSON Schemas and examples, taken through review until the CIP editors confirm that CIP #168 is ready for the Super Validator vote | Markdown, JSON Schema |
+| Publisher tool | Builds a package list file from a set of `.dar` files for an app instance party or a package provider, with subjects such as instrument ids and a reference to a package provider. Validates it against the schema, commits it to the publisher's repository, announces changes as lists with `valid_from`, removes lists once they are superseded, and publishes or updates the `cip-xxxx/package-list` claim through the Credential Registry Publication API, with support for external signing | TypeScript |
+| Client library | Looks up the claim with BFT reads, or takes the location from configuration where no registry runs. Fetches the branch, checks that it descends from the commit read before, picks the effective list for a subject and time, follows a reference to a package provider, downloads the `.dar` files from the OCI repository or URL template, recomputes the package ids, and reports announced changes. Language-neutral test vectors cover overlapping and future lists, cancelled announcements, subject fallback, provider references, rewritten branch history, and `.dar` files that lack the package they were fetched for | TypeScript, JSON |
+| Conformance checker | Checks that the claim and list file of a publisher match their schemas, that its branch history was not rewritten, that a referenced provider's list exists, that no package name comes from both the publisher's and the provider's list, and that every listed package is served from the `dar_source` in a `.dar` that contains it | TypeScript, runnable in CI |
+| Documentation | Guides for token issuers, package providers, and integrators, with DevNet examples | Markdown |
 
 ### 3. Architectural Alignment
 
-- **[Canton Network Credentials CIP](https://github.com/canton-foundation/cips/pull/204).** The standard is a set of claim properties for the Canton Credential Registry. Discovery, authorization, and BFT reads come from that registry.
-- **CIP-0056 and CIP-0112.** The standard covers instruments on either version.
-- **[Dev Fund #533](https://github.com/canton-foundation/canton-dev-fund/pull/533), Daml Package Registry.** #533 hosts packages, and this standard lists which packages a token needs.
+- **[Canton Network Credentials CIP](https://github.com/canton-foundation/cips/pull/204).** A package list is found through one self-published credential, looked up with BFT reads.
+- **CIP-0056 and CIP-0112.** A token on either version is found by its `instrumentAdmin` and `InstrumentId.id`, which every holding carries.
 
 ### 4. Backward Compatibility
 
@@ -57,28 +75,11 @@ PixelPlex adds support to CC View, its Canton explorer and indexer, and to Conso
 
 ## Milestones and Deliverables
 
-### Milestone 1: Specification and Tooling
-
-- **Committed Date:** within 7 months of approval, subject to the availability of the Canton Credential Registry on DevNet
-- **Focus:** the CIP and the tools that issuers and integrators use.
-- **Deliverables / Value Metrics:**
-  - CIP number assigned, reviewer comments resolved or answered, and the CIP editors' confirmation that the CIP is ready for the Super Validator vote.
-  - Publisher tool, client library, and conformance checker released under Apache-2.0.
-  - DevNet demonstration: an instrument is published, then installed and checked by a separate client node. It is then changed through an announced credential with `validFrom`.
-
-### Milestone 2: MainNet Adoption
-
-- **Committed Date:** within 3 months after Milestone 1, subject to the availability of the Canton Credential Registry on MainNet
-- **Focus:** independent issuers and integrators using the standard on MainNet.
-- **Deliverables / Value Metrics:**
-  - At least 2 independent issuers publish their instruments on MainNet. The `(instrumentAdmin, instrumentId)` pairs are listed in the milestone report.
-  - At least 2 independent integrators, other than those issuers, confirm in writing that they install those instruments from the published claims.
-
-### Milestone 3: Maintenance
-
-- **Committed Date:** 12 months after Milestone 2
-- **Focus:** maintenance of the released tools.
-- **Deliverables / Value Metrics:** quarterly reports covering issue triage, fixes, and compatibility with current Canton and Splice releases.
+| Milestone | Committed date | Deliverables | Acceptance |
+| --- | --- | --- | --- |
+| M1: CIP #168 Finalisation | Within 1 month of approval | The package list format of CIP #305 merged into CIP #168 as files in Git behind one credential claim, with JSON Schemas, examples, and tests. Reviewer comments on the package list part resolved or answered, and the CIP editors' confirmation that CIP #168 is ready for the Super Validator vote. | The merged package list part of CIP #168 and the CIP editors' confirmation are linked in the milestone report. |
+| M2: Specification and Tooling | Within 4 months after M1 | Publisher tool, client library, and conformance checker released under Apache-2.0. A DevNet demonstration in which a token issuer publishes the package list of an instrument that refers to a package provider, a separate client node installs and checks it, and the client then moves to a change announced with `valid_from` at its time. | A Committee reviewer reproduces the DevNet demonstration from the published instructions without PixelPlex assistance. |
+| M3: MainNet Adoption and Support | Within 4 months after M2, subject to the availability of the Canton Credential Registry on MainNet | At least 2 independent token issuers or package providers publish package lists on MainNet, listed in the milestone report by publisher party and, for tokens, by `(instrumentAdmin, instrumentId)`. At least 2 independent integrators, other than those publishers, confirm in writing that they install those packages from the published lists. Until the milestone closes, PixelPlex triages issues within 5 business days, fixes issues the adopters find, and keeps the tools compatible with new Canton and Splice releases. | A public conformance-checker run passes for each listed publisher, and the public issue tracker shows every issue triaged within 5 business days. A publisher or integrator counts as independent when PixelPlex neither owns it nor builds its integration, and one that also counts for Milestone 3 of #606 counts here for its package list only. |
 
 ---
 
@@ -91,26 +92,20 @@ The Tech & Ops Committee will evaluate completion based on:
 - Documentation and knowledge transfer provided
 - Alignment with stated value metrics
 
-Project-specific conditions:
-
-- **Milestone 1:** a Committee reviewer reproduces the DevNet demonstration from the published instructions without PixelPlex assistance.
-- **Milestone 2:** a public conformance-checker run passes for each listed instrument. An issuer or integrator counts as independent when PixelPlex neither owns it nor builds its integration.
-- **Milestone 3:** each quarterly report links to the public issue tracker, where every issue is triaged within 5 business days.
-
 ---
 
 ## Funding
 
 ### Payment Breakdown by Milestone
 
-| Milestone | Amount (CC) | Estimated effort | Paid upon |
+| Milestone | Amount (CC) | Duration | Paid upon |
 | --- | --- | --- | --- |
-| M1: Specification and Tooling | 1,470,000 | 2,000 hours | Committee acceptance of M1 |
-| M2: MainNet Adoption | 250,000 | 340 hours | Committee acceptance of M2 |
-| M3: Maintenance | 260,000 | 360 hours over 12 months | Four quarterly installments of 65,000 CC, each upon acceptance of the quarterly report |
-| **Total** | **1,980,000** | **2,700 hours** | |
+| M1: CIP #168 Finalisation | 270,000 | 1 month | Committee acceptance of M1 |
+| M2: Specification and Tooling | 1,221,000 | 4 months | Committee acceptance of M2 |
+| M3: MainNet Adoption and Support | 705,000 | 4 months | Committee acceptance of M3 |
+| **Total** | **2,196,000** | **9 months** | |
 
-The estimates include specification coordination, software engineering, automated testing, documentation, integration support, and maintenance of the open-source deliverables.
+The amounts include the package list part of CIP #168 and its review, specification coordination, software engineering, automated testing, documentation, and integration support and maintenance during adoption.
 
 ### Volatility Stipulation
 
@@ -126,27 +121,20 @@ After Milestone 3, PixelPlex keeps maintaining the publisher tool, client librar
 
 ## Co-Marketing
 
-- A technical post at Milestone 1 explaining the claims and the client flow for integrator engineers.
-- A joint announcement with the Foundation at Milestone 2, naming the adopters who agree to be named.
-
----
-
-## Motivation
-
-PixelPlex integrates CIP-0056 and CIP-0112 tokens in CC View and Console Wallet. For each token and each upgrade, the DARs arrive from the issuer in direct messages, and the package ids are checked by hand. Every wallet, exchange, custody backend, and explorer that integrates these tokens repeats the same work. Token issuers carry the same cost from their side, as noted in a [comment on CIP PR #277](https://github.com/canton-foundation/cips/pull/277#issuecomment-6919593270).
+- A technical post at Milestone 2 explaining package lists and the client flow for integrator engineers.
+- A joint announcement with the Foundation at Milestone 3, naming the adopters who agree to be named.
 
 ---
 
 ## Rationale
 
-The standard extends the Credentials CIP without changing it, in the same way the Credentials CIP publishes the CIP-0056 registry URLs. Two alternatives were considered. A packages endpoint in the CIP-0056 registry API needs an API change in every registry and gives no on-ledger record. A token index inside Dev Fund #533 has no link to the instrument admin's authorization. The [CIP](https://github.com/canton-foundation/cips/pull/305) explains the remaining design choices in its Rationale.
+The design of package lists is explained in the Rationale of CIP #168. A separate grant leaves the scope and milestones of #606 unchanged, and lets the Committee judge the package list work on its own adoption.
 
 ---
 
 ## Constraints, Limitations and Out of Scope
 
-- **Dependency on the Credentials CIP.** Milestone 1 needs the Canton Credential Registry on DevNet, and Milestone 2 needs it on MainNet. If its release slips, the affected milestone moves with it. If the registry is not on MainNet within 6 months after Milestone 1, the Committee may accept Milestone 2 on TestNet. The deliverables depend on these parts of the Credentials CIP: self-published credentials, the Credential Lookup API with `effectiveOnly`, `synchronizerTimes`, last-write-wins ordering and BFT reads, `CredentialFactory_UpdateCredentials`, the validity period fields, and the Canton Credential Registry limits. PixelPlex updates the CIP and the tools for a change to any of them before Milestone 1 closes. Other changes to the Credentials CIP do not affect this grant.
-- **DAR distribution.** Digital Asset presented its view on DAR distribution to the Tech & Ops Committee on 2026-11-25. In the CIP, only the `cip-xxxx/dar-url-template` claim depends on how DARs are distributed. PixelPlex will join any resulting special interest group.
-- **CIP editors.** Milestone 1 depends on the CIP editors confirming that the CIP is ready for the Super Validator vote, which PixelPlex does not control.
-- **Out of scope.** Public data about holdings, holders, and activity can become a separate, optional CIP.
-- **Boundary with Dev Fund #533.** Hosting, version resolution, and audit attestations are non-goals of the CIP. No deliverable of this grant duplicates a #533 milestone.
+- **Dependency on the Credentials CIP.** Milestone 3 needs the Canton Credential Registry on MainNet. If the registry is not on MainNet within 6 months after Milestone 2, the Committee may accept Milestone 3 on TestNet. Milestone 2 does not wait for the registry, since a client can take the location of a list from its configuration, but the DevNet demonstration uses the registry if it runs there by then. The deliverables depend on these parts of the Credentials CIP: self-published credentials, the Credential Lookup API with `effectiveOnly`, BFT reads, last-write-wins ordering, and `CredentialFactory_UpdateCredentials`. PixelPlex updates the tools for a change to any of them before Milestone 2 closes. Other changes to the Credentials CIP do not affect this grant.
+- **DAR distribution.** Digital Asset presented its view on DAR distribution to the Tech & Ops Committee on 2026-11-25. In CIP #168, only `dar_source` depends on how `.dar` files are distributed. PixelPlex will join any resulting special interest group.
+- **CIP editors.** Milestone 1 depends on the CIP editors confirming that CIP #168 is ready for the Super Validator vote, which PixelPlex does not control.
+- **Out of scope.** Public data about token supply, holders, and transfers is covered by the separate [Token Registry Public Reads CIP (CIP PR #313)](https://github.com/canton-foundation/cips/pull/313).
