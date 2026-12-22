@@ -6,7 +6,7 @@
 **Created:** 2026-10-15
 **Proposal Type:** RFP-aligned
 **RFP / Roadmap Area:** RFP 13, Payments and DeFi
-**Champion:** `Needs Champion`
+**Champion:** David Jonathan Richards, Digital Asset (david.richards@digitalasset.com)
 **Total Funding Request:** 2,625,000 CC, plus up to 375,000 CC for a security audit
 **Project Duration:** 7 months engineering and audit (Milestones 1 to 3), adoption window 12 months from Milestone 3 acceptance
 **Label:** financial-workflows-composability
@@ -285,8 +285,6 @@ The Tech and Ops Committee will evaluate completion based on the following.
 
 The base funding request is 2,625,000 CC, comprising 1,500,000 CC for engineering across Milestones 1 to 3 and up to 1,125,000 CC for adoption in Milestone 4. Up to 375,000 CC is requested separately for an independent security audit. An additional 300,000 CC early-delivery bonus brings the maximum request to 3,300,000 CC if earned.
 
-This proposal was filed on 15 October 2026 at 1,750,000 CC, when CC traded at about US$0.115. CC now trades at about US$0.076, so every funding amount has been multiplied by 1.5 to keep the same value in US dollars, about US$200,000 for the base request.
-
 The audit funding is kept apart from the engineering and adoption budgets, as described in Security Audit. Fixing findings is covered by the Milestone 3 engineering budget.
 
 ### Payment Breakdown by Milestone
@@ -308,7 +306,7 @@ If the audit firm delays the agreed review or retest schedule after K2F Labs has
 
 ### Sizing
 
-Engineering is about 25 engineer-weeks at roughly 60,000 CC per engineer-week. Recent external grants price at about 40,000 CC per engineer-week, and 60,000 CC is that rate scaled by 1.5 for the fall in the CC price since October. The table below shows where those weeks go.
+Engineering is 25 engineer-weeks at roughly 60,000 CC per engineer-week. The week by week breakdown is as follows:
 
 | Milestone | Work | Engineer-weeks |
 | --- | --- | ---: |
@@ -333,20 +331,20 @@ Engineering is about 25 engineer-weeks at roughly 60,000 CC per engineer-week. R
 
 Adoption makes up 43 percent of the base request and is paid only for receivers other than K2F Labs.
 
-| Grant | Requested | Why it is here |
-| --- | --- | --- |
-| Extractor by Hacken (Canton Monitor) | 860,000 CC, half adoption-gated | A participant-local Ledger API service with crash-safe ingestion and alerting, which detects but does not settle |
-| x402 Protocol Integration | 1,100,000 CC | A payment verification and settlement service under RFP 13 |
-| Settlement pattern and reference DEX | 1,100,000 CC | A token standard settlement reference implementation under RFP 13 |
-| **This proposal** | **2,625,000 CC plus up to 375,000 CC audit (1,750,000 CC plus 250,000 CC at October prices), with adoption making up 43 percent of the base request** | **Intake, validation, settlement for two modes, review queue, notifications and adoption by receivers** |
-| DPM Trace Transaction Visualization (Walnut) | 1,900,000 CC | A single developer tool |
-| Daml Package Analyzer (Certora) | 2,010,000 CC | An open-source analysis tool |
-| Canton Payment Streams | 900,000 CC plus 200,000 CC audit and up to 1,000,000 CC adoption | A payments primitive under RFP 13 with most funding paid on adoption |
-| Kaiko Data Standard | 1,300,000 CC plus up to 1,000,000 CC adoption | Adoption paid per client that goes live, as in our Milestone 4 |
-| Go SDKs (Noders) | 2,260,000 CC, including 700,000 CC paid per adopting app | Adoption paid per production deployment, as in our Milestone 4 |
-| C# and .NET SDK (Peaceful Studio) | 2,500,000 CC, up to 2,855,000 CC with audit and an acceleration bonus | An open-source component with an early-delivery bonus like ours |
+| Grant | Requested | Value when priced | Why it is here |
+| --- | --- | --- | --- |
+| Extractor by Hacken (Canton Monitor) | 860,000 CC, half adoption-gated | US$128,000 (May 2026) | A participant-local Ledger API service with crash-safe ingestion and alerting, which detects but does not settle |
+| Settlement pattern and reference DEX | 1,100,000 CC | US$173,000 (March 2026) | A token standard settlement reference implementation under RFP 13 |
+| Canton Payment Streams | 900,000 CC plus 200,000 CC audit and up to 1,000,000 CC adoption | US$174,000, or US$333,000 with adoption (March 2026) | A payments primitive under RFP 13 with most funding paid on adoption |
+| x402 Protocol Integration | 1,100,000 CC | US$176,000 (March 2026) | A payment verification and settlement service under RFP 13 |
+| **This proposal** | **2,625,000 CC plus up to 375,000 CC audit, with adoption making up 43 percent of the base request** | **US$191,000, or US$219,000 with audit (December 2026)** | **Intake, validation, settlement for two modes, review queue, notifications and adoption by receivers** |
+| Kaiko Data Standard | 1,300,000 CC plus up to 1,000,000 CC adoption | US$203,000, or US$360,000 with adoption (March 2026) | Adoption paid per client that goes live, as in our Milestone 4 |
+| DPM Trace Transaction Visualization (Walnut) | 1,900,000 CC | US$286,000 (May 2026) | A single developer tool |
+| Daml Package Analyzer (Certora) | 2,010,000 CC | US$311,000 (March 2026) | An open-source analysis tool |
+| Go SDKs (Noders) | 2,260,000 CC, including 700,000 CC paid per adopting app | US$376,000 (March 2026) | Adoption paid per production deployment, as in our Milestone 4 |
+| C# and .NET SDK (Peaceful Studio) | 2,500,000 CC, up to 2,855,000 CC with audit and an acceleration bonus | US$412,000, or US$470,000 with audit and bonus (March 2026) | An open-source component with an early-delivery bonus like ours |
 
-The amounts above are what each grant requested. At October prices, before the 1.5 scaling, this request is 1,750,000 CC and sits in the middle of these grants. It is above services that only detect or verify, because the gateway also acts on what it finds, and below the open-source SDK and tooling grants of 1.9 to 2.9 million CC. Its engineering portion of 1,000,000 CC at October prices is at the level of the funded RFP 13 grants.
+Deposit Gateway sits in the middle of these grants. It is above services that only detect or verify, because the gateway also acts on what it finds, and below the open-source SDK and tooling grants of US$286,000 to US$412,000. Its engineering portion of 1,500,000 CC, about US$110,000, is below the funded RFP 13 grants of about US$175,000.
 
 ### Security Audit
 
