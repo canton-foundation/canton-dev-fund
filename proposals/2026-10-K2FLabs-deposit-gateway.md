@@ -1,15 +1,17 @@
 # Deposit Gateway: Receiver-Side Attribution and Settlement for Pooled Deposits
 
-**Organization:** K2F Labs
-**Author:** [K2F Labs](https://k2flabs.com), Kevin Ko (kko@k2flabs.com)
-**Status:** Draft
-**Created:** 2026-10-15
-**Proposal Type:** RFP-aligned
-**RFP / Roadmap Area:** RFP 13, Payments and DeFi
-**Champion:** David Jonathan Richards, Digital Asset (david.richards@digitalasset.com)
-**Total Funding Request:** 2,625,000 CC, plus up to 375,000 CC for a security audit
-**Project Duration:** 7 months engineering and audit (Milestones 1 to 3), adoption window 12 months from Milestone 3 acceptance
-**Label:** financial-workflows-composability
+| Field | Details |
+|---|---|
+| **Organization** | K2F Labs |
+| **Author** | [K2F Labs](https://k2flabs.com), Kevin Ko (kko@k2flabs.com) |
+| **Status** | Draft |
+| **Created** | 2026-10-15 |
+| **Proposal Type** | RFP-aligned |
+| **RFP / Roadmap Area** | RFP 13, Payments and DeFi |
+| **Champion** | David Jonathan Richards, Digital Asset (david.richards@digitalasset.com) |
+| **Total Funding Request** | 2,625,000 CC, plus up to 375,000 CC for a security audit |
+| **Project Duration** | 7 months engineering and audit (Milestones 1 to 3), adoption window 12 months from Milestone 3 acceptance |
+| **Label** | financial-workflows-composability |
 
 ---
 
