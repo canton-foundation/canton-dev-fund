@@ -283,6 +283,18 @@ Upon release, the implementing entity will collaborate with the Foundation on:
 
 ---
 
+## How a dapp uses it
+
+Everything below ships as Apache-2.0 code or CC BY 4.0 data with no key, and any day Scan still serves can be rerun without CCTools.
+
+- **Check its own rewards (Milestone 3).** Featured applications were allotted 55% of issuance in the 30 days to 2026-12-14. After the CIP-0104 switch, each featured app's reward will be an allowance the Super Validators compute off-ledger. With Milestone 3, its team will find its provider party in the recompute's per-provider file and see, round by round, the confirmed allowance, the one recomputed from Scan's activity records where the formula step ran, and the difference. It can rerun the code while Scan serves the round.
+- **Show numbers others can test (Milestone 5).** A featured app's team that reports its transactions, or the CC its traffic represents, to users, partners or a committee will export its figures for the test days, run the kit on its own machine, and show which shared definition they follow and whether they match the reference values. A team that monitors its own app on two explorers got different results and asked the forum which one to use as the reference ([topic 9466](https://forum.canton.network/t/9466)). That case was about markers; per-application activity under CIP-0104 has no shared definition yet either.
+- **Show network figures without running an indexer (Milestone 1, live today).** A wallet or a dashboard reads supply, issuance, the reward split and the network counts of any day since 2026-03-26 from one CSV file, and can check the file with the public verifier.
+
+An app team's written use counts under the use tests for Milestones 1 and 3 and the repeat-use part of upkeep.
+
+---
+
 ## Demand
 
 - **Super Validator coupon check.** No consumer has committed in writing yet. It is offered to Super Validator rights owners and their beneficiaries, CF Operations and the Tokenomics Committee, and its milestone pays only if one of them uses it.
@@ -295,6 +307,8 @@ Upon release, the implementing entity will collaborate with the Foundation on:
 ---
 
 ## Rationale
+
+**How this differs from an explorer.** CCView and Loop Data (formerly Lighthouse) show Canton's figures. The record publishes them as a daily file with each value's source, revisions and a verifier, kept after Scan prunes; the checks will test them against the rules, comparing Super Validator coupons with the approved configuration and recomputing CIP-0104 allowances from public records. We know of no explorer that runs either check; any explorer can read the files and, once Milestone 5 ships, run the kit on its own counts.
 
 **Why open checks.** A dashboard leaves the definitions to each reader; a record and its checks publish one set of definitions, the source of each value and a way to rerun it, and the conformance kit lets any other publisher test its own numbers against them. Scan runs only inside a Super Validator node, so the record and the checks read it rather than extend it. A keyed feed cannot be republished, so nobody could check it.
 
