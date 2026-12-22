@@ -56,7 +56,7 @@ Files: [daily.csv](https://api.cctools.network/api/open/network-record/v1/daily.
 
 **Network history.** Daily counts (Super Validators, voting threshold, validator licenses, featured-app rights, nodes with traffic) and the CC and dollars spent on traffic, for every UTC day from 2024-06-24, are already open in a separate file, [network-history/v1/daily.csv](https://api.cctools.network/api/open/network-history/v1/daily.csv), CC BY 4.0, and each round's issuance since 2026-03-26 in [round-issuance.csv](https://api.cctools.network/api/open/network-history/v1/round-issuance.csv). They are not part of this request.
 
-**Consumers.** Any file can be read through a free, registered path per consumer, and a public daily usage file, [reads.csv](https://api.cctools.network/api/open/usage/v1/reads.csv), lists which registered paths read each family of files on which days; no consumer has registered a path yet. A read count alone never qualifies a consumer.
+**Consumers.** Any file can be read through a free, registered path per consumer, and a public daily usage file, [reads.csv](https://api.cctools.network/api/open/usage/v1/reads.csv), lists which registered paths read each family of files on which days; the first path, CCPedia's, was registered on 2026-12-22. A read count alone never qualifies a consumer.
 
 #### 2.2 Super Validator reward coupon check (Milestone 2)
 
@@ -289,7 +289,7 @@ Everything below ships as Apache-2.0 code or CC BY 4.0 data with no key, and any
 
 - **Check its own rewards (Milestone 3).** Featured applications were allotted 55% of issuance in the 30 days to 2026-12-14. After the CIP-0104 switch, each featured app's reward will be an allowance the Super Validators compute off-ledger. With Milestone 3, its team will find its provider party in the recompute's per-provider file and see, round by round, the confirmed allowance, the one recomputed from Scan's activity records where the formula step ran, and the difference. It can rerun the code while Scan serves the round.
 - **Show numbers others can test (Milestone 5).** A featured app's team that reports its transactions, or the CC its traffic represents, to users, partners or a committee will export its figures for the test days, run the kit on its own machine, and show which shared definition they follow and whether they match the reference values. A team that monitors its own app on two explorers got different results and asked the forum which one to use as the reference ([topic 9466](https://forum.canton.network/t/9466)). That case was about markers; per-application activity under CIP-0104 has no shared definition yet either.
-- **Show network figures without running an indexer (Milestone 1, live today).** A wallet or a dashboard reads supply, issuance, the reward split and the network counts of any day since 2026-03-26 from one CSV file, and can check the file with the public verifier.
+- **Show network figures without running an indexer (Milestone 1, live today).** A wallet or a dashboard reads supply, issuance, the reward split and the network counts of any day since 2026-03-26 from one CSV file, and can check the file with the public verifier. CCPedia's Vitals page already reads the network's per-round rewards from that file (Demand).
 
 An app team's written use counts under the use tests for Milestones 1 and 3 and the repeat-use part of upkeep.
 
@@ -297,6 +297,7 @@ An app team's written use counts under the use tests for Milestones 1 and 3 and 
 
 ## Demand
 
+- **Network record.** CCPedia, a Canton knowledge hub run by Unity Nodes, has shown the record's daily average app and validator rewards per round on its [Vitals page](https://ccpedia.xyz/vitals) since 2026-12-22, and names the record there as the source. It holds the first registered consumer path, and the public usage file lists each day that path reads the record. No payment rests on it until it meets the use tests, 30 days of reads included. Its use of CCTools' free API for assets and pools is separate and outside this proposal.
 - **Super Validator coupon check.** No consumer has committed in writing yet. It is offered to Super Validator rights owners and their beneficiaries, CF Operations and the Tokenomics Committee, and its milestone pays only if one of them uses it.
 - **Independent checks on the record.** defcron ran a consumer-side check of the network record and published it ([comment, 2026-11-30](https://github.com/canton-foundation/canton-dev-fund/pull/1119#issuecomment-7279204420), [runnable sample](https://gist.github.com/defcron/b0172f3e725ab4d99ece938082dc2c72)), and proposes a dashboard CI check whose first adapter reads the record ([#1126](https://github.com/canton-foundation/canton-dev-fund/pull/1126)).
 - **Support for the first version.** cayvox, who built PartyLayer and Payvol on Canton, supported the first version on 2026-12-01, pointing to data kept beyond Scan's retention with a public verifier ([comment](https://github.com/canton-foundation/canton-dev-fund/pull/1119#issuecomment-7315267327)). The per-application series it also cited are not part of this revision.
