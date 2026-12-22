@@ -10,8 +10,8 @@
 | **Organization** | 57Blocks ([57blocks.com](https://57blocks.com/)) |
 | **RFP** | RFP 7: Expanded Network Access and Validator Onboarding (primary); RFP 23: Validator and Shared Infrastructure Security and Resilience (secondary) |
 | **Champion** | Zhe, Bit Dynamics · GitHub: [@zheli](https://github.com/zheli) |
-| **Total Funding Request** | 375,000 CC |
-| **Project Duration** | 8 weeks of development, then 12 months of maintenance |
+| **Total Funding Request** | 645,000 CC (375,000 CC for delivery, up to 270,000 CC for adoption) |
+| **Project Duration** | 8 weeks of development, adoption until month 12, and 12 months of maintenance after Milestone 3 |
 | **Status** | Submitted |
 | **PR** | [#793](https://github.com/canton-foundation/canton-dev-fund/pull/793) |
 | **Created** | 2026-09-15 |
@@ -90,7 +90,7 @@ Three components: `blocksmith-canton` (operator CLI, on a laptop and/or the node
 
 **Live on 57Blocks’ DevNet validator:** On-boarding, verified ‘ready’, hash-activated `up`, day-2 functions (`upgrade`, `reclaim`, `harden`, `reset` and `reonboard`), read-only information and (optionally) `ask`.
 
-**Funded by this grant:** Open source code (Apache 2.0) and runbooks; a CLI-first default; `scale --plan`; ‘falling behind’ and LSU notifications (from `doctor`); `upgrade-restore --plan --show-commands`; ‘moving on’ runbook; TestNet and MainNet-ready dogfooding (with published evidence); and a 12 month period for which maintenance is documented.
+**Funded by this grant:** Open source code (Apache 2.0) and runbooks; a CLI-first default; `scale --plan`; ‘falling behind’ and LSU notifications (from `doctor`); `upgrade-restore --plan --show-commands`; a local `report` command for adoption evidence; ‘moving on’ runbook; TestNet and MainNet-ready dogfooding (with published evidence); and a 12 month period for which maintenance is documented.
 
 **Non-goals.** BlockSmith does not and will not perform automatic updates. Nor will it operate or manage any user’s validators, nor provide a Kubernetes operator. Nor will it offer high-availability and fail-over, key storage (KMS/HSM) or SLA-supported support. Nor will it provide a service to purchase network traffic, a list of health criteria or dashboards, or a web-based operational interface. Nor will it vet DARs or manage packages – nor manage user wallets and parties. BlockSmith never stores cloud access information.
 
@@ -142,6 +142,7 @@ The prototype already exists. Rather than building ‘from-scratch’, the 8 wee
   - `scale --plan` to analyse disk, RAM and ACS expansion to recommend appropriate resource requirements
   - Warning of lagging and LSU events – in `doctor`
   - `upgrade-restore --plan --show-commands`
+  - `blocksmith-canton report`: a local summary of the plans applied on a node (commands, plan hashes, dates and validator party), with no telemetry
   - Published evidence of 57Blocks’ successful performance of `upgrade` and `upgrade-restore`, `reset` and `reset-restore`, `reclaim` and `harden` and `reonboard` on its validator
   - TestNet successfully promoted using the tool – with evidence published for others to follow
 
@@ -154,6 +155,17 @@ The prototype already exists. Rather than building ‘from-scratch’, the 8 wee
   - Recordings, plans and logs for any reviewer or operator to re-run without using `ask`
   - ‘Moving on from BlockSmith’ guidance
   - A documented maintenance programme – with maintenance undertaken every three months
+
+### Milestone 4: Adoption
+
+- **Committed Date:** Month 12 after approval
+- **Focus:** Outside teams run their own validators with BlockSmith.
+- **Deliverables / Value Metrics:**
+  - Up to four qualifying teams, each running its own validator
+  - 60,000 CC per qualifying team, plus 30,000 CC when the fourth team qualifies
+  - Qualification rules and an adopter report template in the repository from Milestone 1
+
+Any entity (including 57Blocks’ clients) that runs its own validator(s) and uses BlockSmith to perform any of: on-board (`up --apply`), upgrade, `reclaim` and/or `harden` – on either TestNet or MainNet – qualifies. Their validator(s) must remain on the relevant network for at least 30 days. Validators that 57Blocks operates do not qualify. To demonstrate qualification, teams provide both the output of `blocksmith-canton report` and a brief statement confirming that they used BlockSmith for a particular task – either in a public GitHub discussion or confidentially to the Foundation. The Committee can also view the validator party’s activity on Scan. Multiple validators owned by the same entity form part of a single team. Current validators also qualify via an upgrade and therefore teams do not need to await further on-boarding to qualify. Unpaid Milestone 4 funds expire at month 12. Should teams still be within their 30 day period at month 12, the Committee may prolong the deadline by up to three months.
 
 ---
 
@@ -171,6 +183,7 @@ As noted above, this provides a public route which all operators can use – not
 - **Milestone 1:** The code is publicly available (Apache 2.0) and 57Blocks’ DevNet validator is healthy (processing API requests and advancing its ledger and with quorum proven) using the shared tool and guidance – again, without using a model. Bring-up recordings and logs are also in the same repository for other operators to re-run.
 - **Milestone 2:** Published evidence from 57Blocks’ validator showing: one successful upgrade with verified artifacts and one successful cold archive restore; one `reclaim` and one `harden` (using plan/hash gate); and `scale --plan` producing a recommended resource requirement based on real-time disk, RAM and ACS expansion. `doctor` also reports where a node stands relative to the minimum network version and any planned LSU events. Prior to executing `--apply`, the restore operation can be analysed using `--plan --show-commands`. TestNet was also successfully promoted using the tool.
 - **Milestone 3:** The full grant command set has been executed on 57Blocks’ live validator (not test environment) and recordings, plans and logs are published for any reviewer or operator to re-run without using `ask`. Both ‘moving on’ guidance and the maintenance programme are also publicly available.
+- **Milestone 4:** The Committee, or the Foundation (confidentially), has the reports and statements relating to all qualifying teams. Payments are made per team.
 
 **Adoption reporting.** BlockSmith does not collect any telemetry so adoption is analysed from public signals. From Milestone 1 and in each subsequent 3-monthly maintenance period, 57Blocks reports on:
 
@@ -179,27 +192,28 @@ As noted above, this provides a public route which all operators can use – not
 - GitHub stars, forks and release downloads, and
 - Any re-use of runbooks and/or checks in the Foundation and/or Splice on-boarding information.
 
-It also monitors and compares a baseline set-up time (from Milestone 1) with later releases. As noted, these data show the value of each milestone but do not affect whether or not they are funded since external operators’ adoption depends on Foundation-led on-boarding which 57Blocks cannot affect.
+It also monitors and compares a baseline set-up time (from Milestone 1) with later releases. Stars, forks and downloads are provided as indicative information only and are in addition to Milestone 4 payments, which relate solely to qualifying teams.
 
 ---
 
 ## Funding
 
-**Total Funding Request:** 375,000 CC
+**Total Funding Request:** 645,000 CC
 
 ### Payment Breakdown by Milestone
 
 - Milestone 1 _(Public CLI and DevNet evidence)_: 100,000 CC upon committee acceptance
 - Milestone 2 _(Lifecycle, capacity, staying current, TestNet)_: 175,000 CC upon committee acceptance
 - Milestone 3 _(MainNet-ready dogfood)_: 100,000 CC upon final release and acceptance
+- Milestone 4 _(Adoption)_: up to 270,000 CC: 60,000 CC per qualifying team for up to four teams, plus 30,000 CC when the fourth team qualifies
 
-This request applies the CC asked for in #84 to a more limited scope – a specific component and a limited grant – and achieves results in weeks (not quarters). Each milestone can be confirmed prior to seeking funding for the next.
+The 375,000 CC for Milestones 1 to 3 applies the CC asked for in #84 to a more limited scope – a specific component and a limited grant – and achieves results in weeks (not quarters). Each milestone can be confirmed prior to seeking funding for the next. Under Milestone 4, up to 270,000 CC – around 42% of the total – is paid only for confirmed adoption.
 
 Within this request 57Blocks also funds 12 months’ worth of 3-monthly maintenance periods following Milestone 3.
 
 ### Volatility Stipulation
 
-The project duration is under 9 months. Should the project timeline extend beyond 9 months due to Committee-requested scope changes, any remaining milestones must be renegotiated to account for significant USD/CC price volatility.
+The project duration is greater than 6 months. The grant is denominated in fixed Canton Coin and will require a re-evaluation at the 9-month mark.
 
 ---
 
@@ -232,7 +246,7 @@ Who benefits:
 
 All operators need an open, free and reliable means to commence. Even those who later use an automated agent or engage a managed service benefit from having both a documented node and a published process to transfer it.
 
-**Adoption plan.** Operators already go to particular places to obtain assistance. Runbooks and the first-node DevNet guide are offered to both the Foundation’s on-boarding information and Splice documentation (both under Apache 2.0). Each milestone is presented in the Node Deployment & Operations SIG and support can direct operators to the single, well-tested resource. As mentioned above, each public release is announced via Co-Marketing commitments. Adoption is analysed as described in the Acceptance Criteria.
+**Adoption plan.** Operators already go to particular places to obtain assistance. Runbooks and the first-node DevNet guide are offered to both the Foundation’s on-boarding information and Splice documentation (both under Apache 2.0). Each milestone is presented in the Node Deployment & Operations SIG and support can direct operators to the single, well-tested resource. As mentioned above, each public release is announced via Co-Marketing commitments. Adoption is analysed as described in the Acceptance Criteria. Upon release of Milestone 1, 57Blocks posts on both the Canton forum and the SIG encouraging operators to test BlockSmith, providing a link to the adopter report template. We expect between four and six external teams to use BlockSmith to operate validators during the first year – predominantly new operators and smaller teams. Milestone 4 pays for four of them.
 
 ---
 
