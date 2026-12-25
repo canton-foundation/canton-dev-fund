@@ -1142,8 +1142,9 @@ milestone is for one verified independent integration.
 **Adoption tranches: seven payments of 100,000 CC.** One tranche is paid for each of seven
 organizations, independent of Cayvox Labs and of each other, that integrate the payer or payee side
 and complete an end-to-end Payvol payment flow on Canton TestNet or MainNet, evidenced publicly or by
-attestation to the Foundation. An organization is independent when Cayvox Labs has no ownership in
-it. Integrations completed at any point during the grant count. Each tranche is claimed as its
+attestation to the Foundation. An organization is independent when it has no ownership, employment,
+or contractual relationship with Cayvox Labs and runs the integration on its own infrastructure.
+Integrations completed at any point during the grant count. Each tranche is claimed as its
 integration is evidenced, within four months of Committee acceptance of the Milestone 3
 prerequisite; tranches not claimed in that window lapse. Each tranche is paid when its integration
 is evidenced, except the seventh, which is paid once the external audit summary is published. If the
