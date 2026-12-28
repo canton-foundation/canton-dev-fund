@@ -9,7 +9,7 @@
 | **Total Funding Request** | 300,000 CC |
 | **Project Duration** | 5 months |
 | **Status** | Needs Champion |
-| **PR** | Pending |
+| **PR** | #1385 |
 | **Created** | 2026-12-28 |
 | **Approved** | Pending |
 | **Label** | canton-apis |
@@ -114,7 +114,7 @@ Each milestone submission includes the release, commands, expected and actual re
 | 4. Second adopter and handover | 75,000 | Second organization qualifies and handover verified |
 | **Total** | **300,000** | **No advance** |
 
-We budget 160 hours across packaging and compatibility (40), adapters (50), pilot support and validation (40), and documentation and handover (30). The committee may stop after any milestone. Clashware will provide a Canton Party ID able to receive CC on each accepted milestone's GitHub issue and confirm it separately by email from `clashware.com`. KYC/KYB requirements remain open pending written confirmation.
+Funding is fixed per accepted milestone with no hourly billing. The committee may stop after any milestone. Clashware will provide a Canton Party ID able to receive CC on each accepted milestone's GitHub issue and confirm it separately by email from `clashware.com`. KYC/KYB requirements remain open pending written confirmation.
 
 ### Volatility Stipulation
 
@@ -146,6 +146,6 @@ A team can [record a run](https://github.com/canton-foundation/canton-dev-fund/p
 
 Clashware Sàrl (CHE-178.795.076, Lausanne, Switzerland) is applying as an external team. Kamyar Taher, co-founder, sole owner and managing director, is the implementation lead and primary contact.
 
-Our pending Filecoin proposals concern service rewards and payment streams. Our pending Starknet proposal concerns a Cairo code inventory. The deliverables are separate. We will track hours and costs independently and never bill the same work twice. Before signing, we will agree on a written start date that protects all 160 hours. If awards conflict, we will seek a later start or decline the conflicting commitment.
+Our pending Filecoin proposals concern service rewards and payment streams. Our pending Starknet proposal concerns a Cairo code inventory. The deliverables are separate. We will track deliverables and costs independently and never fund the same work twice. Before signing, we will agree on a written start date that protects the delivery schedule. If awards conflict, we will seek a later start or decline the conflicting commitment.
 
 AI coding assistants helped write and review the prototype, tests, documentation and proposal. Kamyar is responsible for the submission, evidence and delivery. The prototype has had no independent audit.
