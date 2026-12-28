@@ -32,7 +32,7 @@ To see how the cluster signs and what happens when cosigners fail or are breache
 https://stakecraft.github.io/rutli/explorer/
 
 A 2.5-minute video on what Rütli does and how it works:
-https://www.youtube.com/watch?v=8SQLOToxyD0
+https://www.youtube.com/watch?v=o8Gytmd-ScI
 
 ---
 
