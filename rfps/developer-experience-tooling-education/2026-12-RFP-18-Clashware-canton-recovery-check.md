@@ -18,7 +18,7 @@
 
 ## Abstract
 
-A PostgreSQL projection can show the right final balance even if it briefly treated a contract in transit as active. **Canton Recovery Check** compares an application's saved rows and cursor with party-scoped Ledger API snapshots at every page boundary. We propose to integrate the check into two independent applications. Half the funding depends on sustained use.
+Canton applications copy their contracts into PostgreSQL and act on that copy. After a dropped connection the copy can go wrong. The application may miss a contract, show one that no longer exists or never finish its first import. **Canton Recovery Check** is a CI test for this. It breaks the connection on purpose, restarts the application and compares its rows and cursor with the ledger page by page, so a team learns which page went wrong before its users do. PQS, the query store this fund paid to open-source, has an open issue of this kind. We reproduced it on the current release, and PQS would be the first project we test in full. Half the funding depends on two independent teams using the check for four weeks each.
 
 ## Specification
 
@@ -26,6 +26,9 @@ A PostgreSQL projection can show the right final balance even if it briefly trea
 
 Give a developer a CI test that identifies the first page where an application loses, duplicates or misclassifies a visible contract after a restart or redelivery.
 
+- PQS maintainers have three open issues in this area. After an interruption during the first ACS import, such as a dropped database connection, PQS [cannot recover and retries forever](https://github.com/digital-asset/participant-query-store/issues/144). Its [watermark stays still](https://github.com/digital-asset/participant-query-store/issues/206) while no transaction matches the filter. Fixes for both are in review ([#288](https://github.com/digital-asset/participant-query-store/pull/288), [#310](https://github.com/digital-asset/participant-query-store/pull/310)). Finding [reassignments in flight](https://github.com/digital-asset/participant-query-store/issues/142) still means pairing separate rows. At least [10 Canton Network applications](https://github.com/canton-foundation/canton-dev-fund/pull/67) use PQS, according to its grant.
+- We ran PQS 3.8.1 locally on 29 December 2026, with Canton 3.8.1 and PostgreSQL 16.15. We stopped it at six page boundaries and restarted it from its saved state. Its tables matched the ledger every time, including one contract in flight between synchronizers. Its watermark stays at the last visible transaction, so our current cursor rule would wrongly fail a healthy PQS. Milestone 1 fixes that rule.
+- We then dropped its database connections during the first import, which we had slowed with a table lock as the issue's reproducer does. All five retries in the next 30 seconds failed on a duplicate key. So did nine attempts by a fresh process. Killing PQS at the same point gave the same result, and the same delay without a fault imported normally. Nobody outside Clashware has repeated this run.
 - ChainSafe [reported a double credit on replay](https://github.com/ChainSafe/canton-middleware/issues/446). PostgreSQL skipped the duplicate holding insert, but the balance changed twice. A [reviewer seeded a balance error](https://github.com/canton-foundation/canton-dev-fund/issues/922#issuecomment-7903231590) to test [ChainSafe's reconciliation tool](https://chainsafe.github.io/canton-middleware/grant/m3). Our check covers contract state and cursors. A balance-only error still needs an amount check.
 - A [MainNet operator](https://github.com/digital-asset/canton/issues/598) reported three archived contracts still appearing active in Ledger API snapshots for over seven weeks. The archives were visible in the update stream. If those sources disagree, the verifier stops with `ACS_DISAGREES` before checking the application at that boundary.
 - [Equilibrium's review of Rust SDK 0.1.4](https://github.com/canton-foundation/canton-dev-fund/issues/554#issuecomment-5268102996) found that typed gRPC snapshot reads omitted incomplete reassignments. The [maintainers reported addressing the findings in M2](https://github.com/canton-foundation/canton-dev-fund/issues/554#issuecomment-5387893643). We test the corresponding in-flight state through JSON Ledger API v2.
@@ -50,15 +53,15 @@ The initial profile covers one participant, one party, a fixed filter and source
 
 ### 4. Backward Compatibility
 
-No backward compatibility impact. The test requires no Canton, Splice or production schema changes. Applications that save only the last visible event offset need a separate coverage cursor to use this profile.
+No backward compatibility impact. The test requires no Canton, Splice or production schema changes. Applications that save only the last visible event offset, as PQS does today, need a separate coverage cursor until Milestone 1 adds a rule for them.
 
 ## Milestones and Deliverables
 
-Deadlines run from the start date agreed at approval. We are looking for an unconflicted Tech & Ops Committee Champion.
+Deadlines run from the start date agreed at approval. We are looking for a Tech & Ops Committee Champion without a conflict of interest.
 
 | Milestone | Committed date | Deliverables and evidence of use |
 |---|---|---|
-| 1. Independent reproduction | Week 4 | Publish a tagged release, fixture provenance, supported versions and export guide. One external engineer uses the guide unaided and confirms the clean run and both expected failures below. |
+| 1. PQS report and independent reproduction | Week 4 | Publish a tagged release, fixture provenance, supported versions, an export guide, an export script for PQS and a cursor rule that accepts its watermark. Report which recovery cases the current PQS release passes and fails, with the commands. One external engineer uses the guide unaided and confirms the clean run and both expected failures below. |
 | 2. First integration | Week 10 | An external team enables the check in its normal CI. Its own PostgreSQL consumer passes both recovery cases and rejects a deliberately stale export. The maintainer supplies the integration change and run references. |
 | 3. Sustained use | Month 4 | The first organization qualifies in four distinct weeks and keeps the check enabled. Its maintainer supplies dated runs, measured runtime and results before and after correcting a real or explicitly seeded regression. |
 | 4. Second adopter and handover | Month 5 | A second organization meets the same integration and four-week tests on a different application. Its maintainer installs from the guide, reproduces a failure and confirms the fix. Publish both adapter examples, the compatibility matrix and handover materials. |
@@ -108,7 +111,7 @@ Each milestone submission includes the release, commands, expected and actual re
 
 | Milestone | Amount (CC) | Payment upon committee acceptance |
 |---|---:|---|
-| 1. Independent reproduction | 60,000 | One external reproduction with both faults detected |
+| 1. PQS report and independent reproduction | 60,000 | Published PQS results and one external reproduction with both faults detected |
 | 2. First integration | 90,000 | One application pipeline enabled |
 | 3. Sustained use | 75,000 | First organization qualifies for four weeks |
 | 4. Second adopter and handover | 75,000 | Second organization qualifies and handover verified |
@@ -126,7 +129,7 @@ Clashware will coordinate a written release announcement with the Foundation and
 
 ## Motivation
 
-A [Canton Index reviewer](https://github.com/canton-foundation/canton-dev-fund/issues/818#issuecomment-7345386975) stopped the indexer, generated three transactions and checked that it caught up. Teams could repeat this kind of check on each release. We will recruit through the Canton APIs SIG and offer adapters to existing tooling maintainers. We cannot estimate what share of Canton applications use compatible projections. Our target is two independent teams.
+A [Canton Index reviewer](https://github.com/canton-foundation/canton-dev-fund/issues/818#issuecomment-7345386975) stopped the indexer, generated three transactions and checked that it caught up. Teams could repeat this kind of check on each release. We will first ask the two teams whose open issues describe such errors, the PQS maintainers and ChainSafe for its middleware. Then we will ask LLORIX, whose [recovery toolkit](https://github.com/canton-foundation/canton-dev-fund/pull/1345) covers commands. None has agreed yet. We will also recruit through the Canton APIs SIG. We cannot estimate what share of Canton applications use compatible projections. Our target is two independent teams.
 
 ### Maintenance and handover
 
@@ -136,7 +139,7 @@ At month five we will publish tagged source, fixtures, tests, CI configuration, 
 
 ## Rationale
 
-The [PQS grant](https://github.com/canton-foundation/canton-dev-fund/pull/67) supplies a query store. [FRED](https://github.com/canton-foundation/canton-dev-fund/pull/937) reloads Daml packages. The application's own schema and transaction boundaries remain under its team's control. A read-only export lets the team test those choices without replacing its consumer.
+The [PQS grant](https://github.com/canton-foundation/canton-dev-fund/pull/67) supplies a query store. Teams that use it get the check through our export script, and teams with their own tables write a small export. [FRED](https://github.com/canton-foundation/canton-dev-fund/pull/937) reloads Daml packages. The application's own schema and transaction boundaries remain under its team's control. A read-only export lets the team test those choices without replacing its consumer.
 
 We will offer the check as a module for existing test suites. Open RFP 18 proposals cover [sandbox setup](https://github.com/canton-foundation/canton-dev-fund/pull/1059) and [wallet workflows](https://github.com/canton-foundation/canton-dev-fund/pull/888). The [SDK conformance author](https://github.com/canton-foundation/canton-dev-fund/pull/1110#issuecomment-7552424841) explicitly excludes application recovery. We will reuse compatible scenarios and fixtures.
 
