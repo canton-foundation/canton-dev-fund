@@ -54,7 +54,7 @@ No backward compatibility impact. The test requires no Canton, Splice or product
 
 ## Milestones and Deliverables
 
-Deadlines run from the start date agreed in writing at approval. We seek a Tech & Ops Committee Champion. Our preference is written-only proposal review, milestone verification and acceptance through GitHub and email, to be agreed with the Champion before work starts.
+Deadlines run from the start date agreed at approval. We are looking for an unconflicted Tech & Ops Committee Champion.
 
 | Milestone | Committed date | Deliverables and evidence of use |
 |---|---|---|
