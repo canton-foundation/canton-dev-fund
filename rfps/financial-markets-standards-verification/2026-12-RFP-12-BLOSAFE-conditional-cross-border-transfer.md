@@ -52,7 +52,7 @@ The workflow has four steps, all signed on ledger:
 
 Personal data is not stored on ledger. Contracts hold random UUID references, purpose codes and each provider's signed statements. The ledger records who made a statement; it cannot prove that the statement is true.
 
-**Current state.** The prototype was built with Daml SDK 3.7.7 and uses synthetic data. It has 34 Daml Script tests covering completion, rejection, expiry, unauthorised access, forged tokens and visibility, plus 7 end-to-end tests against a local Canton node. It has not been run on DevNet, TestNet or MainNet, and it has had no external audit.
+**Current state.** The [prototype](https://github.com/mkgkamz-art/canton-cross-border-transfer) is public under Apache-2.0. It was built with Daml SDK 3.7.7 and uses synthetic data. It has 35 Daml Script tests covering completion, rejection, expiry, unauthorised access, forged tokens and records, and visibility, plus 8 end-to-end tests against a local Canton node. It has not been run on DevNet, TestNet or MainNet, and it has had no external audit.
 
 ## Architectural Alignment
 
