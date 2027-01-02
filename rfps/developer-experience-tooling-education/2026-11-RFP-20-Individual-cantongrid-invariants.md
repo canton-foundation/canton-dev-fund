@@ -7,7 +7,7 @@
 **Proposal Type:** RFP-aligned  
 **RFP / Roadmap Area:** RFP 20, Indexers (Developer Experience, Tooling & Education)  
 **Champion:** `Needs Champion`  
-**Total Funding Request:** 897,000 CC (about USD 80,000 at the reference rate below)  
+**Total Funding Request:** 896,861 CC (USD 80,000 equivalent at the reference rate below)\
 **Project Duration:** 12 weeks of delivery (M1 to M3), with the adoption milestone (M4) due by month 6  
 **Label:** canton-apis  
 
@@ -353,11 +353,12 @@ Project-specific conditions:
 
 ## Funding
 
-**Total Funding Request:** 897,000 CC
+**Total Funding Request:** 896,861 CC
 
-**Reference rate:** USD 0.0892 per CC, the 30-day average on 2026-11-24
-(CoinGecko). That makes about USD 80,000. Once approved, the grant is
-denominated in fixed CC.
+**Budget target:** USD 80,000. The original conversion uses USD 0.0892 per
+CC, the 30-day average cited for 2026-11-24 (CoinGecko). USD 80,000 divided by
+0.0892 is approximately 896,860.99 CC, rounded to 896,861 whole CC. The request
+and payments are denominated in CC. The USD estimates use that historical rate.
 
 **Effort:** about 540 engineering hours over 12 weeks for M1 to M3. That
 includes about 120 hours for the SDKs. Adoption support continues until
@@ -365,12 +366,16 @@ month 6.
 
 ### Payment Breakdown by Milestone
 
-- Milestone 1 (Policy engine, financial layer and Rust SDK preview): 179,400 CC upon committee acceptance
-- Milestone 2 (Indexed evaluation, financial policy library and JS/TS SDK): 179,400 CC upon committee acceptance
-- Milestone 3 (Reproducible reports, stable SDKs and remote evidence): 179,400 CC upon committee acceptance
-- Milestone 4 (Adoption): 358,800 CC upon committee acceptance
+| Milestone | Target share | USD budget | Requested CC |
+| --- | ---: | ---: | ---: |
+| M1 | 20% | 16,000 | 179,372 |
+| M2 | 25% | 20,000 | 224,215 |
+| M3 | 25% | 20,000 | 224,215 |
+| M4 | 30% | 24,000 | 269,059 |
+| **Total** | **100%** | **80,000** | **896,861** |
 
-Forty percent of the request depends on external adoption.
+Each payment is due upon committee acceptance. M4 includes the whole-coin
+rounding remainder and ties about 30% of the request to external adoption.
 
 ### Volatility Stipulation
 
