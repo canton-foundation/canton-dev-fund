@@ -206,15 +206,34 @@ checking and evidence part of that.
 
 ### 4. Backward Compatibility
 
-No impact on the network or on other projects. Within CantonGrid:
+CantonGrid reads the application participant's local PQS and checks its rights
+through the Ledger API. It submits no ledger commands and changes neither the
+Canton protocol nor the PQS schema. Within CantonGrid:
 
 - version 1 policies, fingerprints, manifests and API responses are unchanged;
 - version 2 is additive;
 - the only planned owned-destination migration is for stored reports (M3). It is
   explicit and checksummed, with backup-based rollback documented;
 - PQS is never migrated or written to;
-- the SDKs are new packages under semantic versioning. Each states which API
-  versions it supports, and API changes stay additive within a major version.
+- the existing SDKs document their compatible API versions. The funded API
+  changes are additive.
+
+### 5. Security and operations
+
+- **Source and workload.** The operator provides a read-only Ledger API user
+  and a SELECT-only PQS role. Run bounded, timeout-limited reads. Record query
+  and latency measurements on the acceptance workload, including a limit
+  overrun that returns unavailable.
+- **Evidence and retention.** Keep raw inputs and operator detail in the
+  operator's environment. Check current grants before reading or exporting
+  evidence. Test revocation, confidential fields in exports, and recomputation
+  after evidence expires. Document which retained records and backups are
+  required to reproduce a run.
+- **Remote prerequisite.** Start seeking an authorized DevNet or TestNet
+  participant during M1. Confirm the supported Canton, PQS schema and
+  read-only roles before the M3 run. Keep authorization, compatibility and
+  validation failures visible. The LocalNet workflow remains reproducible if
+  remote access is delayed, and M3 still requires remote evidence.
 
 ---
 
@@ -306,8 +325,10 @@ of use. Write one case study with an adopting team.
     operators or application teams), each running at least one financial
     invariant policy against their own contracts, through the API, CLI or an SDK,
     in development or production.
-  - Evidence for each team: a public attestation, a published policy or
-    configuration, or a public issue or discussion.
+  - Evidence for each team: a dated operator confirmation or public
+    reproduction record identifying the environment, policy and observed run.
+    Share only an approved summary. A policy or configuration by itself does
+    not establish that a team used it.
   - One case study written with an adopting team.
 
 [TrustCBRC's support](https://github.com/canton-foundation/canton-dev-fund/pull/1118#issuecomment-8213842770)
@@ -315,6 +336,14 @@ and the [assessor discussion](https://forum.canton.network/t/9589/16) informed
 the evidence format and January walkthrough plans. The proposed invoice
 financing example uses a synthetic case. Those discussions and the Outcomia
 and BitDynamics fixtures do not count as adoption.
+
+**Adoption plan.** Recruit Canton application teams and validator operators
+through the Canton APIs SIG and the proposal thread. Start with teams that
+have reserves, escrow, or collateral to check. Provide a fixture and a short
+onboarding walkthrough, then help each operator map one policy to its own
+authorized contracts. Ask them to reproduce the result and confirm use in
+an approved issue, discussion or case study. The application team keeps
+control of what it shares.
 
 ---
 
@@ -331,7 +360,8 @@ Project-specific conditions:
 
 - **M1** is accepted only if a policy that mixes assets is rejected at compile
   time, and a group outside its declared tolerance is reported as violated.
-  Neither may ever pass.
+  Incomplete inventory or an equal-count substitution must also return
+  unavailable under the required coverage policy.
 - **M2** is accepted only if every negative case fails closed, with a documented
   code. An incomplete input that yields "satisfied" fails acceptance. The SDKs
   must pass the same conformance vectors as the server.
@@ -403,8 +433,8 @@ Canton APIs SIG after M2.
   below its ratio, or fees that don't add up to their shares is a financial
   incident, not a display bug.
 
-Today every team writes these checks itself, usually as ad hoc SQL or scripts.
-These checks:
+Teams that implement these checks in application code or ad hoc SQL have
+to guard against common errors:
 
 - use floating-point aggregates, or JavaScript numbers that lose precision above
   2^53;
@@ -417,11 +447,9 @@ can report "all clear" while hidden contracts disagree. CantonGrid Invariants
 makes the checks shared and exact, and makes coverage explicit: an evaluation
 that cannot see everything says "unavailable" instead of "satisfied".
 
-CantonGrid is written in Rust, and many Canton application backends and
-frontends are written in TypeScript (the roadmap lists both among the existing
-Canton SDK languages). SDKs in both languages let teams add these checks to the
-code and CI they already have, without reimplementing the decimal and coverage
-rules, which is where hand-written checks usually go wrong.
+The Rust engine provides the shared evaluator. The published TypeScript,
+Python and Java clients let teams use the checks from backends, notebooks
+and CI with consistent result states and exact values.
 
 M4 is how this proposal measures whether the benefit is real. The author does
 not claim adoption that has not happened yet.
@@ -483,8 +511,9 @@ silently partial check is worse than no check.
 
 ## Sustainability
 
-The author uses CantonGrid as the indexer behind Outcomia, an application on
-Canton, and will keep using these checks after the grant.
+Kunal Agarawal will maintain CantonGrid. Outcomia is the author's development
+workload and reference example. The public policy fixtures, CLI and SDKs
+remain usable by other Canton teams under Apache-2.0.
 
 For 6 months after M4, the author commits to:
 
