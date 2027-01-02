@@ -222,6 +222,14 @@ No impact on the network or on other projects. Within CantonGrid:
 
 ### Milestone 1: Coverage semantics and conformance
 
+**Already demonstrated.** The v2 offline compiler, exact grouped evaluator and multi-model preflight are
+published. A runnable prototype catches omitted and substituted market keys.
+[Prerelease](https://github.com/kunal171/cantongrid/releases/tag/v0.5.0-alpha.5)
+· [Coverage experiments](https://github.com/kunal171/cantongrid/pull/85)
+
+**Remaining for acceptance.** Publish the reviewed inventory and evidence semantics and the
+conformance suite, including cases where the required inventory is unavailable.
+
 - **Committed date:** Week 4 after approval.
 - Define scope, typed inventory keys, asset units, absent versus zero, source
   boundaries, result states and evidence budgets.
@@ -232,6 +240,17 @@ No impact on the network or on other projects. Within CantonGrid:
   semantics. Publish the feedback and a runnable fixture suite.
 
 ### Milestone 2: Indexed grouped evaluation and policy library
+
+**Already demonstrated.** Indexed v1 reconciliation already works over authenticated REST and GraphQL,
+including the LocalNet permission and restart controls. The three published
+clients use those APIs. Synthetic Outcomia and BitDynamics policy examples
+are available for review.
+[Verification](https://github.com/kunal171/cantongrid/blob/main/docs/verification.md)
+· [Client SDKs](https://kunal171.github.io/cantongrid/guide/client-sdks.html)
+
+**Remaining for acceptance.** Connect v2 evaluation to a single authorized indexed snapshot, complete
+the policy library and client support, and reproduce the result on LocalNet
+with an independent calculation.
 
 - **Committed date:** Week 8 after approval.
 - Read pinned models and the authorized inventory in one completed snapshot.
@@ -248,6 +267,16 @@ No impact on the network or on other projects. Within CantonGrid:
 
 ### Milestone 3: Reproducible evidence and remote validation
 
+**Already demonstrated.** The v1 API already records scope and input fingerprints. The Outcomia
+walkthrough exports ordered synthetic pass, violation and unavailable cases.
+A separate owned PostgreSQL test reproduced a repaired breach through the
+historical API.
+[Evidence walkthrough](https://github.com/kunal171/cantongrid/pull/80)
+· [Historical experiment](https://github.com/kunal171/cantongrid/pull/85)
+
+**Remaining for acceptance.** Store indexed run evidence, implement independent recomputation and
+scoped disclosure, and verify the full flow on authorized DevNet or TestNet.
+
 - **Committed date:** Week 12 after approval.
 - Store versioned evidence under explicit retention and access rules. Export
   an ordered review window against a declared schedule, with passes,
@@ -261,6 +290,14 @@ No impact on the network or on other projects. Within CantonGrid:
   satisfy this milestone.
 
 ### Milestone 4: Adoption
+
+**Already demonstrated.** TrustCBRC has posted support for the evidence approach, and an assessor
+has offered to join the walkthrough. The external examples use synthetic inputs.
+[TrustCBRC comment](https://github.com/canton-foundation/canton-dev-fund/pull/1118#issuecomment-8213842770)
+· [Assessor reply](https://forum.canton.network/t/9589/16)
+
+**Remaining for acceptance.** Two external teams use a policy on their own contracts and provide evidence
+of use. Write one case study with an adopting team.
 
 - **Committed Date:** Month 6 after approval
 - **Focus:** External teams checking their own applications
