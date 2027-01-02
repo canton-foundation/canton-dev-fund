@@ -151,6 +151,6 @@ A team can [record a run](https://github.com/canton-foundation/canton-dev-fund/p
 
 Clashware Sàrl (CHE-178.795.076, Lausanne, Switzerland) is applying as an external team. Kamyar Taher, co-founder, sole owner and managing director, is the implementation lead and primary contact.
 
-Our pending Filecoin proposals concern service rewards and payment streams. Our pending Starknet proposal concerns a Cairo code inventory. The deliverables are separate. We will track deliverables and costs independently and never fund the same work twice. Before signing, we will agree on a written start date that protects the delivery schedule. If awards conflict, we will seek a later start or decline the conflicting commitment.
+Our pending Filecoin proposals concern service rewards and payment streams. The deliverables are separate. We will track deliverables and costs independently and never fund the same work twice. Before signing, we will agree on a written start date that protects the delivery schedule. If awards conflict, we will seek a later start or decline the conflicting commitment.
 
 AI coding assistants helped write and review the prototype, tests, documentation and proposal. Kamyar is responsible for the submission, evidence and delivery. The prototype has had no independent audit.
