@@ -69,21 +69,30 @@ is the dependency maintenance release for the node-local contracts profile.
 is the latest prerelease. The earlier work below is the baseline for the
 remaining funded deliverables.
 
-| Area | Available today | Verification |
+| Area | Working today | Verification |
 | --- | --- | --- |
-| Source and authorization | Read-only PQS ingestion and current source and caller grants. Full configured party scope for grouped aggregate reads. | Owned PostgreSQL and LocalNet |
-| Indexed per-contract reconciliation (v1) | Exact checks, versioned policies, projection-drift checks, REST and GraphQL. Report format 2 includes scope and input fingerprints. | Owned PostgreSQL and seven retained LocalNet PoC contracts |
-| Grouped policies (v2) | Exact offline fixture evaluation and pinned multi-model schema preflight. | Published prerelease and offline fixtures |
-| SDKs | Published TypeScript, Python and Java clients for CantonGrid REST and GraphQL, including configured v1 reconciliation. The TypeScript package ships ESM. | [Client guides and registries](https://kunal171.github.io/cantongrid/guide/client-sdks.html) |
+| Ingestion and privacy | Read-only PQS snapshot and lifecycle ingestion into PostgreSQL, with durable checkpoints, restart recovery, and separate source and caller grants. | LocalNet tested scoped Outcomia lifecycle events, restart and revocation. |
+| Typed application queries | Party-scoped REST and GraphQL, model projections, generated TypeScript types, exact filters, sorting, pagination and aggregates. Also supports lineage and typed joins. | LocalNet tested filtered Outcomia and PoC queries and exact aggregates. Typed joins were tested on owned PostgreSQL. |
+| Event delivery and history | Canonical snapshot bootstrap, resumable lifecycle feed and experimental as-of contract reads. | Seven retained LocalNet PoC contracts matched the as-of inventory. A separate bootstrap check resumed after an API restart between pages. |
+| Metadata and operations | DAR metadata extraction, package-upgrade planning, staged model rebuilds and PostgreSQL backup and restore. | A LocalNet staged rebuild covered 261 contracts, with resume, rights revocation and rollback. |
+| Indexed per-contract reconciliation (v1) | Exact, versioned checks over one indexed snapshot with pinned models, projection-drift checks, REST and GraphQL. Report format 2 records scope and input fingerprints. | Seven retained LocalNet PoC contracts covered violation, denial, revocation and restart. |
+| Grouped policies (v2) | Exact offline fixture evaluation and pinned multi-model schema preflight. | Published prerelease and offline fixture tests. |
+| Official clients | TypeScript, Python and Java packages for current authorized query and reconciliation APIs. | Installable from [npm](https://www.npmjs.com/package/@cantongrid/sdk), [PyPI](https://pypi.org/project/cantongrid/) and [Maven Central](https://central.sonatype.com/artifact/io.github.kunal171/cantongrid-sdk). |
 
-See the [verification record](https://github.com/kunal171/cantongrid/blob/main/docs/verification.md).
+**Try the current build.** The [CLI quickstart](https://kunal171.github.io/cantongrid/guide/quickstart.html)
+runs the stable release on a local fixture. The [LocalNet PoC](https://kunal171.github.io/cantongrid/guide/localnet.html#the-poc)
+walks through indexing a Daml contract lifecycle. The
+[reconciliation guide](https://kunal171.github.io/cantongrid/guide/reconciliation.html)
+shows how to evaluate a v2 fixture and check its model bindings. See the
+[verification record](https://github.com/kunal171/cantongrid/blob/main/docs/verification.md)
+for the environment and evidence behind each result.
+
 The [Outcomia walkthrough](https://github.com/kunal171/cantongrid/pull/80)
 and [BitDynamics DEX example](https://github.com/kunal171/cantongrid/pull/81)
-are open PRs with synthetic fixtures. A separate
-[merged experiment](https://github.com/kunal171/cantongrid/pull/85)
-demonstrates missing-inventory and repaired-breach cases under synthetic
-inputs and owned PostgreSQL controls. Indexed v2 reconciliation and
-authorized remote validation remain to be delivered.
+are open PRs with synthetic fixtures. The [merged coverage experiment](https://github.com/kunal171/cantongrid/pull/85)
+reproduces missing-inventory and repaired-breach cases with synthetic inputs
+and owned PostgreSQL. The grant would connect these checks to authorized
+indexed v2 inputs and validate the full flow on a remote participant.
 
 **What this grant adds:**
 
